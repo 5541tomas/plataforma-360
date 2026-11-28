@@ -14,6 +14,7 @@ import { aiConfigured } from "@/lib/ai";
 import { dealTemplates } from "@/lib/whatsapp";
 import { enrollContact, stopEnrollment } from "../automacoes/actions";
 import { NurtureNotice } from "@/components/NurtureNotice";
+import { RepliedButton } from "@/components/RepliedButton";
 
 const ACT: Record<string, string> = { note: "Nota", call: "Chamada", email: "Email", meeting: "Reunião", task: "Tarefa" };
 
@@ -89,6 +90,7 @@ export default async function DealPage({ params, searchParams }: { params: Promi
               {write && <form action={stopEnrollment}><input type="hidden" name="id" value={e.id} /><button className="font-semibold hover:text-warn" aria-label="Parar">×</button></form>}
             </span>
           ))}
+          {write && deal.contact_id && <RepliedButton contactId={deal.contact_id} compact />}
         </div>
       )}
 

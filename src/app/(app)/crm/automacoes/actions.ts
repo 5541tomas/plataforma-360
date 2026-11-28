@@ -253,3 +253,26 @@ export async function saveEmailSettings(formData: FormData) {
   await supabase.from("organizations").update({ settings }).eq("id", ctx.org.id);
   refresh();
 }
+
+/** A pessoa respondeu no WhatsApp: pára o WhatsApp automático (o email continua), regista a resposta e cria a tarefa de responder hoje. */
+export async function markReplied(formData: FormData): Promise<{ ok: boolean; error?: string }> {
+  const ctx = await requireModule("crm", "write");
+  const supabase = await createClient();
+  const contactId = String(formData.get("contact_id") ?? "");
+  const answer = String(formData.get("answer") ?? "").trim().slice(0, 300);
+  const { data: c } = await supabase.from("contacts").select("id, name").eq("id", contactId).eq("org_id", ctx.org.id).single();
+  if (!c) return { ok: false, error: "Contacto não encontrado" };
+  const { data: ens } = await supabase.from("enrollments").select("id, sequence_id, deal_id").eq("contact_id", contactId).eq("status", "active");
+  const seqIds = [...new Set((ens ?? []).map((e) => e.sequence_id))];
+  const { data: waSteps } = seqIds.length ? await supabase.from("sequence_steps").select("sequence_id").in("sequence_id", seqIds).eq("channel", "whatsapp") : { data: [] as { sequence_id: string }[] };
+  const waSeqs = new Set((waSteps ?? []).map((s) => s.sequence_id));
+  const stop = (ens ?? []).filter((e) => waSeqs.has(e.sequence_id)).map((e) => e.id);
+  if (stop.length) await supabase.from("enrollments").update({ status: "stopped", stopped_reason: "Respondeu no WhatsApp" }).in("id", stop);
+  await supabase.from("outbox").update({ status: "skipped" }).eq("contact_id", contactId).eq("channel", "whatsapp").eq("status", "pending").not("step_id", "is", null);
+  const { data: deal } = await supabase.from("deals").select("id").eq("contact_id", contactId).eq("status", "open").order("created_at", { ascending: false }).limit(1).maybeSingle();
+  await supabase.from("activities").insert({ org_id: ctx.org.id, contact_id: contactId, deal_id: deal?.id ?? null, type: "note", summary: `Respondeu no WhatsApp${answer ? `: ${answer}` : ""}` });
+  await supabase.from("tasks").insert({ org_id: ctx.org.id, owner_id: ctx.userId, title: `Responder a ${c.name} no WhatsApp${answer ? ` (${answer})` : ""}`, due_date: new Date().toISOString().slice(0, 10), deal_id: deal?.id ?? null, module: "crm" });
+  refresh();
+  if (deal?.id) revalidatePath(`/crm/${deal.id}`);
+  return { ok: true };
+}

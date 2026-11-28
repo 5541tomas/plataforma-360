@@ -4,8 +4,9 @@ import { useRouter } from "next/navigation";
 import { approveOutbox, approveAllEmails, sendCampaign, skipOutbox } from "@/app/(app)/crm/automacoes/actions";
 import { waLink } from "@/lib/whatsapp";
 import { WaIcon } from "@/components/WhatsAppMenu";
+import { RepliedButton } from "@/components/RepliedButton";
 
-export type QItem = { id: string; channel: "email" | "whatsapp"; to_address: string | null; subject: string | null; body: string; contact: string; deal: string | null; step: string; due_on: string };
+export type QItem = { id: string; channel: "email" | "whatsapp"; to_address: string | null; subject: string | null; body: string; contact: string; contact_id?: string | null; deal: string | null; step: string; due_on: string };
 
 export function QueueItem({ item, emailReady }: { item: QItem; emailReady: boolean }) {
   const [subject, setSubject] = useState(item.subject ?? "");
@@ -27,7 +28,7 @@ export function QueueItem({ item, emailReady }: { item: QItem; emailReady: boole
         <span className="font-medium text-ink">{item.contact}</span>{item.deal && <span>· {item.deal}</span>}<span>· {item.step}</span><span>· {item.to_address}</span>
       </div>
       {item.channel === "email" && <label className="flex flex-col gap-1"><span className="label">Assunto</span><input value={subject} onChange={(e) => setSubject(e.target.value)} className="input" /></label>}
-      <label className="flex flex-col gap-1"><span className="label">Mensagem</span><textarea value={body} onChange={(e) => setBody(e.target.value)} rows={item.channel === "email" ? 7 : 3} className="input py-2.5 leading-relaxed" /></label>
+      <label className="flex flex-col gap-1"><span className="label">Mensagem</span><textarea value={body} onChange={(e) => setBody(e.target.value)} rows={item.channel === "email" ? 7 : 8} className="input py-2.5 leading-relaxed" /></label>
       <div className="flex flex-wrap items-center gap-2">
         {item.channel === "email" ? (
           <button disabled={pending} onClick={approve} className="btn disabled:opacity-50">{pending ? "A enviar…" : emailReady ? "Aprovar e enviar" : "Aprovar e abrir no email"}</button>
@@ -35,6 +36,7 @@ export function QueueItem({ item, emailReady }: { item: QItem; emailReady: boole
           <a href={waLink(item.to_address, body)} target="_blank" rel="noopener noreferrer" onClick={approve} className="inline-flex min-h-11 items-center gap-2 rounded-xl bg-[#128C4A] px-4 text-sm font-semibold text-white"><WaIcon /> Abrir WhatsApp e marcar enviado</a>
         )}
         <SkipButton id={item.id} />
+        {item.channel === "whatsapp" && item.contact_id && <RepliedButton contactId={item.contact_id} />}
         {state === "error" && <span role="alert" className="text-sm text-warn">{error}</span>}
       </div>
     </article>
