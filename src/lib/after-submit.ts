@@ -44,7 +44,7 @@ export async function afterMagnet(rid: string, base: string) {
     try {
       await sendAlert(a, d.sender, base, `Nova lead: ${a.name}${a.area ? ` · ${a.area}` : ""}`, [
         `${a.name} ${what}.`, [a.area && `Área: ${a.area}`, a.channel && `Canal: ${a.channel}`].filter(Boolean).join(" · "),
-        d.mail ? "O guia já seguiu por email. A mensagem de WhatsApp está na fila à tua espera." : "As mensagens estão na fila à tua espera.",
+        d.mail ? "O guia já seguiu por email. Envia-lhe agora o guia por WhatsApp: a mensagem está pronta na fila (CRM → Automações)." : "As mensagens estão na fila à tua espera.",
       ].filter(Boolean) as string[]);
     } catch { /* o alerta nunca pode estragar o pedido */ }
   }

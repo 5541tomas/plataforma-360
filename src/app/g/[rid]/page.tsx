@@ -4,9 +4,10 @@ import type { Landing } from "@/lib/landing";
 import { cfgOf, freeSlots, type BookingCfg } from "@/lib/booking";
 import { NoirAbout, NoirShell } from "@/components/noir/Noir";
 import { MetaPixel } from "@/components/noir/Measure";
+import { AutoOpen } from "@/components/noir/AutoOpen";
 
 export const dynamic = "force-dynamic";
-export const metadata = { title: "Está no teu email", robots: { index: false } };
+export const metadata = { title: "Quase lá", robots: { index: false } };
 type G = { kind: string; title: string; config: Landing; first_name: string | null; area: string | null; whatsapp: string | null; keyword: string | null; guide_url: string | null; booking_url: string | null; meeting_url: string | null; quiz_link: string | null; author: string; pixel?: string | null };
 const fmt = (iso: string, o: Intl.DateTimeFormatOptions) => new Intl.DateTimeFormat("pt-PT", { timeZone: "Europe/Lisbon", ...o }).format(new Date(iso));
 
@@ -19,7 +20,7 @@ export default async function GuideThanks({ params }: { params: Promise<{ rid: s
   if (!g || g.kind !== "guide") notFound();
   const l = g.config;
   const me = (l.brand ?? g.author).split(" ")[0].toLowerCase().replace(/^./, (c) => c.toUpperCase());
-  const msg = `Olá ${me}! Sou ${g.first_name ?? ""}${g.area ? `, trabalho em ${g.area.toLowerCase()}` : ""} e pedi o guia “${g.title}”.${g.keyword ? ` ${g.keyword}` : ""}`;
+  const msg = `Olá ${me}! Sou ${g.first_name ?? ""}${g.area ? `, trabalho em ${g.area.toLowerCase()}` : ""} e quero receber o guia gratuito “${g.title}”.${g.keyword ? ` ${g.keyword}` : ""}`;
   const wa = g.whatsapp ? `https://wa.me/${g.whatsapp.replace(/\D/g, "")}?text=${encodeURIComponent(msg)}` : null;
 
   // Próximas vagas livres da agenda (um clique e fica escolhida)
@@ -39,14 +40,16 @@ export default async function GuideThanks({ params }: { params: Promise<{ rid: s
 
   return (
     <NoirShell l={l}>
+      {wa && <AutoOpen href={wa} id={rid} />}
       <section className="nr-hero nr-pad">
         <div className="nr-wrap nr-hero-copy nophoto" style={{ paddingTop: 30, paddingBottom: 70 }}>
-          <p className="nr-eyebrow nr-kicker">PEDIDO RECEBIDO</p>
-          <h1 className="nr-h1">ESTÁ NO TEU<br /><span className="nr-accent">email, {(g.first_name ?? "").toLowerCase() || "tu"}.</span></h1>
-          <p className="nr-lead">Enviei-te agora o guia. Se não o vires em 2 minutos, <b className="nr-b">espreita a pasta Promoções ou Spam</b> e arrasta-o para a caixa principal.</p>
+          <p className="nr-eyebrow nr-kicker">FALTA SÓ UM PASSO</p>
+          <h1 className="nr-h1">QUASE LÁ,<br /><span className="nr-accent">{(g.first_name ?? "").toLowerCase() || "tu"}.</span></h1>
+          <p className="nr-lead">{wa ? <>Abrimos o teu WhatsApp com a mensagem já escrita. <b className="nr-b">Carrega em enviar</b> e o guia chega-te por lá. Também já o enviei para o teu email.</> : <>O guia já seguiu para o teu email. Se não o vires em 2 minutos, espreita a pasta Promoções ou Spam.</>}</p>
           <div className="nr-card" style={{ display: "flex", flexDirection: "column", gap: 14 }}>
-            {g.guide_url && <a className="nr-cta" href={g.guide_url} target="_blank" rel="noopener noreferrer"><span>LER O GUIA JÁ</span><span className="arw">↓</span></a>}
-            {wa && <a className="nr-ghost" href={wa}><span>RECEBER TAMBÉM NO WHATSAPP</span><span>→</span></a>}
+            {wa && <a className="nr-cta" href={wa}><span>RECEBER NO WHATSAPP</span><span className="arw">→</span></a>}
+            {g.guide_url && <a className={wa ? "nr-ghost" : "nr-cta"} href={g.guide_url} target="_blank" rel="noopener noreferrer"><span>OU LÊ JÁ O GUIA</span><span>↓</span></a>}
+            {wa && <p className="nr-note" style={{ margin: 0 }}>Não abriu? Carrega no botão. No computador, abre o WhatsApp Web.</p>}
           </div>
         </div>
       </section>

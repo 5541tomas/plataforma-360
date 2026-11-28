@@ -9,7 +9,7 @@ export function GuideForm({ org, slug, areas, consent, cta, note, submit, error,
   const digits = phone.replace(/\D/g, "");
   const emailOk = /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email.trim());
   const step1 = name.trim().length > 1 && emailOk && ok;
-  const phoneOk = digits.length === 0 || digits.length >= 9;
+  const phoneOk = digits.length >= 9;
   const next = () => { if (!step1) return; setStep(2); setTimeout(() => phoneRef.current?.focus(), 50); };
   return (
     <form id="guia" className="nr-card" onKeyDown={(e) => { if (e.key === "Enter" && step === 1 && (e.target as HTMLElement).tagName === "INPUT") { e.preventDefault(); next(); } }}
@@ -26,15 +26,15 @@ export function GuideForm({ org, slug, areas, consent, cta, note, submit, error,
       {step === 1 && <label className="nr-check"><input type="checkbox" name="consent" checked={ok} onChange={(e) => setOk(e.target.checked)} /><span>{consent} <a href="#privacidade">Política de privacidade</a>.</span></label>}
       {step === 2 && <input type="hidden" name="consent" value={ok ? "on" : ""} />}
       <div className="nr-fields" hidden={step !== 2} style={{ marginBottom: 24 }}>
-        <label className="nr-field">O teu WhatsApp (opcional)<input ref={phoneRef} name="phone" type="tel" inputMode="tel" value={phone} onChange={(e) => setPhone(e.target.value)} autoComplete="tel" placeholder="912 345 678" /></label>
+        <label className="nr-field">O teu WhatsApp<input ref={phoneRef} required name="phone" type="tel" inputMode="tel" value={phone} onChange={(e) => setPhone(e.target.value)} autoComplete="tel" placeholder="912 345 678" /></label>
         <label className="nr-field">O que fazes<select name="area" defaultValue=""><option value="">Escolhe a tua área</option>{areas.map((a) => <option key={a}>{a}</option>)}</select></label>
       </div>
       {step === 1
         ? <button type="button" onClick={next} className="nr-cta" aria-disabled={!step1}><span>CONTINUAR</span><span className="arw">→</span></button>
         : <button className="nr-cta" aria-disabled={!phoneOk} disabled={sending}><span>{sending ? "A ENVIAR…" : cta}</span><span className="arw">→</span></button>}
       {step === 1 && !step1 && <p className="nr-hint">Escreve o teu nome e email, e aceita receber mensagens para continuar.</p>}
-      {step === 2 && <p className="nr-note" style={{ marginTop: 12 }}>O guia segue já para <b className="nr-b">{email.trim()}</b>. Com o WhatsApp, recebes também lá as próximas dicas. <button type="button" className="nr-back" onClick={() => setStep(1)}>Alterar</button></p>}
-      {step === 2 && !phoneOk && <p className="nr-hint">Esse número parece incompleto.</p>}
+      {step === 2 && <p className="nr-note" style={{ marginTop: 12 }}>O guia segue para <b className="nr-b">{email.trim()}</b> e para o teu WhatsApp. <button type="button" className="nr-back" onClick={() => setStep(1)}>Alterar</button></p>}
+      {step === 2 && !phoneOk && <p className="nr-hint">{digits.length ? "Esse número parece incompleto." : "Escreve o teu WhatsApp para receberes o guia."}</p>}
       {note && step === 1 && <p className="nr-note">{note}</p>}
     </form>
   );
