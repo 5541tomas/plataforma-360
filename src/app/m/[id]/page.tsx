@@ -16,6 +16,7 @@ async function cancel(formData: FormData) {
   revalidatePath(`/m/${id}`);
 }
 
+import { NoirShell } from "@/components/noir/Noir";
 export default async function MeetingPage({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ nova?: string }> }) {
   const { id } = await params;
   if (!/^[0-9a-f-]{36}$/.test(id)) notFound();
@@ -30,7 +31,7 @@ export default async function MeetingPage({ params, searchParams }: { params: Pr
   g.searchParams.set("details", b.meet_url ? `Link: ${b.meet_url}` : `Com ${b.author}`); if (b.location) g.searchParams.set("location", b.location);
 
   return (
-    <main className="min-h-screen bg-bg px-4 py-10">
+    <NoirShell l={{ brand: b.author.toUpperCase(), edition: "CONVERSA DE DIAGNÓSTICO" }}><main className="bk-noir px-4 pb-16 pt-4">
       <div className="mx-auto flex w-full max-w-[520px] flex-col gap-5">
         <div className="card flex flex-col items-center gap-3 text-center">
           <div className={`flex h-14 w-14 items-center justify-center rounded-full text-2xl ${cancelled ? "bg-warn-soft text-warn" : "bg-good-soft text-good"}`}>{cancelled ? "×" : "✓"}</div>
@@ -62,6 +63,6 @@ export default async function MeetingPage({ params, searchParams }: { params: Pr
         {cancelled && b.slug && <Link href={`/b/${b.slug}`} className="btn self-center">Marcar novo horário</Link>}
         <p className="text-center text-xs text-muted">{b.org}</p>
       </div>
-    </main>
+    </main></NoirShell>
   );
 }

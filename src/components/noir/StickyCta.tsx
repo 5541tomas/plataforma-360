@@ -7,7 +7,7 @@ export function StickyCta({ target, label }: { target: string; label: string }) 
   useEffect(() => {
     const el = document.querySelector(target);
     if (!el) return;
-    const io = new IntersectionObserver(([e]) => { setOn(!e.isIntersecting && window.scrollY > 300); }, { threshold: 0 });
+    const io = new IntersectionObserver(([e]) => { setOn(!e.isIntersecting); }, { threshold: 0 });
     io.observe(el);
     return () => io.disconnect();
   }, [target]);

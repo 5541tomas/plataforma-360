@@ -34,3 +34,17 @@ body { background: var(--color-bg); color: var(--color-ink); }
   .seg > a { @apply rounded-[10px] px-4 min-h-[38px] inline-flex items-center text-[13px] text-muted; }
   .seg > a[aria-current="true"] { @apply bg-card text-ink font-semibold shadow-[0_1px_3px_rgba(0,0,0,0.08)]; }
 }
+
+/* Páginas públicas da campanha (agenda e confirmação) no estilo preto e dourado da marca */
+.bk-noir {
+  --color-bg: #080808; --color-card: #111111; --color-ink: #F2F2F2; --color-ink-2: #CFCFCF; --color-muted: #8A8A8A;
+  --color-line: #2E2E2E; --color-soft: #1A1A1A; --color-accent: #C9A55C; --color-accent-ink: #E6C47E; --color-accent-soft: rgba(201, 165, 92, 0.14);
+  --color-good: #6EDC8C; --color-good-soft: rgba(110, 220, 140, 0.12); --color-warn: #FF9C8A; --color-warn-soft: rgba(255, 156, 138, 0.12);
+  color: var(--color-ink);
+}
+.bk-noir .card { border: 1px solid #242424; border-radius: 4px; box-shadow: none; }
+.bk-noir .btn { color: #080808; border-radius: 2px; letter-spacing: 1px; font-weight: 800; }
+.bk-noir .btn-ghost, .bk-noir .chip { border-radius: 2px; }
+.bk-noir .input { font-size: 16px; border-radius: 2px; } /* 16px: o iPhone não faz zoom ao tocar */
+.bk-noir h1, .bk-noir .h2 { font-family: var(--nr-serif), Georgia, serif; letter-spacing: 0; }
+.bk-noir .bg-accent.text-white, .bk-noir .bg-accent .text-white\/80 { color: #080808; }

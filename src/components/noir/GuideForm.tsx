@@ -12,7 +12,7 @@ export function GuideForm({ org, slug, areas, consent, cta, note, submit, error,
   const phoneOk = digits.length >= 9;
   const next = () => { if (!step1) return; setStep(2); setTimeout(() => phoneRef.current?.focus(), 50); };
   return (
-    <form id="guia" className="nr-card" onKeyDown={(e) => { if (e.key === "Enter" && step === 1 && (e.target as HTMLElement).tagName === "INPUT") { e.preventDefault(); next(); } }}
+    <form id="guia" noValidate className="nr-card" onKeyDown={(e) => { if (e.key === "Enter" && step === 1 && (e.target as HTMLElement).tagName === "INPUT") { e.preventDefault(); next(); } }}
       action={async (fd) => { if (step === 1) return next(); if (sending || !step1 || !phoneOk) return; setSending(true); await submit(fd); setSending(false); }}>
       {error && <p className="nr-err" role="alert">{error}</p>}
       <input type="hidden" name="org" value={org} /><input type="hidden" name="slug" value={slug} /><input type="hidden" name="utm" value={utm ?? "{}"} />
@@ -26,7 +26,7 @@ export function GuideForm({ org, slug, areas, consent, cta, note, submit, error,
       {step === 1 && <label className="nr-check"><input type="checkbox" name="consent" checked={ok} onChange={(e) => setOk(e.target.checked)} /><span>{consent} <a href="#privacidade">Política de privacidade</a>.</span></label>}
       {step === 2 && <input type="hidden" name="consent" value={ok ? "on" : ""} />}
       <div className="nr-fields" hidden={step !== 2} style={{ marginBottom: 24 }}>
-        <label className="nr-field">O teu WhatsApp<input ref={phoneRef} required name="phone" type="tel" inputMode="tel" value={phone} onChange={(e) => setPhone(e.target.value)} autoComplete="tel" placeholder="912 345 678" /></label>
+        <label className="nr-field">O teu WhatsApp<input ref={phoneRef} name="phone" type="tel" inputMode="tel" value={phone} onChange={(e) => setPhone(e.target.value)} autoComplete="tel" placeholder="912 345 678" /></label>
         <label className="nr-field">O que fazes<select name="area" defaultValue=""><option value="">Escolhe a tua área</option>{areas.map((a) => <option key={a}>{a}</option>)}</select></label>
       </div>
       {step === 1
