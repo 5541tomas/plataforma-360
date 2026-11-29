@@ -1,4 +1,5 @@
 import { notFound } from "next/navigation";
+import { headers } from "next/headers";
 import { anonClient } from "@/lib/supabase/anon";
 import type { Landing } from "@/lib/landing";
 import { cfgOf, freeSlots, type BookingCfg } from "@/lib/booking";
@@ -37,6 +38,8 @@ export default async function GuideThanks({ params }: { params: Promise<{ rid: s
     }
   }
   const meet = g.meeting_url || g.booking_url;
+  const host = ((await headers()).get("x-forwarded-host") ?? (await headers()).get("host") ?? "").split(":")[0];
+  const guideHref = g.guide_url && !/(^localhost$|^127\.|\.netlify\.app$|^app\.)/.test(host) ? "/guia" : g.guide_url;
 
   return (
     <NoirShell l={l}>
@@ -48,7 +51,7 @@ export default async function GuideThanks({ params }: { params: Promise<{ rid: s
           <p className="nr-lead">{wa ? <>Abrimos o teu WhatsApp com a mensagem já escrita. <b className="nr-b">Carrega em enviar</b> e o guia chega-te por lá. Também já o enviei para o teu email.</> : <>O guia já seguiu para o teu email. Se não o vires em 2 minutos, espreita a pasta Promoções ou Spam.</>}</p>
           <div className="nr-card" style={{ display: "flex", flexDirection: "column", gap: 14 }}>
             {wa && <a className="nr-cta" href={wa}><span>RECEBER NO WHATSAPP</span><span className="arw">→</span></a>}
-            {g.guide_url && <a className={wa ? "nr-ghost" : "nr-cta"} href={g.guide_url} target="_blank" rel="noopener noreferrer"><span>OU LÊ JÁ O GUIA</span><span>↓</span></a>}
+            {g.guide_url && <a className={wa ? "nr-ghost" : "nr-cta"} href={guideHref!} target="_blank" rel="noopener noreferrer"><span>OU LÊ JÁ O GUIA</span><span>↓</span></a>}
             {wa && <p className="nr-note" style={{ margin: 0 }}>Não abriu? Carrega no botão. No computador, abre o WhatsApp Web.</p>}
           </div>
         </div>
