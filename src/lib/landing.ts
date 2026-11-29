@@ -60,7 +60,7 @@ export const GUIDE_7_ERROS: Landing = {
   final: { title: "E AGORA", a_title: "Continuar igual.", a_text: "Mais um ano de meses cheios, meses vazios e “vou pensar”. É grátis também, mas sai caro.", b_title: "Ler 13 páginas e corrigir o que está a falhar.", cta: "QUERO O GUIA" },
   areas: AREAS,
   consent: "Aceito receber o guia e mensagens do Thomas por email e WhatsApp. Sem spam, e paro quando me pedires.",
-  privacy: { updated: "27 de novembro de 2026", controller: "Thomas Pinheiro, que trabalha sob a marca Thomas Faria | Estratégia & Crescimento", email: "geral@thomasfaria.pt" },
+  privacy: { updated: "29 de novembro de 2026", controller: "Thomas Pinheiro, que trabalha sob a marca Thomas Faria | Estratégia & Crescimento", email: "geral@thomasfaria.pt" },
 };
 
 /** Teste "Quantos pecados cometes?" — uma pergunta por pecado */
@@ -101,7 +101,7 @@ export const SINS_QUIZ: QuizConfig & { landing: Landing; result_mode: "sins" } =
     about: ABOUT,
     areas: AREAS,
     consent: "Aceito receber o resultado e mensagens do Thomas. Sem spam, e paro quando me pedires.",
-    privacy: { updated: "27 de novembro de 2026", controller: "Thomas Pinheiro, que trabalha sob a marca Thomas Faria | Estratégia & Crescimento", email: "geral@thomasfaria.pt" },
+    privacy: { updated: "29 de novembro de 2026", controller: "Thomas Pinheiro, que trabalha sob a marca Thomas Faria | Estratégia & Crescimento", email: "geral@thomasfaria.pt" },
   },
 };
 

@@ -292,16 +292,16 @@ function Privacy({ p }: { p: NonNullable<Landing["privacy"]> }) {
       <ul><li>O nome, o email, o número de WhatsApp e a área de atividade que escreves no formulário.</li><li>As respostas ao teste, quando o fazes, e a pontuação calculada.</li><li>O conteúdo das mensagens que trocamos.</li></ul>
       <p>Estes dados ficam guardados na nossa ferramenta de gestão de clientes, alojada na União Europeia.</p>
       <h3>Para que os usamos</h3>
-      <ul><li>Enviar-te o que pediste (o guia ou o resultado do teste).</li><li>Enviar-te, nos 10 dias seguintes, até 5 mensagens com conteúdos relacionados e o convite para uma conversa de diagnóstico.</li><li>Responder aos teus pedidos e marcar a conversa, se a pedires.</li></ul>
+      <ul><li>Enviar-te o que pediste (o guia ou o resultado do teste).</li><li>Enviar-te, nas 2 semanas seguintes, conteúdos relacionados: um desafio de 7 dias por email e até 5 mensagens por WhatsApp, com o convite para uma conversa de diagnóstico.</li><li>Responder aos teus pedidos e marcar a conversa, se a pedires.</li></ul>
       <p>A base legal é o teu consentimento (artigo 6.º, n.º 1, alínea a) do RGPD) e, quando pedes uma conversa ou proposta, as diligências pré-contratuais que solicitas (alínea b).</p>
       <h3>Durante quanto tempo</h3>
       <p>Guardamos os teus dados enquanto mantiveres o consentimento. Se não houver qualquer interação durante 24 meses, são apagados. Se pedires para parar, deixamos de te enviar mensagens de imediato.</p>
       <h3>Com quem partilhamos</h3>
-      <p>Não vendemos nem cedemos os teus dados. Recorremos apenas a fornecedores necessários para comunicar contigo e guardar a informação: o WhatsApp (Meta), o fornecedor de alojamento da plataforma e, se usado, o serviço de envio de email. Alguns destes fornecedores podem tratar dados fora do Espaço Económico Europeu, sempre com as garantias previstas no RGPD, como as cláusulas contratuais-tipo da Comissão Europeia.</p>
+      <p>Não vendemos nem cedemos os teus dados. Recorremos apenas a fornecedores necessários para comunicar contigo e guardar a informação: o WhatsApp (Meta), o fornecedor de alojamento da plataforma e, o serviço de envio de email (Resend). Alguns destes fornecedores podem tratar dados fora do Espaço Económico Europeu, sempre com as garantias previstas no RGPD, como as cláusulas contratuais-tipo da Comissão Europeia.</p>
       <h3>Os teus direitos</h3>
       <p>Podes, a qualquer momento, pedir acesso, retificação, apagamento, limitação ou portabilidade dos teus dados, opor-te ao tratamento e retirar o consentimento, sem afetar o que foi feito antes. Basta responderes “PARAR” no WhatsApp ou escreveres para <a href={`mailto:${p.email}`}>{p.email}</a>. Se considerares que os teus direitos não foram respeitados, podes apresentar queixa à Comissão Nacional de Proteção de Dados (www.cnpd.pt).</p>
       <h3>Cookies</h3>
-      <p>Esta página não usa cookies de publicidade nem ferramentas de rastreamento de terceiros.</p>
+      <p>Nos emails, registamos se foram abertos e em que links carregaste, para não te enviarmos o que não te interessa. Esta página só usa cookies de medição de anúncios (Meta) se os aceitares no aviso que aparece no ecrã; sem isso, não usa cookies de publicidade nem ferramentas de rastreamento de terceiros.</p>
     </div></div>
   );
 }
