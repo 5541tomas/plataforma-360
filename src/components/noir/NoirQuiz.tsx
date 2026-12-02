@@ -35,7 +35,7 @@ export function NoirQuiz({ cfg, org, slug, areas, consent, cta, note, submit, er
   return (
     <form id="teste" className="nr-card" action={async (fd) => { if (!valid) return; setSending(true); await submit(fd); setSending(false); }}>
       <p className="nr-eyebrow" style={{ marginBottom: 10 }}>RESULTADO PRONTO</p>
-      <h2 className="nr-q-title">Para onde te mando o resultado?</h2>
+      <h2 className="nr-q-title">Para onde te mando o resultado e o guia?</h2>
       {error && <p className="nr-err" role="alert">{error}</p>}
       <input type="hidden" name="org" value={org} /><input type="hidden" name="slug" value={slug} /><input type="hidden" name="answers" value={JSON.stringify(answers)} /><input type="hidden" name="utm" value={utm ?? "{}"} />
       <div aria-hidden="true" style={{ position: "absolute", left: -9999 }}><label>Site <input name="website" tabIndex={-1} autoComplete="off" /></label></div>
@@ -43,7 +43,7 @@ export function NoirQuiz({ cfg, org, slug, areas, consent, cta, note, submit, er
         <label className="nr-field">O teu nome<input name="name" value={name} onChange={(e) => setName(e.target.value)} autoComplete="given-name" placeholder="Como te chamas?" /></label>
         <label className="nr-field">O que fazes<select name="area" defaultValue=""><option value="">Escolhe a tua área</option>{areas.map((a) => <option key={a}>{a}</option>)}</select></label>
         <label className="nr-field">O teu WhatsApp<input name="phone" type="tel" inputMode="tel" value={phone} onChange={(e) => setPhone(e.target.value)} autoComplete="tel" placeholder="912 345 678" /></label>
-        <label className="nr-field">Email (opcional)<input name="email" type="email" autoComplete="email" placeholder="para receberes por email" /></label>
+        <label className="nr-field">O teu email (opcional)<input name="email" type="email" autoComplete="email" placeholder="recebes lá o guia e o resultado" /></label>
       </div>
       <label className="nr-check"><input type="checkbox" name="consent" checked={ok} onChange={(e) => setOk(e.target.checked)} /><span>{consent} <a href="#privacidade">Política de privacidade</a>.</span></label>
       <button className="nr-cta" aria-disabled={!valid} disabled={sending}><span>{sending ? "A CALCULAR…" : "VER O MEU RESULTADO"}</span><span className="arw">→</span></button>
