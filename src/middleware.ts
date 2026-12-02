@@ -52,7 +52,8 @@ export async function middleware(request: NextRequest) {
     const route = await routeFor(host);
     if (route) {
       if (path === "/") { const url = request.nextUrl.clone(); url.pathname = route; return NextResponse.rewrite(url); }
-      if (path === "/teste") { const quiz = await rpc("public_domain_quiz", { p_host: host }); if (quiz) { const url = request.nextUrl.clone(); url.pathname = quiz; return NextResponse.rewrite(url); } }
+      if (path === "/teste") { const url = request.nextUrl.clone(); url.pathname = "/diagnostico"; return NextResponse.redirect(url, 302); } // endereço antigo
+      if (path === "/diagnostico") { const quiz = await rpc("public_domain_quiz", { p_host: host }); if (quiz) { const url = request.nextUrl.clone(); url.pathname = quiz; return NextResponse.rewrite(url); } }
       if (ON_DOMAIN.some((p) => path.startsWith(p))) return NextResponse.next();
       const url = request.nextUrl.clone(); url.pathname = "/"; url.search = ""; return NextResponse.redirect(url);
     }

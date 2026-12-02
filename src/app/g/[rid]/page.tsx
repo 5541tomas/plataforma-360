@@ -41,7 +41,7 @@ export default async function GuideThanks({ params }: { params: Promise<{ rid: s
   const host = ((await headers()).get("x-forwarded-host") ?? (await headers()).get("host") ?? "").split(":")[0];
   const onBrand = !/(^localhost$|^127\.|\.netlify\.app$|^app\.)/.test(host);
   const guideHref = g.guide_url && onBrand ? "/guia" : g.guide_url;
-  const quizHref = g.quiz_link && onBrand ? "/teste" : g.quiz_link;
+  const quizHref = g.quiz_link && onBrand ? "/diagnostico" : g.quiz_link;
 
   return (
     <NoirShell l={l}>

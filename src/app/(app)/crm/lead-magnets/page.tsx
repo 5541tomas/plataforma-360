@@ -75,7 +75,7 @@ export default async function LeadMagnetsPage({ searchParams }: { searchParams: 
   const brandDomain = all.find((x) => x.custom_domain && x.active)?.custom_domain;
   const brandQuizId = all.filter((x) => x.kind === "quiz" && x.active).sort((a, b) => Number("landing" in (b.config as object)) - Number("landing" in (a.config as object)))[0]?.id;
   /** Endereço curto e com a marca, quando existe */
-  const shortUrl = (m: Mag) => m.custom_domain ? `https://${m.custom_domain}` : m.kind === "quiz" && brandDomain && m.id === brandQuizId ? `https://${brandDomain}/teste` : `${base}/d/${slug}/${m.slug}`;
+  const shortUrl = (m: Mag) => m.custom_domain ? `https://${m.custom_domain}` : m.kind === "quiz" && brandDomain && m.id === brandQuizId ? `https://${brandDomain}/diagnostico` : `${base}/d/${slug}/${m.slug}`;
   if (slug) for (const m of all) qrs.set(m.id, await qrSvg(shortUrl(m)));
   const pct = (a: number, b: number) => (b ? `${Math.round((a / b) * 100)}%` : "—");
 
