@@ -5,4 +5,4 @@ export default async () => {
   const r = await fetch(`${base}/api/cron/calendar`, { method: "POST", headers: { "x-internal-secret": secret } });
   return new Response(await r.text(), { status: r.status });
 };
-export const config = { schedule: "*/10 * * * *" };
+export const config = { schedule: "*/30 * * * *" };
