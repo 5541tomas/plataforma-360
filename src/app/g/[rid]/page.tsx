@@ -39,7 +39,9 @@ export default async function GuideThanks({ params }: { params: Promise<{ rid: s
   }
   const meet = g.meeting_url || g.booking_url;
   const host = ((await headers()).get("x-forwarded-host") ?? (await headers()).get("host") ?? "").split(":")[0];
-  const guideHref = g.guide_url && !/(^localhost$|^127\.|\.netlify\.app$|^app\.)/.test(host) ? "/guia" : g.guide_url;
+  const onBrand = !/(^localhost$|^127\.|\.netlify\.app$|^app\.)/.test(host);
+  const guideHref = g.guide_url && onBrand ? "/guia" : g.guide_url;
+  const quizHref = g.quiz_link && onBrand ? "/teste" : g.quiz_link;
 
   return (
     <NoirShell l={l}>
@@ -78,7 +80,7 @@ export default async function GuideThanks({ params }: { params: Promise<{ rid: s
       <section className="nr-pad" style={{ paddingBottom: 120 }}><div className="nr-wrap">
         <p className="nr-eyebrow" style={{ marginBottom: 28 }}>ENQUANTO LÊS</p>
         <div className="nr-ab" style={{ margin: 0, maxWidth: 980 }}>
-          {g.quiz_link && <a className="nr-b-opt" href={g.quiz_link}><div><p className="nr-eyebrow">2 MINUTOS</p><h3>Descobre quantos dos 7 pecados estás a cometer.</h3></div><span className="go"><span>FAZER O TESTE</span><span>→</span></span></a>}
+          {g.quiz_link && <a className="nr-b-opt" href={quizHref!}><div><p className="nr-eyebrow">2 MINUTOS</p><h3>Descobre quantos dos 7 pecados estás a cometer.</h3></div><span className="go"><span>FAZER O TESTE</span><span>→</span></span></a>}
           {meet && !slots.length && <a className="nr-a" href={meet} style={{ textDecoration: "none" }}><p className="nr-eyebrow">30 MINUTOS · SEM CUSTOS</p><h3 style={{ color: "#fff", textDecoration: "none", fontStyle: "italic" }}>Conversa de diagnóstico com o {me}.</h3><p>Vemos onde estás a perder dinheiro e sais com 3 prioridades. <span style={{ color: "var(--gold)", fontWeight: 700 }}>Escolher hora →</span></p></a>}
         </div>
       </div></section>

@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { headers } from "next/headers";
 import { anonClient } from "@/lib/supabase/anon";
 import { Ring } from "@/components/Ring";
 import { advice, levelOf, type QuizConfig } from "@/lib/magnets";
@@ -19,6 +20,8 @@ export default async function ResultPage({ params }: { params: Promise<{ rid: st
   const { data } = await anonClient().rpc("public_magnet_result", { p_rid: rid });
   const r = data as R | null;
   if (!r || r.kind !== "quiz" || !r.scores) notFound();
+  const host = ((await headers()).get("x-forwarded-host") ?? (await headers()).get("host") ?? "").split(":")[0];
+  if ((r as { guide_link?: string | null }).guide_link && !/(^localhost$|^127\.|\.netlify\.app$|^app\.)/.test(host)) (r as { guide_link?: string | null }).guide_link = "/";
   if ((r.config as { landing?: { theme?: string } }).landing?.theme === "noir") return <><NoirResult r={r as unknown as Parameters<typeof NoirResult>[0]["r"]} /><MetaPixel id={(r as { pixel?: string | null }).pixel} event="Lead" /></>;
   const total = r.total ?? 0, level = levelOf(r.config, total);
   const areas = [...r.config.areas].sort((a, b) => (r.scores![a.key] ?? 0) - (r.scores![b.key] ?? 0));

@@ -71,7 +71,12 @@ export default async function LeadMagnetsPage({ searchParams }: { searchParams: 
       avg: totals.length ? Math.round(totals.reduce((a, b) => a + b, 0) / totals.length) : null, weak: Object.entries(weak).sort((a, b) => b[1] - a[1]), rs };
   };
   const qrs = new Map<string, string>();
-  if (slug) for (const m of (mags ?? []) as Mag[]) qrs.set(m.id, await qrSvg(`${base}/d/${slug}/${m.slug}`));
+  const all = (mags ?? []) as Mag[];
+  const brandDomain = all.find((x) => x.custom_domain && x.active)?.custom_domain;
+  const brandQuizId = all.filter((x) => x.kind === "quiz" && x.active).sort((a, b) => Number("landing" in (b.config as object)) - Number("landing" in (a.config as object)))[0]?.id;
+  /** Endereço curto e com a marca, quando existe */
+  const shortUrl = (m: Mag) => m.custom_domain ? `https://${m.custom_domain}` : m.kind === "quiz" && brandDomain && m.id === brandQuizId ? `https://${brandDomain}/teste` : `${base}/d/${slug}/${m.slug}`;
+  if (slug) for (const m of all) qrs.set(m.id, await qrSvg(shortUrl(m)));
   const pct = (a: number, b: number) => (b ? `${Math.round((a / b) * 100)}%` : "—");
 
   return (
@@ -121,7 +126,7 @@ export default async function LeadMagnetsPage({ searchParams }: { searchParams: 
 
       {(mags ?? []).length === 0 ? <Empty>{slug ? "Carrega em “Criar os dois” para teres o teu guia «Os 7 Erros» e o teste «Quantos pecados cometes?» prontos, com a sequência de WhatsApp." : "Começa por definir o teu endereço público."}</Empty> : ((mags ?? []) as Mag[]).map((m) => {
         const s = stats(m);
-        const url = m.custom_domain ? `https://${m.custom_domain}` : `${base}/d/${slug}/${m.slug}`;
+        const url = shortUrl(m);
         return (
           <article key={m.id} className="card flex flex-col gap-4">
             <div className="flex flex-wrap items-start justify-between gap-2">

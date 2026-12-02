@@ -6,6 +6,21 @@ const APP_HOST = /(^localhost$|^127\.|\.netlify\.app$|^app\.)/;
 const ON_DOMAIN = ["/guia", "/o/", "/ev/", "/d/", "/g/", "/r/", "/e/", "/b/", "/m/", "/u/", "/p/", "/api/t/", "/api/ics/", "/api/cron/", "/api/stripe/", "/api/pay/", "/manifest.webmanifest", "/brand/", "/icon", "/apple-icon"];
 const cache = new Map<string, { route: string | null; at: number }>();
 
+async function rpc(fn: string, args: Record<string, string>) {
+  const key = fn + JSON.stringify(args);
+  const hit = cache.get(key);
+  if (hit && Date.now() - hit.at < 60_000) return hit.route;
+  try {
+    const r = await fetch(`${process.env.NEXT_PUBLIC_SUPABASE_URL}/rest/v1/rpc/${fn}`, {
+      method: "POST", headers: { apikey: process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!, "Content-Type": "application/json", "Content-Profile": "p360" },
+      body: JSON.stringify(args),
+    });
+    const route = r.ok ? ((await r.json()) as string | null) : null;
+    cache.set(key, { route, at: Date.now() });
+    return route;
+  } catch { return hit?.route ?? null; }
+}
+
 async function routeFor(host: string) {
   const hit = cache.get(host);
   if (hit && Date.now() - hit.at < 60_000) return hit.route;
@@ -23,11 +38,21 @@ async function routeFor(host: string) {
 export async function middleware(request: NextRequest) {
   const host = (request.headers.get("x-forwarded-host") ?? request.headers.get("host") ?? "").split(":")[0].toLowerCase();
   const appHost = process.env.APP_HOST?.toLowerCase();
+  const path = request.nextUrl.pathname;
+  // Endereços longos (/d/org/slug) → endereço curto e com a marca (ex.: 7erros.thomasfaria.pt/teste)
+  const long = request.method === "GET" && !/^(localhost|127\.)/.test(host) ? path.match(/^\/d\/([a-z0-9-]+)\/([a-z0-9-]+)\/?$/i) : null;
+  if (long) {
+    const canon = await rpc("public_magnet_canonical", { p_org: long[1], p_slug: long[2] });
+    if (canon) {
+      const target = new URL(canon);
+      if (target.host !== host || target.pathname !== path) { target.search = request.nextUrl.search; return NextResponse.redirect(target, 302); }
+    }
+  }
   if (host && !APP_HOST.test(host) && host !== appHost) {
     const route = await routeFor(host);
     if (route) {
-      const path = request.nextUrl.pathname;
       if (path === "/") { const url = request.nextUrl.clone(); url.pathname = route; return NextResponse.rewrite(url); }
+      if (path === "/teste") { const quiz = await rpc("public_domain_quiz", { p_host: host }); if (quiz) { const url = request.nextUrl.clone(); url.pathname = quiz; return NextResponse.rewrite(url); } }
       if (ON_DOMAIN.some((p) => path.startsWith(p))) return NextResponse.next();
       const url = request.nextUrl.clone(); url.pathname = "/"; url.search = ""; return NextResponse.redirect(url);
     }
