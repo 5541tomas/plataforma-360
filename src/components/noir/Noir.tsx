@@ -1,9 +1,10 @@
 import { Fragment } from "react";
-import { Playfair_Display, Poppins } from "next/font/google";
+import localFont from "next/font/local";
 import type { Landing, Rich } from "@/lib/landing";
 
-const sans = Poppins({ subsets: ["latin"], weight: ["300", "400", "500", "600", "700", "800", "900"], variable: "--nr-sans", display: "swap" });
-const serif = Playfair_Display({ subsets: ["latin"], weight: ["700", "800"], style: ["normal", "italic"], variable: "--nr-serif", display: "swap" });
+// Fontes guardadas no projeto: a compilação não depende dos servidores do Google
+const sans = localFont({ variable: "--nr-sans", display: "swap", src: [{ path: "../../fonts/Poppins-normal-300.woff2", weight: "300", style: "normal" }, { path: "../../fonts/Poppins-normal-400.woff2", weight: "400", style: "normal" }, { path: "../../fonts/Poppins-normal-500.woff2", weight: "500", style: "normal" }, { path: "../../fonts/Poppins-normal-600.woff2", weight: "600", style: "normal" }, { path: "../../fonts/Poppins-normal-700.woff2", weight: "700", style: "normal" }, { path: "../../fonts/Poppins-normal-800.woff2", weight: "800", style: "normal" }, { path: "../../fonts/Poppins-normal-900.woff2", weight: "900", style: "normal" }] });
+const serif = localFont({ variable: "--nr-serif", display: "swap", src: [{ path: "../../fonts/Playfair-normal.woff2", weight: "700 800", style: "normal" }, { path: "../../fonts/Playfair-italic.woff2", weight: "700 800", style: "italic" }] });
 
 /** **negrito** e *destaque dourado* */
 export function R({ t }: { t: Rich }) {

@@ -93,7 +93,7 @@ export const SINS_QUIZ: QuizConfig & { landing: Landing; result_mode: "sins" } =
     { min: 75, name: "Quase santo", text: "Vendes com método. Agora é afinar: subir o preço, escolher melhor os clientes e trabalhar menos horas." },
   ],
   landing: {
-    theme: "noir", brand: "THOMAS FARIA", edition: "TESTE GRATUITO · 2 MINUTOS",
+    theme: "noir", brand: "THOMAS FARIA", edition: "DIAGNÓSTICO GRATUITO · 2 MINUTOS",
     hero: { eyebrow: "PARA FREELANCERS QUE QUEREM A VERDADE", lines: ["QUANTOS", "PECADOS"], accent: "cometes?", photo: "/brand/thomas-hero.jpg",
       lead: "7 perguntas. 2 minutos. **Resultado imediato.** Descobre que erros te mantêm entre meses cheios e meses vazios — e qual corrigir primeiro.", cta: "FAZER O DIAGNÓSTICO", note: "Grátis. Sem registo para começar. No fim recebes o guia «Os 7 Erros do Freelancer» de oferta." },
     ticker: TICKER,
