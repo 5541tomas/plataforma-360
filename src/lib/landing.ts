@@ -25,7 +25,7 @@ export type Landing = {
 export const AREAS = ["Marketing e redes sociais", "Design e fotografia", "Personal trainer", "Nutrição e terapias", "Seguros e crédito", "Imobiliário", "Coaching e consultoria", "Outra área"];
 
 const ABOUT: Landing["about"] = {
-  eyebrow: "E QUEM É ESTE TIPO?", first: "THOMAS", last: "Faria.", photo: "/brand/thomas-sobre.jpg",
+  eyebrow: "Quem sou eu e como te posso ajudar?", first: "THOMAS", last: "Faria.", photo: "/brand/thomas-sobre.jpg",
   paragraphs: [
     "Comecei no fitness. Dirigi um clube, abri o meu próprio ginásio e vi uma coisa que nunca mais esqueci: quem tinha a agenda cheia não eram os melhores técnicos. Eram os que sabiam **vender o seu trabalho**.",
     "Depois vieram as vendas no setor automóvel e as equipas comerciais. Hoje ajudo freelancers e donos de PME a deixarem de depender da sorte, com dois métodos: **VENCER** e **Mind7**.",
