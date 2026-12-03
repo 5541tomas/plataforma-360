@@ -148,6 +148,10 @@ const CSS = `
   .nr-sin .num{min-width:0}
 }
 .nr [hidden]{display:none !important}
+.nr-badge{display:inline-block;margin:0 0 22px;padding:9px 16px;background:var(--gold);color:#080808;font-weight:800;font-size:13px;letter-spacing:3px;text-transform:uppercase}
+.nr-bullets{list-style:none;margin:26px 0 0;padding:0;display:flex;flex-direction:column;gap:10px;max-width:560px}
+.nr-bullets li{display:flex;gap:12px;align-items:flex-start;font-size:clamp(1rem,1.5vw,1.15rem);font-weight:600;color:#fff;line-height:1.4}
+.nr-bullets li:before{content:"✓";flex:none;width:24px;height:24px;display:inline-flex;align-items:center;justify-content:center;background:rgba(201,165,92,.16);border:1px solid var(--gold);color:var(--gold);font-size:13px;font-weight:800;margin-top:1px}
 /* Capa 3D do guia */
 .nr-hero-grid{display:flex;flex-wrap:wrap;align-items:flex-end;gap:40px}
 .nr-hero-grid>.nr-card{flex:1 1 420px}
@@ -206,9 +210,11 @@ export function NoirHero({ h, children }: { h: Landing["hero"]; children?: React
     <section className="nr-hero nr-pad">
       {h.photo && <><img className="nr-hero-img" src={h.photo} alt="" /><div className="nr-hero-shade" /></>}
       <div className="nr-wrap nr-hero-copy">
+        {h.badge && <p className="nr-badge">{h.badge}</p>}
         <p className="nr-eyebrow nr-kicker">{h.eyebrow}</p>
         <h1 className="nr-h1">{h.lines.map((x, i) => <Fragment key={i}>{x}<br /></Fragment>)}<span className="nr-accent">{h.accent}</span></h1>
         <p className="nr-lead"><R t={h.lead} /></p>
+        {h.bullets?.length ? <ul className="nr-bullets">{h.bullets.map((b, i) => <li key={i}>{b}</li>)}</ul> : null}
         {children}
       </div>
     </section>

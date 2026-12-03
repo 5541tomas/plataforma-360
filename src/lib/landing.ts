@@ -8,7 +8,7 @@ export type Landing = {
   theme: "noir";
   brand: string;            // "THOMAS FARIA"
   edition?: string;         // "GUIA GRATUITO · EDIÇÃO 2027"
-  hero: { eyebrow: string; lines: string[]; accent: string; lead: Rich; photo?: string; cta?: string; note?: string };
+  hero: { eyebrow: string; lines: string[]; accent: string; lead: Rich; photo?: string; cta?: string; note?: string; badge?: string; bullets?: string[] };
   /** Teste A/B do título: metade das visitas vê a versão B */
   ab?: { on?: boolean; lines?: string[]; accent?: string; lead?: Rich };
   ticker?: string[];
@@ -46,8 +46,8 @@ const SINS = [
 /** "Os 7 Erros do Freelancer" — guia entregue por WhatsApp (conteúdo da landing page original) */
 export const GUIDE_7_ERROS: Landing = {
   theme: "noir", brand: "THOMAS FARIA", edition: "GUIA GRATUITO · EDIÇÃO 2027",
-  hero: { eyebrow: "GUIA GRÁTIS PARA FREELANCERS · 13 PÁGINAS", lines: ["CLIENTES", "QUE PAGAM BEM,"], accent: "todos os meses.", photo: "/brand/thomas-hero.jpg",
-    lead: "Os 7 erros que te mantêm entre meses cheios e meses vazios, e o passo a passo para corrigir cada um: **criar oportunidades todos os dias, vender sem baixar o preço e gerir o dinheiro que entra.** Lê-se num café.",
+  hero: { badge: "GUIA GRÁTIS", bullets: ["Criar oportunidades todos os dias", "Vender sem baixar o preço", "Gerir o dinheiro que entra"], eyebrow: "PARA FREELANCERS · 13 PÁGINAS EM PDF", lines: ["CLIENTES", "QUE PAGAM BEM,"], accent: "todos os meses.", photo: "/brand/thomas-hero.jpg",
+    lead: "Os 7 erros que te mantêm entre meses cheios e meses vazios, e o **passo a passo para corrigir cada um.** Lê-se num café.",
     cta: "QUERO O GUIA GRÁTIS", note: "Grátis. Chega ao teu WhatsApp e ao teu email em segundos." },
   ab: { on: true, lines: ["PARA DE", "TRABALHAR"], accent: "a mais.", lead: "Talento não paga contas. **Método paga.** Descobre os 7 erros que te mantêm entre meses cheios e meses vazios, num guia de 13 páginas que lês num café." },
   ticker: TICKER,
