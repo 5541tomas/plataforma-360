@@ -46,9 +46,10 @@ const SINS = [
 /** "Os 7 Erros do Freelancer" — guia entregue por WhatsApp (conteúdo da landing page original) */
 export const GUIDE_7_ERROS: Landing = {
   theme: "noir", brand: "THOMAS FARIA", edition: "GUIA GRATUITO · EDIÇÃO 2027",
-  hero: { eyebrow: "PARA FREELANCERS QUE ESTÃO FARTOS", lines: ["PARA DE", "TRABALHAR"], accent: "a mais.", photo: "/brand/thomas-hero.jpg",
-    lead: "Talento não paga contas. **Método paga.** Descobre os 7 erros que te mantêm entre meses cheios e meses vazios, num guia de 13 páginas que lês num café.",
-    cta: "MANDA-ME O GUIA", note: "Grátis. Chega ao teu WhatsApp e ao teu email em segundos." },
+  hero: { eyebrow: "GUIA GRÁTIS PARA FREELANCERS · 13 PÁGINAS", lines: ["CLIENTES", "QUE PAGAM BEM,"], accent: "todos os meses.", photo: "/brand/thomas-hero.jpg",
+    lead: "Os 7 erros que te mantêm entre meses cheios e meses vazios, e o passo a passo para corrigir cada um: **criar oportunidades todos os dias, vender sem baixar o preço e gerir o dinheiro que entra.** Lê-se num café.",
+    cta: "QUERO O GUIA GRÁTIS", note: "Grátis. Chega ao teu WhatsApp e ao teu email em segundos." },
+  ab: { on: true, lines: ["PARA DE", "TRABALHAR"], accent: "a mais.", lead: "Talento não paga contas. **Método paga.** Descobre os 7 erros que te mantêm entre meses cheios e meses vazios, num guia de 13 páginas que lês num café." },
   ticker: TICKER,
   honest: { eyebrow: "VAMOS SER HONESTOS", pairs: [["O teu talento não é o problema.", "O teu *preço* é."], ["A agenda vazia não é azar.", "É falta de *sistema.*"], ["O cliente não está a “pensar”.", "Está a *fugir.*"]],
     after: "Se alguma destas frases te incomodou, ótimo. É por aí que se começa a faturar mais sem trabalhar mais horas." },
@@ -57,7 +58,7 @@ export const GUIDE_7_ERROS: Landing = {
     items: ["Autodiagnóstico de 10 perguntas, com pontuação", "Calculadora do teu preço mínimo", "3 scripts para copiar e usar hoje", "Um desafio de 7 dias para não ficar na gaveta"],
     images: [{ src: "/brand/guia-autodiagnostico.jpg", alt: "Página do autodiagnóstico" }, { src: "/brand/guia-calculadora.jpg", alt: "Página da calculadora do preço mínimo" }, { src: "/brand/guia-scripts.jpg", alt: "Página dos scripts para o quanto custa" }] },
   about: ABOUT,
-  final: { title: "E AGORA", a_title: "Continuar igual.", a_text: "Mais um ano de meses cheios, meses vazios e “vou pensar”. É grátis também, mas sai caro.", b_title: "Ler 13 páginas e corrigir o que está a falhar.", cta: "QUERO O GUIA" },
+  final: { title: "E AGORA", a_title: "Continuar igual.", a_text: "Mais um ano de meses cheios, meses vazios e “vou pensar”. É grátis também, mas sai caro.", b_title: "Ler 13 páginas e corrigir o que está a falhar.", cta: "QUERO O GUIA GRÁTIS" },
   areas: AREAS,
   consent: "Aceito receber o guia e mensagens do Thomas por email e WhatsApp. Sem spam, e paro quando me pedires.",
   privacy: { updated: "29 de novembro de 2026", controller: "Thomas Pinheiro, que trabalha sob a marca Thomas Faria | Estratégia & Crescimento", email: "geral@thomasfaria.pt" },
@@ -94,8 +95,8 @@ export const SINS_QUIZ: QuizConfig & { landing: Landing; result_mode: "sins" } =
   ],
   landing: {
     theme: "noir", brand: "THOMAS FARIA", edition: "DIAGNÓSTICO GRATUITO · 2 MINUTOS",
-    hero: { eyebrow: "PARA FREELANCERS QUE QUEREM A VERDADE", lines: ["QUANTOS", "PECADOS"], accent: "cometes?", photo: "/brand/thomas-hero.jpg",
-      lead: "7 perguntas. 2 minutos. **Resultado imediato.** Descobre que erros te mantêm entre meses cheios e meses vazios — e qual corrigir primeiro.", cta: "FAZER O DIAGNÓSTICO", note: "Grátis. Sem registo para começar. No fim recebes o guia «Os 7 Erros do Freelancer» de oferta." },
+    hero: { eyebrow: "DIAGNÓSTICO GRÁTIS + GUIA DE OFERTA", lines: ["QUANTOS", "PECADOS"], accent: "cometes?", photo: "/brand/thomas-hero.jpg",
+      lead: "7 perguntas, 2 minutos. Descobres o que te impede de ter clientes que pagam bem todos os meses e **recebes de oferta o guia com o passo a passo para corrigir.**", cta: "FAZER O DIAGNÓSTICO", note: "Grátis. Sem registo para começar. No fim recebes o guia «Os 7 Erros do Freelancer» de oferta." },
     ticker: TICKER,
     list: { title: "OS 7 PECADOS", accent: "do freelancer.", intro: "Quase todos os freelancers cometem pelo menos quatro. Vamos ver quantos são os teus.", items: SINS },
     about: ABOUT,
