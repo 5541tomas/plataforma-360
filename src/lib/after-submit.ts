@@ -3,7 +3,7 @@ import { anonClient } from "@/lib/supabase/anon";
 import { emailConfigured, sendEmail, type Sender } from "@/lib/email";
 
 type SenderInfo = { org_name: string; from_name: string; from_email: string; reply_to: string | null };
-type Alert = { to: string | null; name: string; email: string | null; phone: string | null; area?: string | null; channel?: string | null; magnet?: string; kind?: string; total?: number | null; weakest?: string | null; notes?: string | null; starts_at?: string; deal_id: string | null; contact_id: string | null };
+type Alert = { to: string | null; name: string; company?: string | null; email: string | null; phone: string | null; area?: string | null; channel?: string | null; magnet?: string; kind?: string; total?: number | null; weakest?: string | null; notes?: string | null; starts_at?: string; deal_id: string | null; contact_id: string | null };
 
 /** Endereço da plataforma (os alertas apontam para lá, mesmo quando o pedido veio de 7erros.…) */
 export function appBase(base: string) {
@@ -42,8 +42,8 @@ export async function afterMagnet(rid: string, base: string) {
     const a = d.alert;
     const what = a.kind === "quiz" ? `fez o teste «${a.magnet}»: ${a.total ?? 0}/100${a.weakest ? ` · mais fraco em ${a.weakest}` : ""}` : `pediu «${a.magnet}»`;
     try {
-      await sendAlert(a, d.sender, base, `Nova lead: ${a.name}${a.area ? ` · ${a.area}` : ""}`, [
-        `${a.name} ${what}.`, [a.area && `Área: ${a.area}`, a.channel && `Canal: ${a.channel}`].filter(Boolean).join(" · "),
+      await sendAlert(a, d.sender, base, `Nova lead: ${a.name}${a.company ? ` (${a.company})` : a.area ? ` · ${a.area}` : ""}`, [
+        `${a.name}${a.company ? `, da ${a.company},` : ""} ${what}.`, [a.area && (a.company ? `Equipa: ${a.area}` : `Área: ${a.area}`), a.channel && `Canal: ${a.channel}`].filter(Boolean).join(" · "),
         d.mail ? "O guia já seguiu por email. Envia-lhe agora o guia por WhatsApp: a mensagem está pronta na fila (CRM → Automações)." : "As mensagens estão na fila à tua espera.",
       ].filter(Boolean) as string[]);
     } catch { /* o alerta nunca pode estragar o pedido */ }

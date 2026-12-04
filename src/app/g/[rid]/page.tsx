@@ -62,8 +62,8 @@ export default async function GuideThanks({ params }: { params: Promise<{ rid: s
       {slots.length > 0 && (
         <section className="nr-pad" style={{ paddingBottom: 90 }}><div className="nr-wrap" style={{ maxWidth: 980 }}>
           <p className="nr-eyebrow" style={{ marginBottom: 18 }}>QUERES IR MAIS RÁPIDO?</p>
-          <h2 className="nr-h2" style={{ fontSize: "clamp(2rem,5vw,3.8rem)" }}>{duration} minutos com o {me}.<br /><span className="nr-accent">Sem custos.</span></h2>
-          <p className="nr-after" style={{ marginTop: 22 }}>Olhamos para o teu negócio, vemos qual dos 7 erros te está a custar mais e sais com 3 prioridades claras. Escolhe uma hora:</p>
+          <h2 className="nr-h2" style={{ fontSize: "clamp(2rem,5vw,3.8rem)" }}>{l.thanks?.meetTitle ? <>{l.thanks.meetTitle.replace(/\.$/, "")}.</> : <>{duration} minutos com o {me}.</>}<br /><span className="nr-accent">Sem custos.</span></h2>
+          <p className="nr-after" style={{ marginTop: 22 }}>{l.thanks?.meetText ?? "Olhamos para o teu negócio, vemos qual dos 7 erros te está a custar mais e sais com 3 prioridades claras."} Escolhe uma hora:</p>
           <div className="nr-ab" style={{ margin: "28px 0 0", gridTemplateColumns: "repeat(auto-fit,minmax(220px,1fr))", maxWidth: "none" }}>
             {slots.map((s) => (
               <a key={s.iso} href={s.href} className="nr-a" style={{ textDecoration: "none", display: "flex", flexDirection: "column", gap: 6 }}>
@@ -80,7 +80,7 @@ export default async function GuideThanks({ params }: { params: Promise<{ rid: s
       <section className="nr-pad" style={{ paddingBottom: 120 }}><div className="nr-wrap">
         <p className="nr-eyebrow" style={{ marginBottom: 28 }}>ENQUANTO LÊS</p>
         <div className="nr-ab" style={{ margin: 0, maxWidth: 980 }}>
-          {g.quiz_link && <a className="nr-b-opt" href={quizHref!}><div><p className="nr-eyebrow">2 MINUTOS</p><h3>Descobre quantos dos 7 pecados estás a cometer.</h3></div><span className="go"><span>FAZER O TESTE</span><span>→</span></span></a>}
+          {g.quiz_link && l.thanks?.quiz !== false && <a className="nr-b-opt" href={quizHref!}><div><p className="nr-eyebrow">2 MINUTOS</p><h3>Descobre quantos dos 7 pecados estás a cometer.</h3></div><span className="go"><span>FAZER O TESTE</span><span>→</span></span></a>}
           {meet && !slots.length && <a className="nr-a" href={meet} style={{ textDecoration: "none" }}><p className="nr-eyebrow">30 MINUTOS · SEM CUSTOS</p><h3 style={{ color: "#fff", textDecoration: "none", fontStyle: "italic" }}>Conversa de diagnóstico com o {me}.</h3><p>Vemos onde estás a perder dinheiro e sais com 3 prioridades. <span style={{ color: "var(--gold)", fontWeight: 700 }}>Escolher hora →</span></p></a>}
         </div>
       </div></section>

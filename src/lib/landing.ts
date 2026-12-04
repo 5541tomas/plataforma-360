@@ -20,6 +20,11 @@ export type Landing = {
   areas?: string[];         // opções de "O que fazes"
   consent?: string;
   privacy?: { updated: string; controller: string; email: string };
+  /** Formulário: perguntas extra (ex.: empresa) e o nome da escolha (ex.: "Comerciais na equipa") */
+  form?: { company?: boolean; areaLabel?: string; areaPlaceholder?: string };
+  /** Página de obrigado e prova social */
+  thanks?: { quiz?: boolean; meetTitle?: string; meetText?: string };
+  proofLabel?: string;
 };
 
 export const AREAS = ["Marketing e redes sociais", "Design e fotografia", "Personal trainer", "Nutrição e terapias", "Seguros e crédito", "Imobiliário", "Coaching e consultoria", "Outra área"];

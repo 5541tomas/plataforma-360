@@ -53,14 +53,14 @@ export default async function MagnetPage({ params, searchParams }: { params: Pro
     const areas = land.areas ?? [];
     const consent = land.consent ?? "Aceito receber mensagens. Sem spam, e paro quando me pedires.";
     const capture = m.kind === "guide"
-      ? <GuideForm org={org} slug={slug} areas={areas} consent={consent} cta={land.hero.cta ?? "MANDA-ME O GUIA"} note={land.hero.note} submit={submitMagnet} error={sp.erro} utm={utm} />
+      ? <GuideForm org={org} slug={slug} areas={areas} consent={consent} cta={land.hero.cta ?? "MANDA-ME O GUIA"} note={land.hero.note} submit={submitMagnet} error={sp.erro} utm={utm} form={land.form} />
       : <NoirQuiz cfg={m.config} org={org} slug={slug} areas={areas} consent={consent} cta={land.hero.cta ?? "FAZER O TESTE"} note={land.hero.note} submit={submitMagnet} error={sp.erro} initial={initial} utm={utm} />;
     const anchor = m.kind === "guide" ? "#guia" : "#teste";
     return (
       <NoirShell l={land}>
         <NoirHero h={land.hero}>
           {m.kind === "guide" ? <div className="nr-hero-grid">{capture}<NoirBook title={m.title} author={land.brand ?? m.author} /></div> : capture}
-          <NoirProof testimonials={m.proof?.testimonials} count={m.proof?.count} label={m.kind === "guide" ? "freelancers já pediram o guia" : "freelancers já fizeram o teste"} />
+          <NoirProof testimonials={m.proof?.testimonials} count={m.proof?.count} label={land.proofLabel ?? (m.kind === "guide" ? "freelancers já pediram o guia" : "freelancers já fizeram o teste")} />
         </NoirHero>
         {land.ticker && <NoirTicker items={land.ticker} />}
         {land.honest && <NoirHonest h={land.honest} />}
