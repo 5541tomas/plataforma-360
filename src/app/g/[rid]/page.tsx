@@ -10,7 +10,7 @@ import { PME_STAGES } from "@/lib/variants-content";
 
 export const dynamic = "force-dynamic";
 export const metadata = { title: "Quase lá", robots: { index: false } };
-type G = { kind: string; title: string; config: Landing; first_name: string | null; area: string | null; company?: string | null; scores?: Record<string, number> | null; whatsapp: string | null; keyword: string | null; guide_url: string | null; booking_url: string | null; meeting_url: string | null; quiz_link: string | null; author: string; pixel?: string | null };
+type G = { kind: string; title: string; config: Landing; first_name: string | null; area: string | null; company?: string | null; domain_path?: string | null; scores?: Record<string, number> | null; whatsapp: string | null; keyword: string | null; guide_url: string | null; booking_url: string | null; meeting_url: string | null; quiz_link: string | null; author: string; pixel?: string | null };
 const fmt = (iso: string, o: Intl.DateTimeFormatOptions) => new Intl.DateTimeFormat("pt-PT", { timeZone: "Europe/Lisbon", ...o }).format(new Date(iso));
 
 export default async function GuideThanks({ params }: { params: Promise<{ rid: string }> }) {
@@ -42,7 +42,7 @@ export default async function GuideThanks({ params }: { params: Promise<{ rid: s
   const meet = g.meeting_url || g.booking_url;
   const host = ((await headers()).get("x-forwarded-host") ?? (await headers()).get("host") ?? "").split(":")[0];
   const onBrand = !/(^localhost$|^127\.|\.netlify\.app$|^app\.)/.test(host);
-  const guideHref = g.guide_url && onBrand ? "/guia" : g.guide_url;
+  const guideHref = g.guide_url && onBrand ? (g.domain_path ? `/guia/${g.domain_path}` : "/guia") : g.guide_url;
   const quizHref = g.quiz_link && onBrand ? "/diagnostico" : g.quiz_link;
 
   return (

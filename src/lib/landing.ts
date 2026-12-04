@@ -28,6 +28,8 @@ export type Landing = {
   /** Design "executivo" (PME): capa do ebook no topo, estágios, erros em cartões e números */
   exec?: {
     cover: string; stats: [string, string][];
+    /** Capa desenhada (quando ainda não há imagem da capa): [linha pequena, título, destaque] */
+    coverText?: [string, string, string];
     stages?: { eyebrow: string; title: string; accent: string; intro?: string; cols: { name: string; tag?: string; rows: [string, string][] }[] };
     numbers?: { eyebrow: string; title: string; accent: string; before: [string, string]; after: [string, string]; delta: string; text: Rich; rows?: [string, string, string][]; cols?: [string, string, string] };
   };

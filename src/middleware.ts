@@ -55,6 +55,8 @@ export async function middleware(request: NextRequest) {
       if (path === "/teste") { const url = request.nextUrl.clone(); url.pathname = "/diagnostico"; return NextResponse.redirect(url, 302); } // endereço antigo
       if (path === "/diagnostico") { const quiz = await rpc("public_domain_quiz", { p_host: host }); if (quiz) { const url = request.nextUrl.clone(); url.pathname = quiz; return NextResponse.rewrite(url); } }
       if (ON_DOMAIN.some((p) => path.startsWith(p))) return NextResponse.next();
+      // Páginas de nicho no mesmo domínio (ex.: /stands, /ginasios, /estudios)
+      if (/^\/[a-z0-9-]{2,40}\/?$/i.test(path)) { const niche = await rpc("public_domain_path", { p_host: host, p_path: path }); if (niche) { const url = request.nextUrl.clone(); url.pathname = niche; return NextResponse.rewrite(url); } }
       const url = request.nextUrl.clone(); url.pathname = "/"; url.search = ""; return NextResponse.redirect(url);
     }
   }

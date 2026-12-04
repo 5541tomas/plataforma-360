@@ -15,7 +15,7 @@ import { probBest, type Stats, type Variant, type TestInfo } from "@/lib/variant
 import { declareWinner, toggleVariant } from "./actions";
 import { ConfirmDelete } from "@/components/ConfirmDelete";
 
-type Mag = { id: string; slug: string; kind: "quiz" | "ebook" | "guide"; title: string; subtitle: string | null; config: { content?: string; areas?: { key: string; name: string }[] }; custom_domain: string | null; offer: Offer & { whatsapp?: string; keyword?: string; guide_url?: string; whatsapp_body?: string }; sequence_id: string | null; sequence2_id: string | null; active: boolean; views: number; variants?: Variant[] | null; test?: TestInfo | null };
+type Mag = { id: string; slug: string; kind: "quiz" | "ebook" | "guide"; title: string; subtitle: string | null; config: { content?: string; areas?: { key: string; name: string }[] }; custom_domain: string | null; offer: Offer & { whatsapp?: string; keyword?: string; guide_url?: string; whatsapp_body?: string }; sequence_id: string | null; sequence2_id: string | null; active: boolean; views: number; variants?: Variant[] | null; test?: TestInfo | null; domain_host?: string | null; domain_path?: string | null };
 type Resp = { id: string; magnet_id: string; contact_id: string | null; deal_id: string | null; total: number | null; weakest: string | null; created_at: string; answers: { utm?: { source?: string; variant?: string } } | null };
 /** Origem/variante da resposta (nos testes, as respostas são uma lista e a origem vai no fim) */
 const utmOf = (a: Resp["answers"]): { source?: string; variant?: string } | undefined => Array.isArray(a) ? (a.find((x) => x && typeof x === "object" && "utm" in x) as { utm?: { source?: string; variant?: string } } | undefined)?.utm : a?.utm;
@@ -79,7 +79,7 @@ export default async function LeadMagnetsPage({ searchParams }: { searchParams: 
   const brandDomain = all.find((x) => x.custom_domain && x.active)?.custom_domain;
   const brandQuizId = all.filter((x) => x.kind === "quiz" && x.active).sort((a, b) => Number("landing" in (b.config as object)) - Number("landing" in (a.config as object)))[0]?.id;
   /** Endereço curto e com a marca, quando existe */
-  const shortUrl = (m: Mag) => m.custom_domain ? `https://${m.custom_domain}` : m.kind === "quiz" && brandDomain && m.id === brandQuizId ? `https://${brandDomain}/diagnostico` : `${base}/d/${slug}/${m.slug}`;
+  const shortUrl = (m: Mag) => m.domain_host && m.domain_path ? `https://${m.domain_host}/${m.domain_path}` : m.custom_domain ? `https://${m.custom_domain}` : m.kind === "quiz" && brandDomain && m.id === brandQuizId ? `https://${brandDomain}/diagnostico` : `${base}/d/${slug}/${m.slug}`;
   if (slug) for (const m of all) qrs.set(m.id, await qrSvg(shortUrl(m)));
   const pct = (a: number, b: number) => (b ? `${Math.round((a / b) * 100)}%` : "—");
 

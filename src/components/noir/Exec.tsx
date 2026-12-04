@@ -12,6 +12,11 @@ const CSS = `
 .ex-h1 em{display:block;font-family:var(--nr-serif),Georgia,serif;font-style:italic;font-weight:800;letter-spacing:-.01em;color:var(--gold)}
 .ex-hero .nr-card{margin-top:34px;max-width:none}
 .ex-book{position:relative;max-width:420px;margin:0 auto;transform:perspective(1600px) rotateY(-12deg) rotateX(3deg);transition:transform .5s ease}
+.ex-css-cover{aspect-ratio:1/1.414;display:flex;flex-direction:column;justify-content:space-between;padding:34px 30px;background:linear-gradient(160deg,#141414,#080808 60%,#1a1407);border:1px solid #3a3022;box-shadow:0 40px 80px rgba(0,0,0,.7)}
+.ex-css-cover .k{font-size:11px;letter-spacing:3px;color:var(--gold);font-weight:700}
+.ex-css-cover .t{font-weight:900;font-size:clamp(1.6rem,3.4vw,2.6rem);line-height:.95;color:#fff;letter-spacing:-.02em;text-transform:uppercase}
+.ex-css-cover .t em{display:block;margin-top:6px;font-family:var(--nr-serif),Georgia,serif;font-style:italic;font-weight:800;color:var(--gold);text-transform:none;letter-spacing:0}
+.ex-css-cover .a{font-size:11px;letter-spacing:3px;color:#9a9a9a;font-weight:600}
 .ex-book:hover{transform:perspective(1600px) rotateY(-3deg)}
 .ex-book img{display:block;width:100%;height:auto;box-shadow:-2px 0 0 #3a3022,0 40px 80px rgba(0,0,0,.7),0 0 0 1px rgba(201,165,92,.25)}
 .ex-book:after{content:"";position:absolute;top:2%;right:-10px;width:10px;height:96%;background:repeating-linear-gradient(90deg,#e9e3d5 0 1px,#cfc8b8 1px 2px);transform:skewY(-10deg);transform-origin:left}
@@ -80,7 +85,7 @@ export function ExecHero({ h, x, form, proof }: { h: Landing["hero"]; x: NonNull
         {h.bullets?.length ? <ul className="nr-bullets">{h.bullets.map((b, i) => <li key={i}>{b}</li>)}</ul> : null}
       </div>
       <div className="ex-cover">
-        <div className="ex-book"><img src={x.cover} alt="Capa do guia" /></div>
+        <div className="ex-book">{x.cover ? <img src={x.cover} alt="Capa do guia" /> : <div className="ex-css-cover" role="img" aria-label="Capa do guia"><span className="k">{x.coverText?.[0]}</span><span className="t">{x.coverText?.[1]}<em>{x.coverText?.[2]}</em></span><span className="a">THOMAS FARIA</span></div>}</div>
         <div className="ex-stats">{x.stats.map(([n, l]) => <div key={l}><b>{n}</b><span>{l}</span></div>)}</div>
       </div>
       <div className="ex-form">{form}{proof}</div>
