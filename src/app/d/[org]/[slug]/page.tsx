@@ -8,6 +8,7 @@ import { utmFrom } from "@/lib/utm";
 import type { Landing } from "@/lib/landing";
 import { NoirAbout, NoirBook, NoirDeliverables, NoirFinal, NoirHero, NoirHonest, NoirList, NoirProof, NoirShell, NoirTicker } from "@/components/noir/Noir";
 import { StickyCta } from "@/components/noir/StickyCta";
+import { ExecErrors, ExecHero, ExecNumbers, ExecProof, ExecStages, ExecStyles } from "@/components/noir/Exec";
 import { AbCookie, MetaPixel } from "@/components/noir/Measure";
 import { GuideForm } from "@/components/noir/GuideForm";
 import { NoirQuiz } from "@/components/noir/NoirQuiz";
@@ -56,6 +57,25 @@ export default async function MagnetPage({ params, searchParams }: { params: Pro
       ? <GuideForm org={org} slug={slug} areas={areas} consent={consent} cta={land.hero.cta ?? "MANDA-ME O GUIA"} note={land.hero.note} submit={submitMagnet} error={sp.erro} utm={utm} form={land.form} />
       : <NoirQuiz cfg={m.config} org={org} slug={slug} areas={areas} consent={consent} cta={land.hero.cta ?? "FAZER O TESTE"} note={land.hero.note} submit={submitMagnet} error={sp.erro} initial={initial} utm={utm} />;
     const anchor = m.kind === "guide" ? "#guia" : "#teste";
+    if (land.exec) {
+      const hasProof = !!(m.proof?.testimonials?.trim()) || (m.proof?.count ?? 0) >= 25;
+      return (
+        <NoirShell l={land}>
+          <ExecStyles />
+          <ExecHero h={land.hero} x={land.exec} form={capture} />
+          {hasProof && <ExecProof><NoirProof testimonials={m.proof?.testimonials} count={m.proof?.count} label={land.proofLabel ?? "empresas já pediram o guia"} /></ExecProof>}
+          {land.exec.stages && <ExecStages s={land.exec.stages} />}
+          {land.list && <ExecErrors l={land.list} href={anchor} cta={land.final?.cta ?? land.hero.cta ?? "QUERO O GUIA"} />}
+          {land.exec.numbers && <ExecNumbers n={land.exec.numbers} />}
+          {land.deliverables && <NoirDeliverables d={land.deliverables} />}
+          {land.about && <NoirAbout a={land.about} />}
+          {land.final && <NoirFinal f={land.final} href={anchor} />}
+          <StickyCta target={anchor} label={land.final?.cta ?? land.hero.cta ?? "QUERO"} />
+          {land.ab?.on && <AbCookie name={abKey} value={variant} />}
+          <MetaPixel id={m.pixel} />
+        </NoirShell>
+      );
+    }
     return (
       <NoirShell l={land}>
         <NoirHero h={land.hero}>

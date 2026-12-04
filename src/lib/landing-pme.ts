@@ -41,7 +41,7 @@ export const GUIDE_PME: Landing = {
     images: [{ src: `${STORAGE}/pme-autodiagnostico.jpg`, alt: "Página do autodiagnóstico" }, { src: `${STORAGE}/pme-matematica.jpg`, alt: "Página da matemática comercial" }, { src: `${STORAGE}/pme-cadencia.jpg`, alt: "Página da cadência de 14 dias" }],
   },
   about: {
-    eyebrow: "Quem sou eu e como te posso ajudar?", first: "THOMAS", last: "Faria.", photo: "/brand/thomas-sobre.jpg",
+    eyebrow: "Quem sou eu e como te posso ajudar?", first: "THOMAS", last: "Faria.", photo: `${STORAGE}/pme-thomas.jpg`,
     paragraphs: [
       "Comecei no fitness, como diretor de um clube e mais tarde com o meu próprio ginásio. Passei pela venda automóvel e **hoje acompanho donos de PME e equipas comerciais todas as semanas**.",
       "Analiso as leads de cada comercial, por origem e por resultado, e ajudo a transformar vendas imprevisíveis em **resultados mensais previsíveis**.",
@@ -55,6 +55,25 @@ export const GUIDE_PME: Landing = {
   form: { company: true, areaLabel: "A tua equipa comercial", areaPlaceholder: "Quantos comerciais têm?" },
   thanks: { quiz: false, meetTitle: "Conversa de diagnóstico comercial com o Thomas.", meetText: "Olhamos para o teu resultado no autodiagnóstico, para os teus números e para a forma como a equipa vende hoje. Sais com a engrenagem que mais está a travar as vendas e o primeiro passo para a pôr a rodar." },
   proofLabel: "empresas já pediram o guia",
+  exec: {
+    cover: `${STORAGE}/pme-capa.jpg`,
+    stats: [["10", "perguntas de autodiagnóstico"], ["4", "scripts prontos a usar"], ["7", "ações para fazer hoje"]],
+    stages: {
+      eyebrow: "ANTES DE MAIS", title: "Em que estágio está", accent: "a tua empresa?",
+      intro: "Quase todas as PME estão numa destas três colunas. O guia ajuda-te a passar para a da direita, **sem perder o que já funciona.**",
+      cols: [
+        { name: "Depende do dono", rows: [["Quem vende", "O dono, com ajuda"], ["Como se sabe o que vai entrar", "Não se sabe"], ["Se alguém sai", "A empresa para"], ["O maior risco", "O dono esgota-se"]] },
+        { name: "Depende de pessoas", tag: "O mais comum", rows: [["Quem vende", "Dois ou três comerciais fortes"], ["Como se sabe o que vai entrar", "Pergunta-se aos comerciais"], ["Se alguém sai", "Perdem-se clientes e meses"], ["O maior risco", "A estrela manda na empresa"]] },
+        { name: "Depende do sistema", rows: [["Quem vende", "Uma equipa com processo comum"], ["Como se sabe o que vai entrar", "Lê-se no pipeline"], ["Se alguém sai", "Substitui-se com perdas pequenas"], ["O maior risco", "A rotina vira burocracia"]] },
+      ],
+    },
+    numbers: {
+      eyebrow: "A MATEMÁTICA COMERCIAL", title: "Menos 187 leads.", accent: "O mesmo resultado.",
+      before: ["533", "leads por mês hoje"], after: ["346", "com +5 pontos por etapa"], delta: "−35% de leads",
+      rows: [["Lead → reunião", "25%", "30%"], ["Reunião → proposta", "50%", "55%"], ["Proposta → fecho", "30%", "35%"], ["Leads para 50.000 €/mês", "533", "346"]],
+      text: "Exemplo com 50.000 € por mês e ticket de 2.500 €. **Melhorar a conversão é quase sempre mais barato do que comprar leads.** No guia tens a engenharia inversa para fazeres a conta com os teus números.",
+    },
+  },
 };
 
 export const GUIDE_PME_OFFER: Offer & { whatsapp: string; keyword: string; guide_url: string; whatsapp_body: string; auto_email: boolean; product: string } = {

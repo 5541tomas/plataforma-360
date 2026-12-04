@@ -25,6 +25,12 @@ export type Landing = {
   /** Página de obrigado e prova social */
   thanks?: { quiz?: boolean; meetTitle?: string; meetText?: string };
   proofLabel?: string;
+  /** Design "executivo" (PME): capa do ebook no topo, estágios, erros em cartões e números */
+  exec?: {
+    cover: string; stats: [string, string][];
+    stages?: { eyebrow: string; title: string; accent: string; intro?: string; cols: { name: string; tag?: string; rows: [string, string][] }[] };
+    numbers?: { eyebrow: string; title: string; accent: string; before: [string, string]; after: [string, string]; delta: string; text: Rich; rows?: [string, string, string][] };
+  };
 };
 
 export const AREAS = ["Marketing e redes sociais", "Design e fotografia", "Personal trainer", "Nutrição e terapias", "Seguros e crédito", "Imobiliário", "Coaching e consultoria", "Outra área"];
