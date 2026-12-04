@@ -1,6 +1,7 @@
 import { anonClient } from "@/lib/supabase/anon";
 import { internalSecret } from "@/lib/stripe";
 import { emailConfigured, sendEmail, DEFAULT_SENDER } from "@/lib/email";
+import { probBest, type Stats, type Variant } from "@/lib/variants";
 
 type Dg = { enabled: boolean; email: string; name: string; org: string; meetings: { time: string; name: string; notes: string | null }[]; queue: number; tasks: { title: string; late: boolean }[]; tasks_total: number;
   hot: { name: string; score: number }[]; overdue: { n: number; sum: number }; week_in: number; won_month: number; proposals_open: number; proposals_viewed: { number: string; views: number }[] };
@@ -23,6 +24,22 @@ export async function POST(req: Request) {
   if (d.tasks.length) { L.push(`TAREFAS (${d.tasks_total})`); d.tasks.forEach((t) => L.push(`• ${t.late ? "[atrasada] " : ""}${t.title}`)); if (d.tasks_total > d.tasks.length) L.push(`• … e mais ${d.tasks_total - d.tasks.length}`); L.push(""); }
   if (d.proposals_viewed.length) { L.push("PROPOSTAS ABERTAS NAS ÚLTIMAS 24H — LIGA HOJE"); d.proposals_viewed.forEach((p) => L.push(`• Proposta ${p.number} (${p.views}×)`)); L.push(""); }
   if (d.hot.length) { L.push("LEADS QUENTES"); d.hot.forEach((h) => L.push(`• ${h.name} — pontuação ${h.score}`)); L.push(""); }
+  // Testes de variantes: avisa quando uma está claramente à frente ou atrás (não muda nada sozinho)
+  const { data: rep } = await anonClient().rpc("variant_report", { p_secret: secret });
+  const tests = (rep ?? []) as { title: string; variants: Variant[]; stats: Stats; test?: { round?: number } }[];
+  const notes: string[] = [];
+  for (const t of tests) {
+    const active = t.variants.filter((v) => !v.paused);
+    if (active.length < 2) continue;
+    const st = t.stats ?? {};
+    const pb = probBest(active.map((v) => v.key), st);
+    const vis = (k: string) => st[k]?.v ?? 0;
+    const name = (k: string) => active.find((v) => v.key === k)?.name ?? k;
+    const best = Object.entries(pb).sort((a, b) => b[1] - a[1])[0];
+    if (best && best[1] >= 0.95 && active.every((v) => vis(v.key) >= 100)) notes.push(`• «${t.title}»: a variante ${name(best[0])} está claramente à frente (${Math.round(best[1] * 100)}% de probabilidade de ser a melhor). Podes declará-la vencedora.`);
+    for (const v of active) if ((pb[v.key] ?? 0) < 0.02 && vis(v.key) >= 150) notes.push(`• «${t.title}»: a variante ${v.name} está claramente atrás (${vis(v.key)} visitas, ${st[v.key]?.l ?? 0} leads). Considera pausá-la.`);
+  }
+  if (notes.length) { L.push("TESTES DE VARIANTES"); notes.forEach((n) => L.push(n)); L.push(`Ver os testes: ${base}/crm/lead-magnets`, ""); }
   L.push("DINHEIRO");
   if (d.overdue.n) L.push(`• Em atraso: ${eur(d.overdue.sum)} (${d.overdue.n}) → ${base}/financas/cobrancas`);
   L.push(`• A receber nos próximos 7 dias: ${eur(d.week_in)}`, `• Vendido este mês: ${eur(d.won_month)}`, `• Propostas à espera de resposta: ${d.proposals_open}`, "", `Abrir o Hoje: ${base}/`);

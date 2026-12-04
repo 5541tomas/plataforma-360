@@ -127,7 +127,7 @@ export function ExecNumbers({ n }: { n: NonNullable<NonNullable<Landing["exec"]>
         <div className="ex-num after"><b>{n.after[0]}</b><span>{n.after[1]}</span></div>
       </div>
       <span className="ex-delta">{n.delta}</span>
-      {n.rows && <table className="ex-table"><thead><tr><th>Etapa</th><th>Hoje</th><th>+5 pontos</th></tr></thead><tbody>{n.rows.map(([a, b, c]) => <tr key={a}><td>{a}</td><td>{b}</td><td>{c}</td></tr>)}</tbody></table>}
+      {n.rows && <table className="ex-table"><thead><tr>{(n.cols ?? ["Etapa", "Hoje", "+5 pontos"]).map((c, i) => <th key={i}>{c}</th>)}</tr></thead><tbody>{n.rows.map(([a, b, c]) => <tr key={a}><td>{a}</td><td>{b}</td><td>{c}</td></tr>)}</tbody></table>}
       <p className="ex-intro" style={{ color: "#bdbdbd" }}><R t={n.text} /></p>
     </div></section>
   );

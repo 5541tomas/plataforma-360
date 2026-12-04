@@ -7,6 +7,7 @@ import { advice, levelOf, type QuizConfig } from "@/lib/magnets";
 import { meetingHref, type MeetingInfo } from "@/lib/meeting";
 import { NoirResult } from "@/components/noir/NoirResult";
 import { MetaPixel } from "@/components/noir/Measure";
+import { applyLanding, applyQuiz, findVariant, type Variant } from "@/lib/variants";
 
 export const dynamic = "force-dynamic";
 export const metadata = { title: "O teu resultado", robots: { index: false } };
@@ -20,6 +21,10 @@ export default async function ResultPage({ params }: { params: Promise<{ rid: st
   const { data } = await anonClient().rpc("public_magnet_result", { p_rid: rid });
   const r = data as R | null;
   if (!r || r.kind !== "quiz" || !r.scores) notFound();
+  // Variante que a pessoa viu: perguntas, modo do resultado e textos dessa variante
+  const { data: vinfo } = await anonClient().rpc("public_magnet_variant_of", { p_rid: rid });
+  const V = findVariant((vinfo as { variants?: Variant[] } | null)?.variants, (vinfo as { variant?: string } | null)?.variant);
+  if (V) { const lc = (r.config as { landing?: Parameters<typeof applyLanding>[0] }).landing; r.config = applyQuiz(r.config, V); if (lc) (r.config as unknown as { landing: unknown }).landing = applyLanding(lc, V); }
   const host = ((await headers()).get("x-forwarded-host") ?? (await headers()).get("host") ?? "").split(":")[0];
   if ((r as { guide_link?: string | null }).guide_link && !/(^localhost$|^127\.|\.netlify\.app$|^app\.)/.test(host)) (r as { guide_link?: string | null }).guide_link = "/";
   if ((r.config as { landing?: { theme?: string } }).landing?.theme === "noir") return <><NoirResult r={r as unknown as Parameters<typeof NoirResult>[0]["r"]} /><MetaPixel id={(r as { pixel?: string | null }).pixel} event="Lead" /></>;

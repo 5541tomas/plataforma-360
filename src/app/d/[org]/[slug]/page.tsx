@@ -6,6 +6,7 @@ import type { QuizConfig } from "@/lib/magnets";
 import { submitMagnet } from "./actions";
 import { utmFrom } from "@/lib/utm";
 import type { Landing } from "@/lib/landing";
+import { applyLanding, applyQuiz, findVariant, pickVariant, type Stats, type Variant } from "@/lib/variants";
 import { NoirAbout, NoirBook, NoirDeliverables, NoirFinal, NoirHero, NoirHonest, NoirList, NoirProof, NoirShell, NoirTicker } from "@/components/noir/Noir";
 import { StickyCta } from "@/components/noir/StickyCta";
 import { ExecErrors, ExecHero, ExecNumbers, ExecProof, ExecStages, ExecStyles } from "@/components/noir/Exec";
@@ -31,16 +32,26 @@ export default async function MagnetPage({ params, searchParams }: { params: Pro
   const { org, slug } = await params;
   const sp = await searchParams;
   const u = utmFrom(sp);
-  // Teste A/B: a pessoa vê sempre a mesma versão (cookie); sem cookie, sorteio 50/50
-  const abKey = `nr_ab_${slug.replace(/[^a-z0-9-]/gi, "")}`;
+  // Testes: link fixo (?v=c, anúncios) > a variante que a pessoa já viu (cookie) > divisão inteligente pelas que convertem melhor
   const jar = await cookies();
-  const saved = jar.get(abKey)?.value;
   const peek = await anonClient().rpc("public_magnet_peek", { p_org: org, p_slug: slug });
-  const pc = (peek.data as { kind?: string; config?: Landing & { landing?: Landing } } | null);
+  const pc = (peek.data as { id?: string; kind?: string; config?: Landing & { landing?: Landing }; variants?: Variant[] | null } | null);
+  const vs = pc?.variants ?? [];
+  let abKey = `nr_ab_${slug.replace(/[^a-z0-9-]/gi, "")}`, variant = "A";
+  let V: Variant | null = null;
   const ab = (pc?.kind === "guide" ? pc?.config : pc?.config?.landing)?.ab;
-  const variant = ab?.on && ab.lines?.length ? (saved === "A" || saved === "B" ? saved : Math.random() < 0.5 ? "A" : "B") : "A";
+  if (vs.length) {
+    abKey = `nr_v_${slug.replace(/[^a-z0-9-]/gi, "")}`;
+    const fixed = findVariant(vs, typeof sp.v === "string" ? sp.v : null), seen = findVariant(vs, jar.get(abKey)?.value);
+    if (fixed) V = fixed; else if (seen && !seen.paused) V = seen;
+    else { const { data: st } = await anonClient().rpc("public_variant_stats", { p_magnet: pc!.id }); V = findVariant(vs, pickVariant(vs, (st ?? {}) as Stats)); }
+    variant = V?.key ?? vs[0].key;
+  } else {
+    const saved = jar.get(abKey)?.value;
+    variant = ab?.on && ab.lines?.length ? (saved === "A" || saved === "B" ? saved : Math.random() < 0.5 ? "A" : "B") : "A";
+  }
   const ref = typeof sp.ref === "string" ? sp.ref.toLowerCase().replace(/[^a-z0-9-]/g, "").slice(0, 20) : "";
-  const utm = JSON.stringify({ ...(u ?? {}), ...(ref ? { ref, ...(u?.source ? {} : { source: "referencia" }) } : {}), ...(variant === "B" ? { variant: "B" } : ab?.on ? { variant: "A" } : {}) });
+  const utm = JSON.stringify({ ...(u ?? {}), ...(ref ? { ref, ...(u?.source ? {} : { source: "referencia" }) } : {}), ...(vs.length ? { variant } : variant === "B" ? { variant: "B" } : ab?.on ? { variant: "A" } : {}) });
   const { data } = await anonClient().rpc("public_magnet", { p_org: org, p_slug: slug, p_channel: u?.source ?? (ref ? "referencia" : null), p_variant: variant });
   const m = data as (M & { pixel?: string | null }) | null;
   if (!m) notFound();
@@ -48,15 +59,20 @@ export default async function MagnetPage({ params, searchParams }: { params: Pro
   try { initial = sp.passo === "contacto" && sp.r ? (JSON.parse(sp.r) as number[]) : undefined; } catch { initial = undefined; }
 
   // Estilo da marca (preto e dourado)
-  const land0: Landing | undefined = m.kind === "guide" ? (m.config as unknown as Landing) : m.config.landing;
-  const land: Landing | undefined = land0 && variant === "B" && land0.ab ? { ...land0, hero: { ...land0.hero, lines: land0.ab.lines ?? land0.hero.lines, accent: land0.ab.accent ?? land0.hero.accent, lead: land0.ab.lead ?? land0.hero.lead } } : land0;
+  const land00: Landing | undefined = m.kind === "guide" ? (m.config as unknown as Landing) : m.config.landing;
+  const land1 = land00 && V ? applyLanding(land00, V) : land00;
+  // Variantes com outra oferta: o botão do fim da página e o botão fixo dizem o mesmo que o do topo
+  const land0 = land1 && V?.landing?.hero?.cta && land1.final ? { ...land1, final: { ...land1.final, cta: V.landing.hero.cta } } : land1;
+  const land: Landing | undefined = land0 && !vs.length && variant === "B" && land0.ab ? { ...land0, hero: { ...land0.hero, lines: land0.ab.lines ?? land0.hero.lines, accent: land0.ab.accent ?? land0.hero.accent, lead: land0.ab.lead ?? land0.hero.lead } } : land0;
+  const quizCfg = V?.quiz ? applyQuiz(m.config, V) : m.config;
+  const isQuiz = m.kind === "quiz" || !!V?.quiz;
   if (land?.theme === "noir") {
     const areas = land.areas ?? [];
     const consent = land.consent ?? "Aceito receber mensagens. Sem spam, e paro quando me pedires.";
-    const capture = m.kind === "guide"
-      ? <GuideForm org={org} slug={slug} areas={areas} consent={consent} cta={land.hero.cta ?? "MANDA-ME O GUIA"} note={land.hero.note} submit={submitMagnet} error={sp.erro} utm={utm} form={land.form} />
-      : <NoirQuiz cfg={m.config} org={org} slug={slug} areas={areas} consent={consent} cta={land.hero.cta ?? "FAZER O TESTE"} note={land.hero.note} submit={submitMagnet} error={sp.erro} initial={initial} utm={utm} />;
-    const anchor = m.kind === "guide" ? "#guia" : "#teste";
+    const capture = !isQuiz
+      ? <GuideForm org={org} slug={slug} areas={areas} consent={consent} cta={land.hero.cta ?? "MANDA-ME O GUIA"} note={land.hero.note} submit={submitMagnet} error={sp.erro} utm={utm} form={land.form} oneStep={V?.form?.oneStep} />
+      : <NoirQuiz cfg={quizCfg} org={org} slug={slug} areas={areas} consent={consent} cta={land.hero.cta ?? "FAZER O TESTE"} note={land.hero.note} submit={submitMagnet} error={sp.erro} initial={initial} utm={utm} form={land.form} />;
+    const anchor = isQuiz ? "#teste" : "#guia";
     if (land.exec) {
       const hasProof = !!(m.proof?.testimonials?.trim()) || (m.proof?.count ?? 0) >= 25;
       return (
@@ -71,7 +87,7 @@ export default async function MagnetPage({ params, searchParams }: { params: Pro
           {land.about && <NoirAbout a={land.about} />}
           {land.final && <NoirFinal f={land.final} href={anchor} />}
           <StickyCta target={anchor} label={land.final?.cta ?? land.hero.cta ?? "QUERO"} />
-          {land.ab?.on && <AbCookie name={abKey} value={variant} />}
+          {(vs.length || land.ab?.on) && <AbCookie name={abKey} value={variant} />}
           <MetaPixel id={m.pixel} />
         </NoirShell>
       );
@@ -79,7 +95,7 @@ export default async function MagnetPage({ params, searchParams }: { params: Pro
     return (
       <NoirShell l={land}>
         <NoirHero h={land.hero}>
-          {m.kind === "guide" ? <div className="nr-hero-grid">{capture}<NoirBook title={m.title} author={land.brand ?? m.author} /></div> : capture}
+          {!isQuiz ? <div className="nr-hero-grid">{capture}<NoirBook title={m.title} author={land.brand ?? m.author} /></div> : capture}
           <NoirProof testimonials={m.proof?.testimonials} count={m.proof?.count} label={land.proofLabel ?? (m.kind === "guide" ? "freelancers já pediram o guia" : "freelancers já fizeram o teste")} />
         </NoirHero>
         {land.ticker && <NoirTicker items={land.ticker} />}
@@ -89,7 +105,7 @@ export default async function MagnetPage({ params, searchParams }: { params: Pro
         {land.about && <NoirAbout a={land.about} />}
         {land.final && <NoirFinal f={land.final} href={anchor} />}
         <StickyCta target={anchor} label={land.final?.cta ?? land.hero.cta ?? "QUERO"} />
-        {land.ab?.on && <AbCookie name={abKey} value={variant} />}
+        {(vs.length || land.ab?.on) && <AbCookie name={abKey} value={variant} />}
         <MetaPixel id={m.pixel} />
       </NoirShell>
     );

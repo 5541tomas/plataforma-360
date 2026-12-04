@@ -29,7 +29,7 @@ export type Landing = {
   exec?: {
     cover: string; stats: [string, string][];
     stages?: { eyebrow: string; title: string; accent: string; intro?: string; cols: { name: string; tag?: string; rows: [string, string][] }[] };
-    numbers?: { eyebrow: string; title: string; accent: string; before: [string, string]; after: [string, string]; delta: string; text: Rich; rows?: [string, string, string][] };
+    numbers?: { eyebrow: string; title: string; accent: string; before: [string, string]; after: [string, string]; delta: string; text: Rich; rows?: [string, string, string][]; cols?: [string, string, string] };
   };
 };
 

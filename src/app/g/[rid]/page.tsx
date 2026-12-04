@@ -6,10 +6,11 @@ import { cfgOf, freeSlots, type BookingCfg } from "@/lib/booking";
 import { NoirAbout, NoirShell } from "@/components/noir/Noir";
 import { MetaPixel } from "@/components/noir/Measure";
 import { AutoOpen } from "@/components/noir/AutoOpen";
+import { PME_STAGES } from "@/lib/variants-content";
 
 export const dynamic = "force-dynamic";
 export const metadata = { title: "Quase lá", robots: { index: false } };
-type G = { kind: string; title: string; config: Landing; first_name: string | null; area: string | null; company?: string | null; whatsapp: string | null; keyword: string | null; guide_url: string | null; booking_url: string | null; meeting_url: string | null; quiz_link: string | null; author: string; pixel?: string | null };
+type G = { kind: string; title: string; config: Landing; first_name: string | null; area: string | null; company?: string | null; scores?: Record<string, number> | null; whatsapp: string | null; keyword: string | null; guide_url: string | null; booking_url: string | null; meeting_url: string | null; quiz_link: string | null; author: string; pixel?: string | null };
 const fmt = (iso: string, o: Intl.DateTimeFormatOptions) => new Intl.DateTimeFormat("pt-PT", { timeZone: "Europe/Lisbon", ...o }).format(new Date(iso));
 
 export default async function GuideThanks({ params }: { params: Promise<{ rid: string }> }) {
@@ -47,6 +48,18 @@ export default async function GuideThanks({ params }: { params: Promise<{ rid: s
   return (
     <NoirShell l={l}>
       {wa && <AutoOpen href={wa} id={rid} />}
+      {typeof g.scores?.sim === "number" && (() => {
+        const yes = g.scores!.sim, stage = yes >= 7 ? "Depende do dono" : yes >= 4 ? "Depende de pessoas" : "Depende do sistema", st = PME_STAGES[stage];
+        return (
+          <section className="nr-pad" style={{ paddingTop: 30 }}><div className="nr-wrap">
+            <p className="nr-eyebrow nr-kicker">O TEU AUTODIAGNÓSTICO</p>
+            <p className="nr-lead" style={{ marginTop: 0 }}>Marcaste <b className="nr-b">{yes} «sim»</b> em 10. A tua máquina comercial:</p>
+            <h2 className="nr-h2" style={{ marginTop: 14 }}><span className="nr-accent">{stage}.</span></h2>
+            <p className="nr-after" style={{ marginTop: 22 }}>{st.text}</p>
+            <div className="nr-card" style={{ maxWidth: 760 }}><p className="nr-eyebrow" style={{ marginBottom: 10 }}>POR ONDE COMEÇAR</p><p style={{ margin: 0, color: "var(--soft)", lineHeight: 1.65 }}>{st.next}</p></div>
+          </div></section>
+        );
+      })()}
       <section className="nr-hero nr-pad">
         <div className="nr-wrap nr-hero-copy nophoto" style={{ paddingTop: 30, paddingBottom: 70 }}>
           <p className="nr-eyebrow nr-kicker">FALTA SÓ UM PASSO</p>

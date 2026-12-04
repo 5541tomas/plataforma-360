@@ -11,10 +11,14 @@ import { LinkBuilder } from "@/components/LinkBuilder";
 import type { Offer } from "@/lib/magnets";
 import { deleteMagnet, enableChallenge, saveMagnet, savePixel, seedBrandMagnets, setMeetingUrl, setPublicSlug } from "./actions";
 import { channelLabel } from "@/lib/utm";
+import { probBest, type Stats, type Variant, type TestInfo } from "@/lib/variants";
+import { declareWinner, toggleVariant } from "./actions";
 import { ConfirmDelete } from "@/components/ConfirmDelete";
 
-type Mag = { id: string; slug: string; kind: "quiz" | "ebook" | "guide"; title: string; subtitle: string | null; config: { content?: string; areas?: { key: string; name: string }[] }; custom_domain: string | null; offer: Offer & { whatsapp?: string; keyword?: string; guide_url?: string; whatsapp_body?: string }; sequence_id: string | null; sequence2_id: string | null; active: boolean; views: number };
+type Mag = { id: string; slug: string; kind: "quiz" | "ebook" | "guide"; title: string; subtitle: string | null; config: { content?: string; areas?: { key: string; name: string }[] }; custom_domain: string | null; offer: Offer & { whatsapp?: string; keyword?: string; guide_url?: string; whatsapp_body?: string }; sequence_id: string | null; sequence2_id: string | null; active: boolean; views: number; variants?: Variant[] | null; test?: TestInfo | null };
 type Resp = { id: string; magnet_id: string; contact_id: string | null; deal_id: string | null; total: number | null; weakest: string | null; created_at: string; answers: { utm?: { source?: string; variant?: string } } | null };
+/** Origem/variante da resposta (nos testes, as respostas são uma lista e a origem vai no fim) */
+const utmOf = (a: Resp["answers"]): { source?: string; variant?: string } | undefined => Array.isArray(a) ? (a.find((x) => x && typeof x === "object" && "utm" in x) as { utm?: { source?: string; variant?: string } } | undefined)?.utm : a?.utm;
 type View = { magnet_id: string; channel: string; variant: string; n: number };
 
 export default async function LeadMagnetsPage({ searchParams }: { searchParams: Promise<{ erro?: string }> }) {
@@ -41,8 +45,8 @@ export default async function LeadMagnetsPage({ searchParams }: { searchParams: 
       const a = ab.get(v.variant) ?? { v: 0, l: 0 }; a.v += v.n; ab.set(v.variant, a);
     }
     for (const r of rs) {
-      const k = r.answers?.utm?.source || "direto"; const c = ch.get(k) ?? { v: 0, l: 0 }; c.l++; ch.set(k, c);
-      const vr = r.answers?.utm?.variant; if (vr) { const a = ab.get(vr) ?? { v: 0, l: 0 }; a.l++; ab.set(vr, a); }
+      const k = utmOf(r.answers)?.source || "direto"; const c = ch.get(k) ?? { v: 0, l: 0 }; c.l++; ch.set(k, c);
+      const vr = utmOf(r.answers)?.variant; if (vr) { const a = ab.get(vr) ?? { v: 0, l: 0 }; a.l++; ab.set(vr, a); }
     }
     return { ch: [...ch.entries()].sort((a, b) => b[1].v + b[1].l - (a[1].v + a[1].l)), ab: [...ab.entries()].sort() };
   };
@@ -149,7 +153,7 @@ export default async function LeadMagnetsPage({ searchParams }: { searchParams: 
                 <div key={l} className="rounded-2xl bg-[#F7F7F9] px-3 py-2.5"><div className="text-xs text-muted">{l}</div><div className="text-[20px] font-semibold tabular-nums">{v}</div>{p && <div className="text-[11px] text-muted">conversão {p}</div>}</div>
               ))}
             </div>
-            {(() => { const b = breakdown(m, s.rs); const abOn = !!((m.kind === "guide" ? (m.config as { ab?: { on?: boolean } }).ab : (m.config as { landing?: { ab?: { on?: boolean } } }).landing?.ab)?.on); return (b.ch.length > 0 || abOn) && (
+            {(() => { const b = breakdown(m, s.rs); const abOn = !m.variants?.length && !!((m.kind === "guide" ? (m.config as { ab?: { on?: boolean } }).ab : (m.config as { landing?: { ab?: { on?: boolean } } }).landing?.ab)?.on); return (b.ch.length > 0 || abOn) && (
               <div className="grid gap-3 grid-cols-[repeat(auto-fit,minmax(260px,1fr))]">
                 {b.ch.length > 0 && <div className="rounded-2xl border border-line p-3"><div className="label mb-1.5">Por canal</div>
                   <table className="w-full text-sm"><thead><tr className="text-left text-xs text-muted"><th className="font-medium">Canal</th><th className="text-right font-medium">Visitas</th><th className="text-right font-medium">Leads</th><th className="text-right font-medium">Conversão</th></tr></thead>
@@ -160,6 +164,50 @@ export default async function LeadMagnetsPage({ searchParams }: { searchParams: 
               </div>
             ); })()}
             {write && m.kind === "guide" && !m.sequence2_id && <form action={enableChallenge} className="flex flex-wrap items-center justify-between gap-3 rounded-2xl bg-accent-soft px-4 py-3"><input type="hidden" name="id" value={m.id} /><span className="text-sm text-accent-ink"><strong className="font-semibold">Desafio de 7 dias por email:</strong> um pecado por dia, uma ação de 15 minutos e o convite para a reunião no fim. Os emails passam pela tua fila.</span><button className="btn">Ativar</button></form>}
+            {m.variants && m.variants.length > 1 && (() => {
+              const vs = m.variants, rs = s.rs;
+              const stats: Stats = {};
+              for (const v of vs) stats[v.key] = { v: 0, l: 0 };
+              for (const x of views.filter((x) => x.magnet_id === m.id)) { const k = x.variant.toLowerCase(); if (stats[k]) stats[k].v += x.n; }
+              const row = vs.map((v) => {
+                const mine = rs.filter((r) => (utmOf(r.answers)?.variant ?? "").toLowerCase() === v.key);
+                const cs = new Set(mine.map((r) => r.contact_id).filter(Boolean));
+                const ds = (deals ?? []).filter((d) => cs.has(d.contact_id));
+                const meetings = new Set(ds.filter((d) => d.status === "won" || (pos.get(d.stage_id) ?? 0) >= 1).map((d) => d.contact_id)).size;
+                const won = ds.filter((d) => d.status === "won");
+                const value = won.reduce((a, d) => a + Number(d.value), 0);
+                stats[v.key].l = mine.length;
+                return { v, visits: stats[v.key].v, leads: mine.length, meetings, clients: new Set(won.map((d) => d.contact_id)).size, value };
+              });
+              const pb = probBest(vs.filter((v) => !v.paused).map((v) => v.key), stats);
+              const totalVisits = row.reduce((a, r) => a + r.visits, 0);
+              const bestKey = Object.entries(pb).sort((a, b) => b[1] - a[1])[0]?.[0];
+              const ready = row.filter((r) => !r.v.paused).every((r) => r.visits >= 100);
+              const adUrl = (k: string) => `${url}${url.includes("?") ? "&" : "?"}v=${k}&utm_source=facebook&utm_medium=paid&utm_campaign=${m.slug}-${k}`;
+              return (
+                <div className="flex flex-col gap-3 rounded-2xl border border-line p-3">
+                  <div className="flex flex-wrap items-baseline justify-between gap-2"><span className="label">Teste de variantes · ronda {m.test?.round ?? 1}{m.test?.started_at ? ` · desde ${dateShort(m.test.started_at)}` : ""}</span><span className="text-xs text-muted">{totalVisits} visitas no total · as que convertem melhor recebem mais visitas</span></div>
+                  <div className="overflow-x-auto"><table className="w-full min-w-[720px] text-sm">
+                    <thead><tr className="text-left text-xs text-muted"><th className="font-medium">Variante</th><th className="text-right font-medium">Visitas</th><th className="text-right font-medium">Leads</th><th className="text-right font-medium">Conv.</th><th className="text-right font-medium">Reuniões</th><th className="text-right font-medium">Clientes</th><th className="text-right font-medium">€ ganho</th><th className="text-right font-medium">€/100 vis.</th><th className="text-right font-medium">Prob. melhor</th><th /></tr></thead>
+                    <tbody>{row.map((r) => (
+                      <tr key={r.v.key} className={`border-t border-[#F0F0F2] align-top ${r.v.paused ? "opacity-50" : ""}`}>
+                        <td className="py-2 pr-2"><div className="font-medium">{r.v.name}{r.v.paused && <span className="chip ml-2 bg-[#F2F2F5] text-muted">pausada</span>}{!r.v.paused && ready && r.v.key === bestKey && (pb[r.v.key] ?? 0) >= 0.9 && <span className="chip ml-2 bg-good-soft text-[#1E6B30]">a ganhar</span>}</div><div className="text-xs text-muted">{r.v.angle}</div></td>
+                        <td className="text-right tabular-nums">{r.visits}</td><td className="text-right tabular-nums">{r.leads}</td><td className="text-right tabular-nums">{pct(r.leads, r.visits)}</td>
+                        <td className="text-right tabular-nums">{r.meetings}</td><td className="text-right tabular-nums">{r.clients}</td><td className="text-right tabular-nums">{eur(r.value)}</td>
+                        <td className="text-right tabular-nums">{r.visits ? eur((r.value / r.visits) * 100) : "—"}</td>
+                        <td className="text-right font-semibold tabular-nums">{r.v.paused ? "—" : `${Math.round((pb[r.v.key] ?? 0) * 100)}%`}</td>
+                        <td className="pl-2 text-right"><div className="flex justify-end gap-1">
+                          {write && <form action={toggleVariant}><input type="hidden" name="id" value={m.id} /><input type="hidden" name="key" value={r.v.key} /><button className="min-h-9 rounded-lg px-2 text-xs font-medium text-muted hover:bg-[#F2F2F5]">{r.v.paused ? "Retomar" : "Pausar"}</button></form>}
+                          {write && !r.v.paused && <form action={declareWinner}><input type="hidden" name="id" value={m.id} /><input type="hidden" name="key" value={r.v.key} /><button className="min-h-9 rounded-lg px-2 text-xs font-medium text-accent-ink hover:bg-accent-soft">Vencedora</button></form>}
+                        </div></td>
+                      </tr>))}</tbody></table></div>
+                  <details><summary className="cursor-pointer text-sm font-medium text-accent-ink">Links para os anúncios da Meta (1 por variante)</summary>
+                    <div className="mt-2 flex flex-col gap-2">{vs.map((v) => <div key={v.key} className="flex flex-col gap-1"><span className="text-xs font-medium">{v.name}</span><CopyLink url={adUrl(v.key)} /></div>)}</div>
+                    <p className="mt-2 text-xs text-muted">Cada anúncio leva sempre à sua variante. Começa com o mesmo orçamento em todos, para o teste ficar justo.</p></details>
+                  <p className="text-xs text-muted">{ready ? "Já há dados suficientes para comparar." : "Ainda a recolher dados: espera por 100 visitas em cada variante antes de decidir."} O resumo das 8h avisa-te quando uma variante estiver claramente à frente ou atrás. «Vencedora» deixa só essa ativa e abre a ronda seguinte.</p>
+                </div>
+              );
+            })()}
             {slug && <LinkBuilder url={url} />}
             {write && m.kind === "guide" && <GuideUpload magnetId={m.id} orgId={ctx.org.id} slug={m.slug} current={m.offer.guide_url || undefined} />}
             {m.kind === "quiz" && s.leads > 0 && (

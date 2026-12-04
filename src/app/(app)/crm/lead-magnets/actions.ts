@@ -155,3 +155,32 @@ export async function savePixel(formData: FormData) {
   await supabase.from("organizations").update({ settings: { ...settings, pixel: { meta: id || null } } }).eq("id", ctx.org.id);
   revalidatePath(P);
 }
+
+/** Testes de variantes: pausar ou retomar uma variante */
+export async function toggleVariant(formData: FormData) {
+  const ctx = await requireModule("crm", "write");
+  const supabase = await createClient();
+  const id = String(formData.get("id")), key = String(formData.get("key"));
+  const { data: m } = await supabase.from("lead_magnets").select("variants").eq("id", id).eq("org_id", ctx.org.id).single();
+  const vs = (m?.variants ?? []) as { key: string; paused?: boolean }[];
+  const next = vs.map((v) => (v.key === key ? { ...v, paused: !v.paused } : v));
+  if (next.every((v) => v.paused)) return; // tem de ficar pelo menos uma ativa
+  await supabase.from("lead_magnets").update({ variants: next }).eq("id", id);
+  revalidatePath(P);
+}
+
+/** Declara o vencedor: fica só ele ativo e começa a ronda seguinte (as novas variantes entram contra ele) */
+export async function declareWinner(formData: FormData) {
+  const ctx = await requireModule("crm", "write");
+  const supabase = await createClient();
+  const id = String(formData.get("id")), key = String(formData.get("key"));
+  const { data: m } = await supabase.from("lead_magnets").select("variants, test").eq("id", id).eq("org_id", ctx.org.id).single();
+  const vs = (m?.variants ?? []) as { key: string; paused?: boolean }[];
+  const t = (m?.test ?? { round: 1, history: [] }) as { round: number; started_at?: string; history?: { round: number; winner: string; ended_at: string }[] };
+  const today = new Date().toISOString().slice(0, 10);
+  await supabase.from("lead_magnets").update({
+    variants: vs.map((v) => ({ ...v, paused: v.key !== key })),
+    test: { round: (t.round ?? 1) + 1, started_at: today, history: [...(t.history ?? []), { round: t.round ?? 1, winner: key, ended_at: today }] },
+  }).eq("id", id);
+  revalidatePath(P);
+}
