@@ -9,7 +9,7 @@ import { AutoOpen } from "@/components/noir/AutoOpen";
 
 export const dynamic = "force-dynamic";
 export const metadata = { title: "Quase lá", robots: { index: false } };
-type G = { kind: string; title: string; config: Landing; first_name: string | null; area: string | null; whatsapp: string | null; keyword: string | null; guide_url: string | null; booking_url: string | null; meeting_url: string | null; quiz_link: string | null; author: string; pixel?: string | null };
+type G = { kind: string; title: string; config: Landing; first_name: string | null; area: string | null; company?: string | null; whatsapp: string | null; keyword: string | null; guide_url: string | null; booking_url: string | null; meeting_url: string | null; quiz_link: string | null; author: string; pixel?: string | null };
 const fmt = (iso: string, o: Intl.DateTimeFormatOptions) => new Intl.DateTimeFormat("pt-PT", { timeZone: "Europe/Lisbon", ...o }).format(new Date(iso));
 
 export default async function GuideThanks({ params }: { params: Promise<{ rid: string }> }) {
@@ -21,7 +21,8 @@ export default async function GuideThanks({ params }: { params: Promise<{ rid: s
   if (!g || g.kind !== "guide") notFound();
   const l = g.config;
   const me = (l.brand ?? g.author).split(" ")[0].toLowerCase().replace(/^./, (c) => c.toUpperCase());
-  const msg = `Olá ${me}! Sou ${g.first_name ?? ""}${g.area ? `, trabalho em ${g.area.toLowerCase()}` : ""} e quero receber o guia gratuito “${g.title}”.${g.keyword ? ` ${g.keyword}` : ""}`;
+  const who = g.company ? `, da ${g.company},` : g.area && !l.form ? `, trabalho em ${g.area.toLowerCase()}` : "";
+  const msg = `Olá ${me}! Sou ${g.first_name ?? ""}${who} e quero receber o guia gratuito “${g.title}”.${g.keyword ? ` ${g.keyword}` : ""}`;
   const wa = g.whatsapp ? `https://wa.me/${g.whatsapp.replace(/\D/g, "")}?text=${encodeURIComponent(msg)}` : null;
 
   // Próximas vagas livres da agenda (um clique e fica escolhida)
