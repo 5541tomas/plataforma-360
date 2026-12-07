@@ -156,7 +156,7 @@ const GINASIOS: Niche = {
 
 /* ============================== ESTÚDIOS ============================== */
 const ESTUDIOS: Niche = {
-  slug: "estudios", path: "estudios", title: "Os 7 Erros das Vendas nos Estúdios", label: "Estúdio PT/Pilates",
+  slug: "estudios", path: "estudios", title: "Os 7 Erros do PT e do Instrutor de Pilates", label: "Estúdio PT/Pilates",
   landing: {
     theme: "noir", brand: "THOMAS FARIA", edition: "GUIA GRATUITO PARA ESTÚDIOS DE PT E PILATES",
     hero: { badge: "GUIA GRÁTIS", eyebrow: "PARA ESTÚDIOS DE PERSONAL TRAINING E PILATES", lines: ["AGENDA CHEIA,"], accent: "faturação a condizer.",
@@ -180,7 +180,7 @@ const ESTUDIOS: Niche = {
     form: { company: true, areaLabel: "O teu estúdio", areaPlaceholder: "Quantos treinadores têm?" },
     thanks: { quiz: false, meetTitle: "Conversa de diagnóstico para o teu estúdio.", meetText: "Olhamos para os teus alunos, planos e preços. Sais com o primeiro passo para faturar mais sem trabalhar mais horas." },
     proofLabel: "estúdios já pediram o guia",
-    exec: { cover: "", coverText: ["GUIA GRATUITO PARA ESTÚDIOS", "OS 7 ERROS DOS ESTÚDIOS", "com a agenda cheia e a conta curta."], stats: STATS,
+    exec: { cover: `${STORAGE}/capa-estudios.jpg`, coverText: ["GUIA GRATUITO PARA ESTÚDIOS", "OS 7 ERROS DOS ESTÚDIOS", "com a agenda cheia e a conta curta."], stats: STATS,
       stages: { eyebrow: "ANTES DE MAIS", title: "Em que estágio está", accent: "o teu estúdio?", intro: "Quase todos os estúdios estão numa destas três colunas. O guia ajuda-te a passar para a da direita, **sem perder o que já funciona.**", cols: [
         { name: "Depende do dono", rows: [["Quem vende", "Só tu"], ["Como vende", "Sessões avulso, de boca em boca"], ["Se tu paras", "O estúdio para"], ["O maior risco", "Esgotares-te"]] },
         { name: "Depende de pessoas", tag: "O mais comum", rows: [["Quem vende", "Tu e um ou dois treinadores"], ["Como vende", "Planos, mas cada um à sua maneira"], ["Se alguém sai", "Leva alunos com ele"], ["O maior risco", "Depender de quem tem mais alunos"]] },
@@ -190,7 +190,7 @@ const ESTUDIOS: Niche = {
         rows: [["Plano mensal médio", "240 €", "240 €"], ["Meses que o aluno fica", "4", "8"], ["Valor de cada aluno", "960 €", "1.920 €"]],
         text: "Exemplo com um plano de 240 € por mês. **Segurar alunos é a forma mais barata de faturar mais.**" } },
   },
-  offer: offer("Os 7 Erros das Vendas nos Estúdios", "Começa pelo autodiagnóstico: são 10 perguntas e 3 minutos, e no fim sabes em que estágio está o teu estúdio."),
+  offer: offer("Os 7 Erros do PT e do Instrutor de Pilates", "Começa pelo autodiagnóstico: são 10 perguntas e 3 minutos, e no fim sabes em que estágio está o teu estúdio.", "estudios"),
   wa: { key: "estudios-wa", name: "Estúdios — WhatsApp", description: "Para estúdios de PT e Pilates que pediram o guia: 5 mensagens em 13 dias que levam à conversa de diagnóstico.", stop_on_stage_change: true, steps: [
     { delay: 2, channel: "whatsapp", body: "{{primeiro_nome}}, uma ajuda para leres o autodiagnóstico:\n\n• *0 a 3 «sim»:* o estúdio já tem sistema; o próximo salto está no preço e na retenção.\n• *4 a 6:* depende de ti e de um ou dois treinadores. Se alguém sai, leva alunos.\n• *7 a 10:* depende só de ti. É aqui que as primeiras mudanças dão resultado mais depressa.\n\nQuantos «sim» marcaste? Responde com o número e digo-te por onde começar." },
     { delay: 2, channel: "whatsapp", body: "Fiz as contas a um aluno típico, {{primeiro_nome}}:\n\nPlano de 240 € por mês. Se fica 4 meses, vale *960 €*. Se fica 8, vale *1.920 €*.\n\nO dobro, sem precisares de mais um aluno novo. Por isso, segurar alunos é a forma mais barata de faturar mais.\n\nQuanto tempo fica, em média, um aluno teu?" },
@@ -213,7 +213,7 @@ const ESTUDIOS: Niche = {
     b: { badge: "GUIA GRÁTIS", eyebrow: "PARA ESTÚDIOS DE PERSONAL TRAINING E PILATES", lines: ["DEIXA DE VENDER"], accent: "sessões avulso.", lead: "Sessão a sessão, o aluno decide todas as semanas se volta. O guia mostra os 7 erros que deixam os estúdios com a conta curta e **como passar a planos mensais sem perder alunos.**", bullets: ["Criar planos com objetivo, não horas", "Saber a tua faturação no início do mês", "Segurar os alunos mais de 3 meses"], cta: "QUERO O GUIA GRÁTIS", note: NOTE },
     c: { badge: "GUIA GRÁTIS", eyebrow: "PARA ESTÚDIOS DE PERSONAL TRAINING E PILATES", lines: ["SESSÕES A 30 €?"], accent: "Faz as contas ao teu mês.", lead: "Custos, impostos, férias e as horas que não faturas: a conta que quase nenhum estúdio faz. O guia mostra os 7 erros que te fazem trabalhar a mais e **como cobrar o que o teu trabalho vale.**", bullets: ["O teu preço por hora real", "Planos em vez de sessões", "Descontos só com compromisso"], cta: "QUERO O GUIA GRÁTIS", note: NOTE },
     d: { badge: "GUIA GRÁTIS", eyebrow: "PARA ESTÚDIOS DE PERSONAL TRAINING E PILATES", lines: ["O ALUNO QUE SAI", "AOS 3 MESES"], accent: "leva metade do valor.", lead: "Um aluno que fica 8 meses vale o dobro de um que fica 4. O guia mostra os 7 erros que esvaziam a agenda e **como segurar os alunos antes de desistirem.**", bullets: ["Ver os sinais de desistência semanas antes", "Mostrar o progresso a cada aluno", "Renovações sem pressão"], cta: "QUERO O GUIA GRÁTIS", note: NOTE },
-    e: { badge: "CONVERSA GRÁTIS + GUIA", eyebrow: "PARA ESTÚDIOS DE PERSONAL TRAINING E PILATES", lines: ["UMA CONVERSA"], accent: "para faturares mais sem mais horas.", lead: "**Uma conversa de diagnóstico comigo, sem custos.** Olhamos para os teus alunos, planos e preços, e sais com o primeiro passo. Recebes também o guia.", bullets: ["Escolhes a hora logo a seguir", "Olhamos para os números do teu estúdio", "Recebes o guia «Os 7 Erros das Vendas nos Estúdios»"], cta: "QUERO MARCAR A CONVERSA" } }),
+    e: { badge: "CONVERSA GRÁTIS + GUIA", eyebrow: "PARA ESTÚDIOS DE PERSONAL TRAINING E PILATES", lines: ["UMA CONVERSA"], accent: "para faturares mais sem mais horas.", lead: "**Uma conversa de diagnóstico comigo, sem custos.** Olhamos para os teus alunos, planos e preços, e sais com o primeiro passo. Recebes também o guia.", bullets: ["Escolhes a hora logo a seguir", "Olhamos para os números do teu estúdio", "Recebes o guia «Os 7 Erros do PT e do Instrutor de Pilates»"], cta: "QUERO MARCAR A CONVERSA" } }),
 };
 
 
@@ -222,7 +222,7 @@ const TEAM = ["Só eu", "2 a 3 pessoas", "4 a 6 pessoas", "7 a 10 pessoas", "Mai
 
 /* ============================== INTERMEDIAÇÃO DE CRÉDITO ============================== */
 const CREDITO: Niche = {
-  slug: "credito", path: "credito", title: "Os 7 Erros das Vendas na Intermediação de Crédito", label: "Intermediação de crédito",
+  slug: "credito", path: "credito", title: "Os 7 Erros do Intermediário de Crédito", label: "Intermediação de crédito",
   landing: {
     theme: "noir", brand: "THOMAS FARIA", edition: "GUIA GRATUITO PARA INTERMEDIÁRIOS DE CRÉDITO",
     hero: { badge: "GUIA GRÁTIS", eyebrow: "PARA INTERMEDIÁRIOS DE CRÉDITO", lines: ["MAIS PROCESSOS,"], accent: "do pedido à escritura.",
@@ -245,7 +245,7 @@ const CREDITO: Niche = {
     form: { company: true, areaLabel: "A tua equipa", areaPlaceholder: "Quantas pessoas na equipa?" },
     thanks: { quiz: false, meetTitle: "Conversa de diagnóstico para o teu escritório.", meetText: "Olhamos para os teus pedidos, processos e parceiros. Sais com o primeiro passo para ter escrituras todos os meses, sem depender da próxima indicação." },
     proofLabel: "intermediários já pediram o guia",
-    exec: { cover: "", coverText: ["GUIA GRATUITO PARA INTERMEDIÁRIOS DE CRÉDITO", "OS 7 ERROS DA INTERMEDIAÇÃO", "de crédito."], stats: STATS,
+    exec: { cover: `${STORAGE}/capa-credito.jpg`, coverText: ["GUIA GRATUITO PARA INTERMEDIÁRIOS DE CRÉDITO", "OS 7 ERROS DA INTERMEDIAÇÃO", "de crédito."], stats: STATS,
       stages: { eyebrow: "ANTES DE MAIS", title: "Em que estágio está", accent: "o teu escritório?", intro: "Quase todos os escritórios estão numa destas três colunas. O guia ajuda-te a passar para a da direita, **sem perder o que já funciona.**", cols: [
         { name: "Depende do dono", rows: [["De onde vêm os clientes", "Das tuas relações pessoais"], ["Quem trata dos processos", "Tu, do início ao fim"], ["Se tu paras", "Os processos param"], ["O maior risco", "Esgotares-te"]] },
         { name: "Depende de pessoas", tag: "O mais comum", rows: [["De onde vêm os clientes", "De duas ou três imobiliárias"], ["Quem trata dos processos", "Tu e um assistente"], ["Se um parceiro muda", "Perdes meses de faturação"], ["O maior risco", "Depender de quem te indica"]] },
@@ -255,7 +255,7 @@ const CREDITO: Niche = {
         rows: [["Pedidos por mês", "40", "40"], ["Pedido → documentos completos", "30%", "40%"], ["Documentos → escritura", "50%", "55%"], ["Escrituras por mês", "6", "≈ 9"]],
         text: "Exemplo com 40 pedidos por mês. **A maior parte dos processos perde-se entre o pedido e os documentos, não no banco.**" } },
   },
-  offer: offer("Os 7 Erros das Vendas na Intermediação de Crédito", "Começa pelo autodiagnóstico: são 10 perguntas e 3 minutos, e no fim sabes em que estágio está o teu escritório."),
+  offer: offer("Os 7 Erros do Intermediário de Crédito", "Começa pelo autodiagnóstico: são 10 perguntas e 3 minutos, e no fim sabes em que estágio está o teu escritório.", "credito"),
   wa: { key: "credito-wa", name: "Crédito — WhatsApp", description: "Para intermediários de crédito que pediram o guia: 5 mensagens em 13 dias que levam à conversa de diagnóstico.", stop_on_stage_change: true, steps: [
     { delay: 2, channel: "whatsapp", body: "{{primeiro_nome}}, uma ajuda para leres o autodiagnóstico:\n\n• *0 a 3 «sim»:* o escritório já tem sistema; o próximo salto está nos canais e no pós-escritura.\n• *4 a 6:* depende de duas ou três imobiliárias ou de uma pessoa. Se uma sai, o ano estraga-se.\n• *7 a 10:* depende de ti. É aqui que as primeiras mudanças dão resultado mais depressa.\n\nQuantos «sim» marcaste? Responde com o número e digo-te por onde começar." },
     { delay: 2, channel: "whatsapp", body: "Fiz as contas a um escritório típico, {{primeiro_nome}}:\n\n40 pedidos por mês, 30% enviam os documentos e metade chega à escritura: *6 processos*.\n\nCom um seguimento simples dos documentos (40%) e um pouco mais de acompanhamento (55%), passam a ser *perto de 9*. Mais 3 processos por mês, com os mesmos pedidos.\n\nSabes quantos dos teus pedidos chegam a enviar os documentos?" },
@@ -278,7 +278,7 @@ const CREDITO: Niche = {
     b: { badge: "GUIA GRÁTIS", eyebrow: "PARA INTERMEDIÁRIOS DE CRÉDITO", lines: ["DEIXA DE DEPENDER"], accent: "das imobiliárias.", lead: "Quando um parceiro muda de intermediário, perdes meses de faturação. O guia mostra os 7 erros que deixam os escritórios presos às indicações e **como criar canais teus, medidos e previsíveis.**", bullets: ["Canais teus: clientes antigos, recomendações, conteúdo", "Parceiros tratados como clientes", "Escrituras todos os meses, não só quando há indicações"], cta: "QUERO O GUIA GRÁTIS", note: NOTE },
     c: { badge: "GUIA GRÁTIS", eyebrow: "PARA INTERMEDIÁRIOS DE CRÉDITO", lines: ["O PROCESSO NÃO", "PAROU SOZINHO."], accent: "Ninguém pediu os documentos a tempo.", lead: "A maior parte dos processos perde-se entre o pedido e os documentos, não no banco. O guia traz **a cadência de seguimento que recupera os processos parados** e os outros 6 erros que tornam as vendas imprevisíveis.", bullets: ["A mensagem que faz chegar os documentos", "Cada processo numa fase, com data", "Saber quantas escrituras vais ter em 60 dias"], cta: "QUERO O GUIA GRÁTIS", note: NOTE },
     d: { badge: "GUIA GRÁTIS", eyebrow: "PARA INTERMEDIÁRIOS DE CRÉDITO", lines: ["O CLIENTE DA", "ESCRITURA"], accent: "é o teu melhor canal.", lead: "Revisões de taxa, consolidação, seguros e recomendações: quase ninguém trabalha o cliente depois da escritura. O guia mostra os 7 erros que tornam as vendas imprevisíveis e **como transformar clientes antigos em negócio novo.**", bullets: ["O contacto anual que gera recomendações", "Revisões e consolidações na hora certa", "Menos dependência das imobiliárias"], cta: "QUERO O GUIA GRÁTIS", note: NOTE },
-    e: { badge: "CONVERSA GRÁTIS + GUIA", eyebrow: "PARA INTERMEDIÁRIOS DE CRÉDITO", lines: ["UMA CONVERSA"], accent: "para teres escrituras todos os meses.", lead: "**Uma conversa de diagnóstico comigo, sem custos.** Olhamos para os teus pedidos, processos e parceiros, e sais com o primeiro passo. Recebes também o guia.", bullets: ["Escolhes a hora logo a seguir", "Olhamos para os números do teu escritório", "Recebes o guia «Os 7 Erros das Vendas na Intermediação de Crédito»"], cta: "QUERO MARCAR A CONVERSA" } }),
+    e: { badge: "CONVERSA GRÁTIS + GUIA", eyebrow: "PARA INTERMEDIÁRIOS DE CRÉDITO", lines: ["UMA CONVERSA"], accent: "para teres escrituras todos os meses.", lead: "**Uma conversa de diagnóstico comigo, sem custos.** Olhamos para os teus pedidos, processos e parceiros, e sais com o primeiro passo. Recebes também o guia.", bullets: ["Escolhes a hora logo a seguir", "Olhamos para os números do teu escritório", "Recebes o guia «Os 7 Erros do Intermediário de Crédito»"], cta: "QUERO MARCAR A CONVERSA" } }),
 };
 
 /* ============================== MEDIAÇÃO DE SEGUROS ============================== */
