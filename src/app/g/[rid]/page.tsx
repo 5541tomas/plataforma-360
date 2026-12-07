@@ -49,11 +49,12 @@ export default async function GuideThanks({ params }: { params: Promise<{ rid: s
     <NoirShell l={l}>
       {wa && <AutoOpen href={wa} id={rid} />}
       {typeof g.scores?.sim === "number" && (() => {
-        const yes = g.scores!.sim, stage = yes >= 7 ? "Depende do dono" : yes >= 4 ? "Depende de pessoas" : "Depende do sistema", st = PME_STAGES[stage];
+        const yes = g.scores!.sim, D = l.diag, ds = D ? (yes >= 7 ? D.hi : yes >= 4 ? D.mid : D.lo) : null;
+        const stage = ds ? ds.name : yes >= 7 ? "Depende do dono" : yes >= 4 ? "Depende de pessoas" : "Depende do sistema", st = ds ?? PME_STAGES[stage];
         return (
           <section className="nr-pad" style={{ paddingTop: 30 }}><div className="nr-wrap">
             <p className="nr-eyebrow nr-kicker">O TEU AUTODIAGNÓSTICO</p>
-            <p className="nr-lead" style={{ marginTop: 0 }}>Marcaste <b className="nr-b">{yes} «sim»</b> em 10. A tua máquina comercial:</p>
+            <p className="nr-lead" style={{ marginTop: 0 }}>Marcaste <b className="nr-b">{yes} «sim»</b> em 10. {D?.label ?? "A tua máquina comercial:"}</p>
             <h2 className="nr-h2" style={{ marginTop: 14 }}><span className="nr-accent">{stage}.</span></h2>
             <p className="nr-after" style={{ marginTop: 22 }}>{st.text}</p>
             <div className="nr-card" style={{ maxWidth: 760 }}><p className="nr-eyebrow" style={{ marginBottom: 10 }}>POR ONDE COMEÇAR</p><p style={{ margin: 0, color: "var(--soft)", lineHeight: 1.65 }}>{st.next}</p></div>

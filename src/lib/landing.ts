@@ -24,6 +24,8 @@ export type Landing = {
   form?: { company?: boolean; areaLabel?: string; areaPlaceholder?: string };
   /** Página de obrigado e prova social */
   thanks?: { quiz?: boolean; meetTitle?: string; meetText?: string };
+  /** Leitura do autodiagnóstico (0–3 / 4–6 / 7–10 «sim») na página de obrigado; sem isto usa os estágios das PME */
+  diag?: { label: string; lo: DiagStage; mid: DiagStage; hi: DiagStage };
   proofLabel?: string;
   /** Design "executivo" (PME): capa do ebook no topo, estágios, erros em cartões e números */
   exec?: {
@@ -161,3 +163,5 @@ export const CHALLENGE_SEQUENCE: SeqT = {
     { delay: 1, channel: "email", subject: "Fizeste os 7 dias. E agora?", body: "{{primeiro_nome}},\n\nSe fizeste as 7 ações, já estás à frente da maioria dos freelancers que conheço.\n\nSe quiseres ir mais rápido, marcamos 30 minutos de conversa de diagnóstico, sem custos. Vemos qual destes pecados te está a custar mais e sais com 3 prioridades claras para os próximos 90 dias.\n\nEscolhe a hora aqui: {{link_reuniao}}\n\nE se preferires só responder a este email a contar como correu, também leio.\n\nUm abraço,\n{{meu_nome}}" },
   ],
 };
+
+export type DiagStage = { name: string; text: string; next: string };
