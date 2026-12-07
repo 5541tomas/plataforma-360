@@ -6,7 +6,7 @@ import { lisbonLong, lisbonTime } from "@/lib/booking";
 
 export const dynamic = "force-dynamic";
 export const metadata = { title: "A tua reunião", robots: { index: false } };
-type B = { id: string; starts_at: string; ends_at: string; name: string; status: string; org: string; author: string; slug: string; location: string | null; meet_url: string | null; title: string };
+type B = { id: string; starts_at: string; ends_at: string; name: string; status: string; org: string; author: string; slug: string; location: string | null; meet_url: string | null; title: string; pixel?: string | null };
 
 async function cancel(formData: FormData) {
   "use server";
@@ -17,6 +17,7 @@ async function cancel(formData: FormData) {
 }
 
 import { NoirShell } from "@/components/noir/Noir";
+import { MetaPixel } from "@/components/noir/Measure";
 export default async function MeetingPage({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ nova?: string }> }) {
   const { id } = await params;
   if (!/^[0-9a-f-]{36}$/.test(id)) notFound();
@@ -32,6 +33,7 @@ export default async function MeetingPage({ params, searchParams }: { params: Pr
 
   return (
     <NoirShell l={{ brand: b.author.toUpperCase(), edition: "CONVERSA DE DIAGNÓSTICO" }}><main className="bk-noir px-4 pb-16 pt-4">
+      {sp.nova && !cancelled && <MetaPixel id={b.pixel} event="Schedule" />}
       <div className="mx-auto flex w-full max-w-[520px] flex-col gap-5">
         <div className="card flex flex-col items-center gap-3 text-center">
           <div className={`flex h-14 w-14 items-center justify-center rounded-full text-2xl ${cancelled ? "bg-warn-soft text-warn" : "bg-good-soft text-good"}`}>{cancelled ? "×" : "✓"}</div>
