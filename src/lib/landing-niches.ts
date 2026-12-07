@@ -14,8 +14,8 @@ const MEET = "Olhamos para os teus números e para a forma como a equipa vende h
 
 export type Niche = { slug: string; path: string; title: string; label: string; landing: Landing; offer: Offer & Record<string, unknown>; wa: SeqT; email: SeqT; variants: Variant[] };
 
-const offer = (guia: string, intro: string): Offer & Record<string, unknown> => ({
-  whatsapp: "351920801335", keyword: "GUIA", guide_url: `${STORAGE}/vendas-imprevisiveis.pdf`, auto_email: true, product: "Programa de 8 sessões",
+const offer = (guia: string, intro: string, pdf = "vendas-imprevisiveis"): Offer & Record<string, unknown> => ({
+  whatsapp: "351920801335", keyword: "GUIA", guide_url: `${STORAGE}/${pdf}.pdf`, auto_email: true, product: "Programa de 8 sessões",
   meeting_label: "MARCAR CONVERSA DE DIAGNÓSTICO",
   email_subject: `O teu guia: ${guia}`,
   email_body: `Olá {{primeiro_nome}},\n\nAqui está o teu guia «${guia}»:\n{{link_guia}}\n\n${intro}\n\nSe quiseres ir mais rápido, marcamos uma conversa de diagnóstico, sem custos:\n{{link_reuniao}}\n\nUm abraço,\n{{meu_nome}}`,
@@ -32,7 +32,7 @@ const nicheVariants = (o: { b: Partial<Landing["hero"]>; c: Partial<Landing["her
 
 /* ============================== STANDS ============================== */
 const STANDS: Niche = {
-  slug: "stands", path: "stands", title: "Os 7 Erros das Vendas nos Stands", label: "Stand",
+  slug: "stands", path: "stands", title: "Os 7 Erros do Stand que Vende à Sorte", label: "Stand",
   landing: {
     theme: "noir", brand: "THOMAS FARIA", edition: "GUIA GRATUITO PARA STANDS AUTOMÓVEIS",
     hero: { badge: "GUIA GRÁTIS", eyebrow: "PARA DONOS DE STANDS E CHEFES DE VENDAS", lines: ["MAIS CARROS", "VENDIDOS,"], accent: "sem queimar a margem.",
@@ -56,7 +56,7 @@ const STANDS: Niche = {
     form: { company: true, areaLabel: "A tua equipa de vendas", areaPlaceholder: "Quantos vendedores têm?" },
     thanks: { quiz: false, meetTitle: "Conversa de diagnóstico para o teu stand.", meetText: MEET },
     proofLabel: "stands já pediram o guia",
-    exec: { cover: "", coverText: ["GUIA GRATUITO PARA STANDS", "OS 7 ERROS DOS STANDS", "que vendem por sorte."], stats: STATS,
+    exec: { cover: `${STORAGE}/capa-stands.jpg`, coverText: ["GUIA GRATUITO PARA STANDS", "OS 7 ERROS DOS STANDS", "que vendem por sorte."], stats: STATS,
       stages: { eyebrow: "ANTES DE MAIS", title: "Em que estágio está", accent: "o teu stand?", intro: "Quase todos os stands estão numa destas três colunas. O guia ajuda-te a passar para a da direita, **sem perder o que já funciona.**", cols: [
         { name: "Depende do dono", rows: [["Quem vende", "Tu, com ajuda"], ["Quem decide preço e retoma", "Só tu"], ["Se vais de férias", "As vendas abrandam"], ["O maior risco", "Esgotares-te"]] },
         { name: "Depende de pessoas", tag: "O mais comum", rows: [["Quem vende", "Um ou dois vendedores fortes"], ["Quem decide preço e retoma", "Cada vendedor, caso a caso"], ["Se o melhor vendedor sai", "Perdes clientes e meses"], ["O maior risco", "O vendedor estrela manda no stand"]] },
@@ -66,7 +66,7 @@ const STANDS: Niche = {
         rows: [["Leads por mês", "80", "80"], ["Lead → visita ao stand", "20%", "25%"], ["Visita → venda", "40%", "45%"], ["Viaturas vendidas por mês", "6", "9"]],
         text: "Exemplo com 80 leads por mês e 1.500 € de margem média por viatura. **Responder mais depressa e seguir melhor vale mais do que comprar leads.**" } },
   },
-  offer: offer("Os 7 Erros das Vendas nos Stands", "Começa pelo autodiagnóstico: são 10 perguntas e 3 minutos, e no fim sabes em que estágio está o teu stand. Se tens chefe de vendas, façam-no os dois e comparem."),
+  offer: offer("Os 7 Erros do Stand que Vende à Sorte", "Começa pelo autodiagnóstico: são 10 perguntas e 3 minutos, e no fim sabes em que estágio está o teu stand. Se tens chefe de vendas, façam-no os dois e comparem.", "stands"),
   wa: { key: "stands-wa", name: "Stands — WhatsApp", description: "Para donos de stands que pediram o guia: 5 mensagens em 13 dias que levam à conversa de diagnóstico.", stop_on_stage_change: true, steps: [
     { delay: 2, channel: "whatsapp", body: "{{primeiro_nome}}, uma ajuda para leres o autodiagnóstico:\n\n• *0 a 3 «sim»:* o stand já tem sistema; o próximo salto está na margem por viatura.\n• *4 a 6:* depende de um ou dois vendedores. Se o melhor sai, o ano estraga-se.\n• *7 a 10:* depende de ti. É aqui que as primeiras mudanças dão resultado mais depressa.\n\nQuantos «sim» marcaste? Responde com o número e digo-te por onde começar." },
     { delay: 2, channel: "whatsapp", body: "Fiz as contas a um stand típico, {{primeiro_nome}}:\n\n80 leads por mês, 20% vêm ao stand e 40% das visitas compram: *6 viaturas*.\n\nSe cada etapa subir só 5 pontos (responder mais depressa, seguir quem não atendeu), passam a ser *9*. Com 1.500 € de margem por viatura, são *+4.500 € por mês* com as mesmas leads.\n\nSabes quanto tempo a tua equipa demora a responder a uma lead do portal?" },
@@ -89,12 +89,12 @@ const STANDS: Niche = {
     b: { badge: "GUIA GRÁTIS", eyebrow: "PARA DONOS DE STANDS E CHEFES DE VENDAS", lines: ["PARA DE FECHAR", "TU OS NEGÓCIOS"], accent: "do teu stand.", lead: "Se os vendedores esperam por ti para dar o preço final ou aceitar a retoma, o stand só vende até onde chegam as tuas horas. O guia mostra os 7 erros e **como passar de vendedor a treinador da equipa.**", bullets: ["Passar decisões de preço e retoma para a equipa, com regras", "Saber quantas viaturas vais vender nos próximos 60 dias", "Tirar férias sem as vendas pararem"], cta: "QUERO O GUIA GRÁTIS", note: NOTE },
     c: { badge: "GUIA GRÁTIS", eyebrow: "PARA DONOS DE STANDS E CHEFES DE VENDAS", lines: ["AS LEADS DOS", "PORTAIS"], accent: "não são más. Ninguém lhes liga a tempo.", lead: "Antes de pagares mais ao Standvirtual ou mudares de agência, mede quanto tempo a equipa demora a responder e quantas vezes tenta. O guia traz **a cadência de 14 dias que recupera as leads que davas por perdidas.**", bullets: ["Responder antes da concorrência", "A cadência de 14 dias para quem não atende", "A mensagem que reativa leads frias"], cta: "QUERO O GUIA GRÁTIS", note: NOTE },
     d: { badge: "GUIA GRÁTIS", eyebrow: "PARA DONOS DE STANDS E CHEFES DE VENDAS", lines: ["CADA 500 €", "NA RETOMA"], accent: "saem da tua margem.", lead: "Descontos e retomas sobrevalorizadas sem contrapartida comem a margem viatura a viatura. O guia mostra os 7 erros que tornam as vendas imprevisíveis e **como negociar sem perder margem.**", bullets: ["Escalões de desconto e de retoma, com regras", "Comissões sobre a margem, não sobre o preço", "O script para dar sempre com contrapartida"], cta: "QUERO O GUIA GRÁTIS", note: NOTE },
-    e: { badge: "CONVERSA GRÁTIS + GUIA", eyebrow: "PARA DONOS DE STANDS E CHEFES DE VENDAS", lines: ["UMA CONVERSA"], accent: "para veres onde o stand perde vendas.", lead: "**Uma conversa de diagnóstico comigo, sem custos.** Olhamos para as tuas leads, visitas e vendas, e sais com o primeiro passo para vender mais sem queimar margem. Recebes também o guia.", bullets: ["Escolhes a hora logo a seguir", "Olhamos para os números do teu stand", "Recebes o guia «Os 7 Erros das Vendas nos Stands»"], cta: "QUERO MARCAR A CONVERSA" } }),
+    e: { badge: "CONVERSA GRÁTIS + GUIA", eyebrow: "PARA DONOS DE STANDS E CHEFES DE VENDAS", lines: ["UMA CONVERSA"], accent: "para veres onde o stand perde vendas.", lead: "**Uma conversa de diagnóstico comigo, sem custos.** Olhamos para as tuas leads, visitas e vendas, e sais com o primeiro passo para vender mais sem queimar margem. Recebes também o guia.", bullets: ["Escolhes a hora logo a seguir", "Olhamos para os números do teu stand", "Recebes o guia «Os 7 Erros do Stand que Vende à Sorte»"], cta: "QUERO MARCAR A CONVERSA" } }),
 };
 
 /* ============================== GINÁSIOS ============================== */
 const GINASIOS: Niche = {
-  slug: "ginasios", path: "ginasios", title: "Os 7 Erros das Vendas nos Ginásios", label: "Ginásio",
+  slug: "ginasios", path: "ginasios", title: "Os 7 Erros dos Clubes que Perdem Sócios", label: "Ginásio",
   landing: {
     theme: "noir", brand: "THOMAS FARIA", edition: "GUIA GRATUITO PARA GINÁSIOS",
     hero: { badge: "GUIA GRÁTIS", eyebrow: "PARA DONOS E DIRETORES DE GINÁSIOS", lines: ["MAIS INSCRIÇÕES,"], accent: "todos os meses, não só em janeiro.",
@@ -118,7 +118,7 @@ const GINASIOS: Niche = {
     form: { company: true, areaLabel: "O teu ginásio", areaPlaceholder: "Quantos sócios ativos têm?" },
     thanks: { quiz: false, meetTitle: "Conversa de diagnóstico para o teu ginásio.", meetText: MEET },
     proofLabel: "ginásios já pediram o guia",
-    exec: { cover: "", coverText: ["GUIA GRATUITO PARA GINÁSIOS", "OS 7 ERROS DOS GINÁSIOS", "que só enchem em janeiro."], stats: STATS,
+    exec: { cover: `${STORAGE}/capa-ginasios.jpg`, coverText: ["GUIA GRATUITO PARA GINÁSIOS", "OS 7 ERROS DOS GINÁSIOS", "que só enchem em janeiro."], stats: STATS,
       stages: { eyebrow: "ANTES DE MAIS", title: "Em que estágio está", accent: "o teu ginásio?", intro: "Quase todos os ginásios estão numa destas três colunas. O guia ajuda-te a passar para a da direita, **sem perder o que já funciona.**", cols: [
         { name: "Depende do dono", rows: [["Quem vende", "Tu, nas visitas que consegues fazer"], ["Quantos sócios vais ter", "Não se sabe"], ["Se tu paras", "As inscrições caem"], ["O maior risco", "Esgotares-te"]] },
         { name: "Depende de pessoas", tag: "O mais comum", rows: [["Quem vende", "Uma ou duas pessoas da receção ou PT"], ["Quantos sócios vais ter", "Pergunta-se à equipa"], ["Se alguém sai", "Perdem-se inscrições e meses"], ["O maior risco", "Depender de quem está de turno"]] },
@@ -128,7 +128,7 @@ const GINASIOS: Niche = {
         rows: [["Visitas por mês", "100", "100"], ["Visita → inscrição", "40%", "50%"], ["Novas inscrições", "40", "50"], ["Receita anual dessas inscrições (35 €/mês)", "16.800 €", "21.000 €"]],
         text: "Exemplo com 100 visitas por mês e mensalidade média de 35 €. **Cada visita que sai sem proposta é receita que vai para outro ginásio.**" } },
   },
-  offer: offer("Os 7 Erros das Vendas nos Ginásios", "Começa pelo autodiagnóstico: são 10 perguntas e 3 minutos, e no fim sabes em que estágio está o teu ginásio. Se tens alguém a liderar a receção ou as vendas, façam-no os dois e comparem."),
+  offer: offer("Os 7 Erros dos Clubes que Perdem Sócios", "Começa pelo autodiagnóstico: são 10 perguntas e 3 minutos, e no fim sabes em que estágio está o teu ginásio. Se tens alguém a liderar a receção ou as vendas, façam-no os dois e comparem.", "ginasios"),
   wa: { key: "ginasios-wa", name: "Ginásios — WhatsApp", description: "Para donos de ginásios que pediram o guia: 5 mensagens em 13 dias que levam à conversa de diagnóstico.", stop_on_stage_change: true, steps: [
     { delay: 2, channel: "whatsapp", body: "{{primeiro_nome}}, uma ajuda para leres o autodiagnóstico:\n\n• *0 a 3 «sim»:* o ginásio já tem sistema; o próximo salto está na retenção e no preço.\n• *4 a 6:* depende de uma ou duas pessoas da equipa. Se saem, as inscrições caem.\n• *7 a 10:* depende de ti. É aqui que as primeiras mudanças dão resultado mais depressa.\n\nQuantos «sim» marcaste? Responde com o número e digo-te por onde começar." },
     { delay: 2, channel: "whatsapp", body: "Fiz as contas a um ginásio típico, {{primeiro_nome}}:\n\n100 visitas por mês e 40% inscrevem-se: *40 sócios novos*. Se a visita passar a ter sempre proposta e seguimento e a conversão subir para 50%, são *50*.\n\nCom 35 € de mensalidade, esses 10 sócios a mais valem *4.200 € por ano*, e isto em cada mês.\n\nSabes qual é a tua taxa de visita → inscrição?" },
@@ -151,7 +151,7 @@ const GINASIOS: Niche = {
     b: { badge: "GUIA GRÁTIS", eyebrow: "PARA DONOS E DIRETORES DE GINÁSIOS", lines: ["JÁ TIVE UM", "GINÁSIO."], accent: "Sei onde se perdem as inscrições.", lead: "Dirigi um clube e abri o meu próprio ginásio. O guia junta os 7 erros que vi (e cometi) e **o passo a passo para os corrigir com a tua equipa.**", bullets: ["Transformar mais visitas em inscrições", "Pôr a receção e os PT a vender, com método", "Encher o ginásio fora de janeiro e setembro"], cta: "QUERO O GUIA GRÁTIS", note: NOTE },
     c: { badge: "GUIA GRÁTIS", eyebrow: "PARA DONOS E DIRETORES DE GINÁSIOS", lines: ["CADA VISITA", "SEM INSCRIÇÃO"], accent: "é receita que foi embora.", lead: "A visita não «vai pensar»: saiu sem proposta. O guia mostra os 7 erros que deixam o ginásio dependente de janeiro e **o guião de visita que transforma mais curiosos em sócios.**", bullets: ["O guião da visita e da aula experimental", "A cadência para quem não se inscreveu logo", "Prémios simples para a receção e os PT"], cta: "QUERO O GUIA GRÁTIS", note: NOTE },
     d: { badge: "GUIA GRÁTIS", eyebrow: "PARA DONOS E DIRETORES DE GINÁSIOS", lines: ["O SÓCIO MAIS", "BARATO"], accent: "é o que não desiste.", lead: "Cada desistência apaga uma inscrição que te custou anúncios e tempo. O guia mostra os 7 erros que tornam as vendas imprevisíveis e **como travar as desistências antes de acontecerem.**", bullets: ["Ver os sinais de desistência semanas antes", "Renovações acompanhadas pela equipa", "Promoções que fidelizam em vez de atrair caçadores de descontos"], cta: "QUERO O GUIA GRÁTIS", note: NOTE },
-    e: { badge: "CONVERSA GRÁTIS + GUIA", eyebrow: "PARA DONOS E DIRETORES DE GINÁSIOS", lines: ["UMA CONVERSA"], accent: "para encheres o ginásio fora de janeiro.", lead: "**Uma conversa de diagnóstico comigo, sem custos.** Olhamos para as tuas visitas, inscrições e desistências, e sais com o primeiro passo. Recebes também o guia.", bullets: ["Escolhes a hora logo a seguir", "Olhamos para os números do teu ginásio", "Recebes o guia «Os 7 Erros das Vendas nos Ginásios»"], cta: "QUERO MARCAR A CONVERSA" } }),
+    e: { badge: "CONVERSA GRÁTIS + GUIA", eyebrow: "PARA DONOS E DIRETORES DE GINÁSIOS", lines: ["UMA CONVERSA"], accent: "para encheres o ginásio fora de janeiro.", lead: "**Uma conversa de diagnóstico comigo, sem custos.** Olhamos para as tuas visitas, inscrições e desistências, e sais com o primeiro passo. Recebes também o guia.", bullets: ["Escolhes a hora logo a seguir", "Olhamos para os números do teu ginásio", "Recebes o guia «Os 7 Erros dos Clubes que Perdem Sócios»"], cta: "QUERO MARCAR A CONVERSA" } }),
 };
 
 /* ============================== ESTÚDIOS ============================== */
@@ -283,7 +283,7 @@ const CREDITO: Niche = {
 
 /* ============================== MEDIAÇÃO DE SEGUROS ============================== */
 const SEGUROS: Niche = {
-  slug: "seguros", path: "seguros", title: "Os 7 Erros das Vendas na Mediação de Seguros", label: "Mediação de seguros",
+  slug: "seguros", path: "seguros", title: "Os 7 Erros da Agência de Seguros sem Sistema", label: "Mediação de seguros",
   landing: {
     theme: "noir", brand: "THOMAS FARIA", edition: "GUIA GRATUITO PARA MEDIADORES DE SEGUROS",
     hero: { badge: "GUIA GRÁTIS", eyebrow: "PARA MEDIADORES E AGENTES DE SEGUROS", lines: ["MAIS APÓLICES,"], accent: "menos anulações.",
@@ -306,7 +306,7 @@ const SEGUROS: Niche = {
     form: { company: true, areaLabel: "A tua mediadora", areaPlaceholder: "Quantas pessoas na equipa?" },
     thanks: { quiz: false, meetTitle: "Conversa de diagnóstico para a tua mediadora.", meetText: "Olhamos para as tuas simulações, a carteira e as anulações. Sais com o primeiro passo para fazer crescer a carteira, não só renová-la." },
     proofLabel: "mediadores já pediram o guia",
-    exec: { cover: "", coverText: ["GUIA GRATUITO PARA MEDIADORES DE SEGUROS", "OS 7 ERROS DA MEDIAÇÃO", "de seguros."], stats: STATS,
+    exec: { cover: `${STORAGE}/capa-seguros.jpg`, coverText: ["GUIA GRATUITO PARA MEDIADORES DE SEGUROS", "OS 7 ERROS DA MEDIAÇÃO", "de seguros."], stats: STATS,
       stages: { eyebrow: "ANTES DE MAIS", title: "Em que estágio está", accent: "a tua mediadora?", intro: "Quase todas as mediadoras estão numa destas três colunas. O guia ajuda-te a passar para a da direita, **sem perder o que já funciona.**", cols: [
         { name: "Depende do dono", rows: [["Quem vende", "Tu"], ["De onde vem a produção nova", "Renovações e o teu contacto pessoal"], ["Se tu paras", "A produção nova para"], ["O maior risco", "Esgotares-te"]] },
         { name: "Depende de pessoas", tag: "O mais comum", rows: [["Quem vende", "Um ou dois comerciais fortes"], ["De onde vem a produção nova", "De quem tem melhor carteira"], ["Se alguém sai", "Leva clientes com ele"], ["O maior risco", "A carteira vive em poucas pessoas"]] },
@@ -316,7 +316,7 @@ const SEGUROS: Niche = {
         rows: [["Clientes na carteira", "500", "500"], ["Apólices por cliente", "1,3", "1,6"], ["Apólices em carteira", "650", "800"]],
         text: "Exemplo com uma carteira de 500 clientes. **Cada cliente com um só seguro é uma porta aberta à concorrência.**" } },
   },
-  offer: offer("Os 7 Erros das Vendas na Mediação de Seguros", "Começa pelo autodiagnóstico: são 10 perguntas e 3 minutos, e no fim sabes em que estágio está a tua mediadora."),
+  offer: offer("Os 7 Erros da Agência de Seguros sem Sistema", "Começa pelo autodiagnóstico: são 10 perguntas e 3 minutos, e no fim sabes em que estágio está a tua mediadora.", "seguros"),
   wa: { key: "seguros-wa", name: "Seguros — WhatsApp", description: "Para mediadores de seguros que pediram o guia: 5 mensagens em 13 dias que levam à conversa de diagnóstico.", stop_on_stage_change: true, steps: [
     { delay: 2, channel: "whatsapp", body: "{{primeiro_nome}}, uma ajuda para leres o autodiagnóstico:\n\n• *0 a 3 «sim»:* a mediadora já tem sistema; o próximo salto está no cross-selling e na retenção.\n• *4 a 6:* a carteira vive em uma ou duas pessoas. Se uma sai, leva clientes.\n• *7 a 10:* depende de ti. É aqui que as primeiras mudanças dão resultado mais depressa.\n\nQuantos «sim» marcaste? Responde com o número e digo-te por onde começar." },
     { delay: 2, channel: "whatsapp", body: "Fiz as contas a uma carteira típica, {{primeiro_nome}}:\n\n500 clientes com 1,3 apólices cada: *650 apólices*. Se cada cliente passar a ter 1,6 (casa, saúde ou vida a quem só tem automóvel), são *800*.\n\nMais 150 apólices sem um único cliente novo.\n\nSabes quantas apólices tem, em média, cada cliente teu?" },
@@ -339,7 +339,7 @@ const SEGUROS: Niche = {
     b: { badge: "GUIA GRÁTIS", eyebrow: "PARA MEDIADORES E AGENTES DE SEGUROS", lines: ["PARA DE VIVER"], accent: "só das renovações.", lead: "A carteira renova-se, mas não cresce. O guia mostra os 7 erros que deixam as mediadoras paradas e **como criar um ritmo de produção nova, medido e previsível.**", bullets: ["Um ritmo semanal de prospeção e recomendações", "Mais de um ramo por cliente", "Saber a produção nova dos próximos 60 dias"], cta: "QUERO O GUIA GRÁTIS", note: NOTE },
     c: { badge: "GUIA GRÁTIS", eyebrow: "PARA MEDIADORES E AGENTES DE SEGUROS", lines: ["A SIMULAÇÃO", "NÃO FICOU CARA."], accent: "Ficou sem seguimento.", lead: "A maior parte das simulações perde-se por falta de seguimento, não por preço. O guia traz **a cadência que fecha as simulações esquecidas** e os outros 6 erros que tornam as vendas imprevisíveis.", bullets: ["A mensagem que reabre simulações paradas", "Vender o acompanhamento, não o prémio", "Cada proposta numa fase, com data"], cta: "QUERO O GUIA GRÁTIS", note: NOTE },
     d: { badge: "GUIA GRÁTIS", eyebrow: "PARA MEDIADORES E AGENTES DE SEGUROS", lines: ["CADA CLIENTE COM", "UM SÓ SEGURO"], accent: "é uma porta aberta à concorrência.", lead: "Quem tem só o automóvel contigo é cliente de outro mediador em tudo o resto. O guia mostra os 7 erros que travam a carteira e **como vender mais ramos a quem já confia em ti.**", bullets: ["A revisão anual que gera cross-selling", "Travar anulações antes de acontecerem", "Mais apólices sem clientes novos"], cta: "QUERO O GUIA GRÁTIS", note: NOTE },
-    e: { badge: "CONVERSA GRÁTIS + GUIA", eyebrow: "PARA MEDIADORES E AGENTES DE SEGUROS", lines: ["UMA CONVERSA"], accent: "para a tua carteira crescer.", lead: "**Uma conversa de diagnóstico comigo, sem custos.** Olhamos para as tuas simulações, carteira e anulações, e sais com o primeiro passo. Recebes também o guia.", bullets: ["Escolhes a hora logo a seguir", "Olhamos para os números da tua mediadora", "Recebes o guia «Os 7 Erros das Vendas na Mediação de Seguros»"], cta: "QUERO MARCAR A CONVERSA" } }),
+    e: { badge: "CONVERSA GRÁTIS + GUIA", eyebrow: "PARA MEDIADORES E AGENTES DE SEGUROS", lines: ["UMA CONVERSA"], accent: "para a tua carteira crescer.", lead: "**Uma conversa de diagnóstico comigo, sem custos.** Olhamos para as tuas simulações, carteira e anulações, e sais com o primeiro passo. Recebes também o guia.", bullets: ["Escolhes a hora logo a seguir", "Olhamos para os números da tua mediadora", "Recebes o guia «Os 7 Erros da Agência de Seguros sem Sistema»"], cta: "QUERO MARCAR A CONVERSA" } }),
 };
 
 export const NICHES: Niche[] = [STANDS, GINASIOS, ESTUDIOS, CREDITO, SEGUROS];
