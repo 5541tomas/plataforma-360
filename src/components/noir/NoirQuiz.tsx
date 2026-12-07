@@ -1,5 +1,6 @@
 "use client";
 import { useState } from "react";
+import { safeSubmit } from "./safe-submit";
 import type { QuizConfig } from "@/lib/magnets";
 
 /** Teste no estilo da marca: começa no cartão do topo, uma pergunta de cada vez, contacto no fim. */
@@ -35,7 +36,7 @@ export function NoirQuiz({ cfg, org, slug, areas, consent, cta, note, submit, er
     );
   }
   return (
-    <form id="teste" className="nr-card" action={async (fd) => { if (!valid) return; setSending(true); await submit(fd); setSending(false); }}>
+    <form id="teste" className="nr-card" action={async (fd) => { if (!valid) return; setSending(true); await safeSubmit(submit, fd); setSending(false); }}>
       <p className="nr-eyebrow" style={{ marginBottom: 10 }}>RESULTADO PRONTO</p>
       <h2 className="nr-q-title">Para onde te mando o resultado e o guia?</h2>
       {error && <p className="nr-err" role="alert">{error}</p>}

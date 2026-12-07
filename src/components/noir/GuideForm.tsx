@@ -1,5 +1,6 @@
 "use client";
 import { useRef, useState } from "react";
+import { safeSubmit } from "./safe-submit";
 
 /** Formulário do guia em 2 passos: 1) nome + email (o guia sai logo por email); 2) WhatsApp e área (opcionais, mas ajudam). */
 export function GuideForm({ org, slug, areas, consent, cta, note, submit, error, utm, form, oneStep }: { org: string; slug: string; areas: string[]; consent: string; cta: string; note?: string; submit: (fd: FormData) => Promise<void>; error?: string; utm?: string; form?: { company?: boolean; areaLabel?: string; areaPlaceholder?: string }; oneStep?: boolean }) {
@@ -14,7 +15,7 @@ export function GuideForm({ org, slug, areas, consent, cta, note, submit, error,
   const next = () => { if (!step1) return; setStep(2); setTimeout(() => phoneRef.current?.focus(), 50); };
   return (
     <form id="guia" noValidate className="nr-card" onKeyDown={(e) => { if (e.key === "Enter" && step === 1 && (e.target as HTMLElement).tagName === "INPUT") { e.preventDefault(); next(); } }}
-      action={async (fd) => { if (step === 1 && !one) return next(); if (sending || !step1 || !phoneOk) return; setSending(true); await submit(fd); setSending(false); }}>
+      action={async (fd) => { if (step === 1 && !one) return next(); if (sending || !step1 || !phoneOk) return; setSending(true); await safeSubmit(submit, fd); setSending(false); }}>
       {error && <p className="nr-err" role="alert">{error}</p>}
       <input type="hidden" name="org" value={org} /><input type="hidden" name="slug" value={slug} /><input type="hidden" name="utm" value={utm ?? "{}"} />
       <div aria-hidden="true" style={{ position: "absolute", left: -9999 }}><label>Site <input name="website" tabIndex={-1} autoComplete="off" /></label></div>
