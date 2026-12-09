@@ -7,6 +7,8 @@ export type Profile = { key: string; name: string; tagline: string; text: string
 export type MoneyQuestion = { text: string; key: "price" | "hours" | "discount" | "empty" | "lost"; options: { label: string; value: number }[] };
 export type VariantQuiz = Partial<Pick<QuizConfig, "areas" | "questions" | "levels" | "intro" | "minutes">> & {
   result_mode?: ResultMode; label?: string;
+  /** Nomes dos estágios (7–10, 4–6, 0–3 «sim») no modo "stages" */
+  stages?: [string, string, string];
   profiles?: Profile[]; profile_questions?: { text: string; options: { label: string; profile: string }[] }[];
   money?: MoneyQuestion[];
 };
@@ -112,7 +114,8 @@ export function scoreAny(cfg: QuizConfig & VariantQuiz, answers: number[]): Scor
   }
   if (mode === "stages") {
     const yes = answers.filter((a) => a === 0).length;
-    const stage = yes >= 7 ? "Depende do dono" : yes >= 4 ? "Depende de pessoas" : "Depende do sistema";
+    const [hi, mid, lo] = cfg.stages ?? ["Depende do dono", "Depende de pessoas", "Depende do sistema"];
+    const stage = yes >= 7 ? hi : yes >= 4 ? mid : lo;
     return { scores: { sim: yes }, total: Math.round(100 - yes * 10), weakest: stage };
   }
   const r = scoreQuiz(cfg, answers);
