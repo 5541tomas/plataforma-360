@@ -13,6 +13,7 @@ import { ExecErrors, ExecHero, ExecNumbers, ExecProof, ExecStages, ExecStyles } 
 import { AbCookie, MetaPixel } from "@/components/noir/Measure";
 import { GuideForm } from "@/components/noir/GuideForm";
 import { NoirQuiz } from "@/components/noir/NoirQuiz";
+import { EditorialPage, FocusPage, LayoutStyles, PersonalPage } from "@/components/noir/Layouts";
 
 export const dynamic = "force-dynamic";
 type M = { kind: "quiz" | "ebook" | "guide"; title: string; subtitle: string | null; config: QuizConfig & Partial<Landing> & { content?: string; landing?: Landing }; org: string; author: string; proof?: { testimonials: string | null; count: number } };
@@ -73,6 +74,20 @@ export default async function MagnetPage({ params, searchParams }: { params: Pro
       ? <GuideForm org={org} slug={slug} areas={areas} consent={consent} cta={land.hero.cta ?? "MANDA-ME O GUIA"} note={land.hero.note} submit={submitMagnet} error={sp.erro} utm={utm} form={land.form} oneStep={V?.form?.oneStep} />
       : <NoirQuiz cfg={quizCfg} org={org} slug={slug} areas={areas} consent={consent} cta={land.hero.cta ?? "FAZER O TESTE"} note={land.hero.note} submit={submitMagnet} error={sp.erro} initial={initial} utm={utm} form={land.form} />;
     const anchor = isQuiz ? "#teste" : "#guia";
+    if (land.layout) {
+      const hasProof = !!(m.proof?.testimonials?.trim()) || (m.proof?.count ?? 0) >= 25;
+      const proof = hasProof ? <NoirProof testimonials={m.proof?.testimonials} count={m.proof?.count} label={land.proofLabel ?? (land.exec ? "empresas já pediram o guia" : m.kind === "guide" ? "freelancers já pediram o guia" : "freelancers já fizeram o teste")} /> : null;
+      const P = { l: land, title: m.title, form: capture, proof, anchor, isQuiz };
+      return (
+        <NoirShell l={land} skin={land.layout === "editorial" ? "ed" : land.layout === "personal" ? "ps" : "fc-skin"}>
+          <LayoutStyles />
+          {land.layout === "editorial" ? <EditorialPage {...P} /> : land.layout === "personal" ? <PersonalPage {...P} /> : <FocusPage {...P} />}
+          {land.layout !== "focus" && <StickyCta target={anchor} label={land.final?.cta ?? land.hero.cta ?? "QUERO"} />}
+          {(vs.length || land.ab?.on) && <AbCookie name={abKey} value={variant} />}
+          <MetaPixel id={m.pixel} />
+        </NoirShell>
+      );
+    }
     if (land.exec) {
       const hasProof = !!(m.proof?.testimonials?.trim()) || (m.proof?.count ?? 0) >= 25;
       return (

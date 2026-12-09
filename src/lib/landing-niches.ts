@@ -24,10 +24,10 @@ const offer = (guia: string, intro: string, pdf = "vendas-imprevisiveis"): Offer
 
 const nicheVariants = (o: { b: Partial<Landing["hero"]>; c: Partial<Landing["hero"]>; d: Partial<Landing["hero"]>; e: Partial<Landing["hero"]>; names: [string, string, string, string, string] }): Variant[] => [
   { key: "a", name: `A · ${o.names[0]}`, angle: o.names[0] + " (base)" },
-  { key: "b", name: `B · ${o.names[1]}`, angle: o.names[1], landing: { hero: o.b as Landing["hero"] } },
+  { key: "b", name: `B · ${o.names[1]} (design claro)`, angle: o.names[1], landing: { layout: "editorial", hero: o.b as Landing["hero"] } },
   { key: "c", name: `C · ${o.names[2]} (design preto)`, angle: o.names[2], landing: { exec: null, hero: { photo: "/brand/thomas-hero.jpg", ...o.c } as Landing["hero"] } },
-  { key: "d", name: `D · ${o.names[3]} (1 passo)`, angle: o.names[3], form: { oneStep: true }, landing: { hero: o.d as Landing["hero"] } },
-  { key: "e", name: `E · ${o.names[4]}`, angle: o.names[4] + " (vai logo para a agenda)", booking: true, landing: { hero: { note: NOTE_BOOK, ...o.e } as Landing["hero"] } },
+  { key: "d", name: `D · ${o.names[3]} (ecrã único)`, angle: o.names[3], form: { oneStep: true }, landing: { layout: "focus", hero: o.d as Landing["hero"] } },
+  { key: "e", name: `E · ${o.names[4]} (design pessoal)`, angle: o.names[4] + " (vai logo para a agenda)", booking: true, landing: { layout: "personal", hero: { note: NOTE_BOOK, ...o.e } as Landing["hero"] } },
 ];
 
 /* ============================== STANDS ============================== */
@@ -346,4 +346,8 @@ const SEGUROS: Niche = {
     e: { badge: "CONVERSA GRÁTIS + GUIA", eyebrow: "PARA MEDIADORES E AGENTES DE SEGUROS", lines: ["UMA CONVERSA"], accent: "para a tua carteira crescer.", lead: "**Uma conversa de diagnóstico comigo, sem custos.** Olhamos para as tuas simulações, carteira e anulações, e sais com o primeiro passo. Recebes também o guia.", bullets: ["Escolhes a hora logo a seguir", "Olhamos para os números da tua mediadora", "Recebes o guia «Os 7 Erros da Agência de Seguros sem Sistema»"], cta: "QUERO MARCAR A CONVERSA" } }),
 };
 
-export const NICHES: Niche[] = [STANDS, GINASIOS, ESTUDIOS, CREDITO, SEGUROS];
+/** Foto grande da variante E (design pessoal): diferente da foto do «Quem sou eu» de cada página */
+const PERSONAL_PHOTO: Record<string, string> = { stands: "46", ginasios: "47", estudios: "53", credito: "50", seguros: "49" };
+const withPhoto = (n: Niche): Niche => ({ ...n, variants: n.variants.map((v) => v.key === "e" && v.landing?.hero ? { ...v, landing: { ...v.landing, hero: { ...v.landing.hero, photo: `${STORAGE}/thomas-${PERSONAL_PHOTO[n.slug]}.jpg` } } } : v) });
+
+export const NICHES: Niche[] = [STANDS, GINASIOS, ESTUDIOS, CREDITO, SEGUROS].map(withPhoto);

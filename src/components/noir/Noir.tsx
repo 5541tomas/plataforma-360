@@ -192,10 +192,10 @@ const CSS = `
 @media (prefers-reduced-motion:reduce){.nr-ticker-row{animation:none}.nr-cta,.nr-pages img,.nr-b-opt{transition:none}}
 `;
 
-export function NoirShell({ l, children }: { l: Pick<Landing, "brand" | "edition" | "privacy">; children: React.ReactNode }) {
+export function NoirShell({ l, children, skin }: { l: Pick<Landing, "brand" | "edition" | "privacy">; children: React.ReactNode; skin?: string }) {
   const year = new Date().getFullYear();
   return (
-    <div className={`nr ${sans.variable} ${serif.variable}`}>
+    <div className={`nr ${skin ?? ""} ${sans.variable} ${serif.variable}`}>
       <style dangerouslySetInnerHTML={{ __html: CSS }} />
       <header className="nr-head nr-pad"><div className="nr-wrap"><span className="nr-logo">{l.brand}<span style={{ color: "var(--gold)" }}>.</span></span>{l.edition && <span className="nr-ed">{l.edition}</span>}</div></header>
       {children}

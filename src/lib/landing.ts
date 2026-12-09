@@ -6,6 +6,8 @@ import type { SeqT } from "./automation-templates";
 export type Rich = string;
 export type Landing = {
   theme: "noir";
+  /** Design alternativo da página (as variantes escolhem): claro tipo revista, um ecrã só, ou o Thomas em primeiro plano */
+  layout?: "editorial" | "focus" | "personal";
   brand: string;            // "THOMAS FARIA"
   edition?: string;         // "GUIA GRATUITO · EDIÇÃO 2027"
   hero: { eyebrow: string; lines: string[]; accent: string; lead: Rich; photo?: string; cta?: string; note?: string; badge?: string; bullets?: string[] };
