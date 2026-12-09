@@ -4,6 +4,7 @@ import { usePathname } from "next/navigation";
 
 const TABS = [
   { href: "/crm", label: "Pipeline" },
+  { href: "/crm/conversas", label: "Conversas" },
   { href: "/crm/contactos", label: "Contactos" },
   { href: "/crm/empresas", label: "Empresas" },
   { href: "/crm/produtos", label: "Produtos" },

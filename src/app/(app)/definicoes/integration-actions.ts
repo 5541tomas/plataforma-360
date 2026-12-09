@@ -7,6 +7,8 @@ import { headers } from "next/headers";
 import { jsonObject, type JsonObject } from "@/lib/json";
 import { send } from "@/lib/messaging";
 import { normalizePhone } from "@/lib/whatsapp";
+import { openWaClient } from "@/lib/messaging/providers/openwa";
+import { webhookSecret, webhookUrl } from "@/lib/messaging/webhook";
 
 async function mergeSettings(key: string, value: JsonObject) {
   const ctx = await getContext();
@@ -64,4 +66,58 @@ export async function sendTestWhatsApp(phone: string): Promise<{ ok: boolean; me
   if (!normalizePhone(phone)) return { ok: false, message: "Escreve um número válido (ex.: 912 345 678)." };
   const r = await send({ channel: "whatsapp", to: phone, text: `Olá ${ctx.name.split(" ")[0]}! Se estás a ler isto, o WhatsApp automático da Plataforma 360 está a funcionar.` });
   return r.ok ? { ok: true, message: "Enviado. Vê o WhatsApp desse número." } : { ok: false, message: r.error };
+}
+
+export type WhatsAppLink =
+  | { readonly state: "not_configured" | "error"; readonly message: string }
+  | { readonly state: "qr"; readonly qr: string | null; readonly message: string }
+  | { readonly state: "ready"; readonly message: string }
+  | { readonly state: "waiting"; readonly message: string };
+
+async function adminOnly(): Promise<string | null> {
+  const ctx = await getContext();
+  return ctx.role === "owner" || ctx.role === "admin" ? null : "Só o dono pode ligar ou desligar o WhatsApp.";
+}
+
+/** Lê o estado da ligação e, se estiver à espera, o QR para ler com o telemóvel */
+export async function whatsappLinkState(): Promise<WhatsAppLink> {
+  const denied = await adminOnly();
+  if (denied) return { state: "error", message: denied };
+  const client = openWaClient();
+  if (!client) return { state: "not_configured", message: "Falta ligar o servidor (OPENWA_URL e OPENWA_API_KEY no Netlify)." };
+  const s = await client.session();
+  if (!s.ok) return { state: "error", message: s.message };
+  if (!s.session) return { state: "waiting", message: "Número ainda por ligar." };
+  if (s.session.status === "ready") return { state: "ready", message: `Ligado${s.session.phone ? ` ao ${s.session.phone}` : ""}.` };
+  if (s.session.status === "qr_ready") {
+    const q = await client.qr();
+    return q.ok ? { state: "qr", qr: q.qr, message: "Abre o WhatsApp no telemóvel → Dispositivos ligados → Ligar um dispositivo, e lê este código." } : { state: "error", message: q.message };
+  }
+  if (s.session.status === "failed" || s.session.status === "disconnected") return { state: "waiting", message: "Desligado. Carrega em “Ligar o WhatsApp” para gerar um código novo." };
+  return { state: "waiting", message: s.session.status === "authenticating" ? "A autenticar…" : "A preparar a ligação…" };
+}
+
+/** Cria/arranca a sessão no OpenWA e regista o webhook que traz as mensagens para a plataforma */
+export async function connectWhatsApp(): Promise<WhatsAppLink> {
+  const denied = await adminOnly();
+  if (denied) return { state: "error", message: denied };
+  const client = openWaClient();
+  if (!client) return { state: "not_configured", message: "Falta ligar o servidor (OPENWA_URL e OPENWA_API_KEY no Netlify)." };
+  const started = await client.ensureStarted();
+  if (!started.ok) return { state: "error", message: started.message };
+  const url = webhookUrl(), secret = webhookSecret();
+  if (!url || !secret) return { state: "error", message: "Falta a APP_INTERNAL_SECRET ou o endereço do site no Netlify: as mensagens recebidas não chegariam à plataforma." };
+  const hook = await client.ensureWebhook(url, secret);
+  if (!hook.ok) return { state: "error", message: `O número liga, mas o webhook falhou: ${hook.message}` };
+  return whatsappLinkState();
+}
+
+export async function disconnectWhatsApp(): Promise<WhatsAppLink> {
+  const denied = await adminOnly();
+  if (denied) return { state: "error", message: denied };
+  const client = openWaClient();
+  if (!client) return { state: "not_configured", message: "O servidor não está configurado." };
+  const r = await client.logout();
+  revalidatePath("/definicoes");
+  return r.ok ? { state: "waiting", message: "Número desligado." } : { state: "error", message: r.message };
 }

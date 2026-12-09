@@ -53,12 +53,15 @@ export default async function ContactPage({ params, searchParams }: { params: Pr
   const refWon = (refDeals ?? []).filter((d) => d.status === "won");
   const templates = dealTemplates({ contact: c.name, title: deals?.[0]?.title ?? "o nosso trabalho", me: ctx.name, hasProposal: false });
 
+  const { data: waRow } = await supabase.from("v_wa_chats").select("chat_id, unread").eq("org_id", ctx.org.id).eq("contact_id", c.id).order("last_at", { ascending: false }).limit(1).maybeSingle();
+  const waChat = waRow?.chat_id ?? null, waUnread = waRow?.unread ?? 0;
   return (
     <>
       <PageHeader eyebrow={[c.role, company?.name, c.area, c.channel && c.channel !== "direto" ? `via ${channelLabel(c.channel)}${c.campaign ? ` (${c.campaign})` : ""}` : null].filter(Boolean).join(" · ") || "Contacto"} title={c.name}>
         <Link href="/crm/contactos" className="btn-ghost">‹ Contactos</Link>
         {c.email && <a href={`mailto:${c.email}`} className="btn-ghost">Email</a>}
         <WhatsAppMenu phone={c.phone} templates={templates} />
+        {waChat && <Link href={`/crm/conversas?c=${encodeURIComponent(waChat)}`} className="btn-ghost">Conversa{waUnread ? ` (${waUnread})` : ""}</Link>}
       </PageHeader>
       <NurtureNotice code={sp.nutrir} />
 

@@ -3,7 +3,7 @@
  * Duas partes: o cliente HTTP (fala a API REST do OpenWA) e o fornecedor (traduz para o domínio).
  */
 import { normalizePhone } from "@/lib/whatsapp";
-import { openWaConfig, type OpenWaConfig } from "../config";
+import { OPENWA_SESSION_NAME, openWaConfig, type OpenWaConfig } from "../config";
 import { errorText, failed, sent, type ChannelProvider, type ProviderHealth, type SendResult, type WhatsAppMessage } from "../domain";
 
 const SESSION_STATES = ["created", "initializing", "qr_ready", "authenticating", "ready", "disconnected", "action_required", "failed"] as const;
@@ -27,10 +27,21 @@ function errorMessage(body: unknown, status: number): string {
   return `O OpenWA respondeu ${status}.`;
 }
 
+type Method = "GET" | "POST" | "PUT" | "DELETE";
+type Fail = HttpErr;
+
+const toSession = (b: unknown): OpenWaSession | null =>
+  isRecord(b) && isState(b.status) && typeof b.id === "string"
+    ? { id: b.id, status: b.status, phone: str(b.phone), lastError: str(b.lastError) }
+    : null;
+
+/** Ids de sessão já encontrados por nome (evita listar as sessões a cada envio) */
+const sessionIdCache = new Map<string, string>();
+
 export class OpenWaClient {
   constructor(private readonly cfg: OpenWaConfig) {}
 
-  private async request(method: "GET" | "POST", path: string, json: Record<string, unknown> | null, timeoutMs: number): Promise<HttpOk | HttpErr> {
+  private async request(method: Method, path: string, json: Record<string, unknown> | null, timeoutMs: number): Promise<HttpOk | HttpErr> {
     const ctrl = new AbortController();
     const timer = setTimeout(() => ctrl.abort(), timeoutMs);
     try {
@@ -50,25 +61,115 @@ export class OpenWaClient {
     }
   }
 
-  private sessionPath(): string { return `/api/sessions/${encodeURIComponent(this.cfg.sessionId)}`; }
-
-  async session(): Promise<{ ok: true; session: OpenWaSession } | HttpErr> {
-    const r = await this.request("GET", this.sessionPath(), null, 5000);
+  /** Id da sessão: o configurado, ou o da sessão "plataforma-360" (null se ainda não existe) */
+  async sessionId(): Promise<{ ok: true; id: string | null } | Fail> {
+    if (this.cfg.sessionId) return { ok: true, id: this.cfg.sessionId };
+    const cached = sessionIdCache.get(this.cfg.baseUrl);
+    if (cached) return { ok: true, id: cached };
+    const r = await this.request("GET", "/api/sessions", null, 5000);
     if (!r.ok) return r;
+    const byName = Array.isArray(r.body)
+      ? r.body.find((b): b is Record<string, unknown> => isRecord(b) && b.name === OPENWA_SESSION_NAME)
+      : undefined;
+    const id = byName && typeof byName.id === "string" ? byName.id : null;
+    if (id) sessionIdCache.set(this.cfg.baseUrl, id);
+    return { ok: true, id };
+  }
+
+  private async sessionPath(): Promise<{ ok: true; path: string } | Fail> {
+    const r = await this.sessionId();
+    if (!r.ok) return r;
+    if (!r.id) return { ok: false, status: 409, message: "Ainda não ligaste o WhatsApp (Definições → WhatsApp → Ligar)." };
+    return { ok: true, path: `/api/sessions/${encodeURIComponent(r.id)}` };
+  }
+
+  async session(): Promise<{ ok: true; session: OpenWaSession | null } | Fail> {
+    const p = await this.sessionPath();
+    if (!p.ok) return p.status === 409 ? { ok: true, session: null } : p;
+    const r = await this.request("GET", p.path, null, 5000);
+    if (!r.ok) {
+      if (r.status === 404) { sessionIdCache.delete(this.cfg.baseUrl); return { ok: true, session: null }; }
+      return r;
+    }
+    const s = toSession(r.body);
+    return s ? { ok: true, session: s } : { ok: false, status: r.status, message: "Resposta inesperada do OpenWA." };
+  }
+
+  /** Cria a sessão "plataforma-360" se não existir e põe-na a arrancar (gera o QR) */
+  async ensureStarted(): Promise<{ ok: true; session: OpenWaSession } | Fail> {
+    let id = (await this.sessionId());
+    if (!id.ok) return id;
+    if (!id.id) {
+      const c = await this.request("POST", "/api/sessions", { name: OPENWA_SESSION_NAME }, this.cfg.timeoutMs);
+      if (!c.ok) return c;
+      const created = toSession(c.body);
+      if (!created) return { ok: false, status: c.status, message: "Resposta inesperada do OpenWA ao criar a sessão." };
+      sessionIdCache.set(this.cfg.baseUrl, created.id);
+      id = { ok: true, id: created.id };
+    }
+    const cur = await this.session();
+    if (!cur.ok) return cur;
+    if (cur.session && ["ready", "qr_ready", "authenticating", "initializing"].includes(cur.session.status)) return { ok: true, session: cur.session };
+    const st = await this.request("POST", `/api/sessions/${encodeURIComponent(id.id ?? "")}/start`, null, 30000);
+    if (!st.ok && st.status !== 409) return st;
+    const after = await this.session();
+    if (!after.ok) return after;
+    return after.session ? { ok: true, session: after.session } : { ok: false, status: 404, message: "A sessão não ficou criada no OpenWA." };
+  }
+
+  /** QR de ligação (imagem PNG em data URL), quando a sessão está à espera de leitura */
+  async qr(): Promise<{ ok: true; qr: string | null; status: OpenWaSessionState | null } | Fail> {
+    const p = await this.sessionPath();
+    if (!p.ok) return p;
+    const r = await this.request("GET", `${p.path}/qr`, null, 10000);
+    if (!r.ok) return r.status === 400 || r.status === 404 ? { ok: true, qr: null, status: null } : r;
     const b = r.body;
-    if (!isRecord(b) || !isState(b.status)) return { ok: false, status: r.status, message: "Resposta inesperada do OpenWA." };
-    return { ok: true, session: { id: str(b.id) ?? this.cfg.sessionId, status: b.status, phone: str(b.phone), lastError: str(b.lastError) } };
+    return { ok: true, qr: isRecord(b) ? str(b.qrCode) : null, status: isRecord(b) && isState(b.status) ? b.status : null };
+  }
+
+  /** Regista (ou atualiza) o webhook que envia as mensagens recebidas para a plataforma */
+  async ensureWebhook(url: string, secret: string): Promise<{ ok: true } | Fail> {
+    const p = await this.sessionPath();
+    if (!p.ok) return p;
+    const body = { url, secret, events: ["message.received", "message.sent", "message.ack", "session.status"], active: true };
+    const list = await this.request("GET", `${p.path}/webhooks`, null, 5000);
+    if (!list.ok) return list;
+    const existing = Array.isArray(list.body)
+      ? list.body.find((w): w is Record<string, unknown> => isRecord(w) && w.url === url && typeof w.id === "string")
+      : undefined;
+    const r = existing && typeof existing.id === "string"
+      ? await this.request("PUT", `${p.path}/webhooks/${encodeURIComponent(existing.id)}`, body, this.cfg.timeoutMs)
+      : await this.request("POST", `${p.path}/webhooks`, body, this.cfg.timeoutMs);
+    return r.ok ? { ok: true } : r;
+  }
+
+  /** Desliga o número (termina a sessão do WhatsApp Web) */
+  async logout(): Promise<{ ok: true } | Fail> {
+    const p = await this.sessionPath();
+    if (!p.ok) return p;
+    const r = await this.request("POST", `${p.path}/logout`, null, this.cfg.timeoutMs);
+    return r.ok || r.status === 404 ? { ok: true } : r;
   }
 
   async sendText(chatId: string, text: string): Promise<{ ok: true; messageId: string | null } | HttpErr> {
-    const r = await this.request("POST", `${this.sessionPath()}/messages/send-text`, { chatId, text: text.slice(0, 4096) }, this.cfg.timeoutMs);
+    const p = await this.sessionPath();
+    if (!p.ok) return p;
+    const r = await this.request("POST", `${p.path}/messages/send-text`, { chatId, text: text.slice(0, 4096) }, this.cfg.timeoutMs);
     if (!r.ok) return r;
     return { ok: true, messageId: isRecord(r.body) ? str(r.body.messageId) : null };
   }
 }
 
+/** Cliente do servidor OpenWA configurado (null se faltar OPENWA_URL / OPENWA_API_KEY) */
+export function openWaClient(): OpenWaClient | null {
+  const c = openWaConfig();
+  return c ? new OpenWaClient(c) : null;
+}
+
 /** Número → id de conversa do WhatsApp (assume Portugal quando tem 9 dígitos) */
 export function toChatId(phone: string): string | null {
+  // Já é um id de conversa (ex.: resposta a uma conversa aberta pelo cliente)
+  if (/^[0-9a-z.:-]+@(c\.us|lid|s\.whatsapp\.net)$/i.test(phone)) return phone;
   const n = normalizePhone(phone);
   return n ? `${n}@c.us` : null;
 }
@@ -108,6 +209,7 @@ export class OpenWaWhatsAppProvider implements ChannelProvider<"whatsapp"> {
     const r = await client.session();
     if (!r.ok) return { state: "unreachable", detail: r.message };
     const s = r.session;
+    if (!s) return { state: "not_ready", detail: "servidor ligado; falta ligar o número (ler o QR)" };
     const detail = `${STATE_LABEL[s.status]}${s.phone ? ` · ${s.phone}` : ""}${s.lastError && s.status !== "ready" ? ` · ${s.lastError}` : ""}`;
     return s.status === "ready" ? { state: "ready", detail } : { state: "not_ready", detail };
   }

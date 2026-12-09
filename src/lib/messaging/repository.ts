@@ -5,6 +5,7 @@ import { rpcArgs, type FnName, type RpcArgs } from "@/lib/supabase/rpc";
  * mesmo que duas execuções se cruzem. As respostas são validadas aqui e saem tipadas.
  */
 import { anonClient } from "@/lib/supabase/anon";
+import type { Json } from "@/lib/json";
 
 export type ClaimedMessage = { readonly id: string; readonly to: string; readonly body: string };
 export type ClaimedBooking = {
@@ -40,6 +41,11 @@ async function rpc<F extends FnName>(fn: F, args: RpcArgs<F>): Promise<unknown> 
 }
 
 export const messagingRepo = {
+  /** Evento do webhook do OpenWA (mensagem recebida/enviada, estado de entrega) */
+  async inbound(secret: string, event: string, data: Json): Promise<void> {
+    await rpc("wa_inbound", { p_secret: secret, p_event: event, p_data: data });
+  },
+
   /** A mensagem do guia que o pedido deixou na fila (só nos 15 minutos a seguir ao pedido) */
   async claimMagnetWhatsApp(responseId: string): Promise<ClaimedMessage | null> {
     return toMessage(await rpc("public_magnet_wa", { p_rid: responseId }));

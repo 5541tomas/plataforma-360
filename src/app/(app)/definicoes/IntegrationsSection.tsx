@@ -4,6 +4,7 @@ import { emailConfigured } from "@/lib/email";
 import { stripeConfigured, internalSecret } from "@/lib/stripe";
 import { headers } from "next/headers";
 import { InternalKeyButton, TestEmailButton, TestWhatsAppButton } from "@/components/IntegrationButtons";
+import { WhatsAppConnect } from "@/components/WhatsAppConnect";
 import { providersFor } from "@/lib/messaging";
 import { CopyLink } from "@/components/CopyLink";
 import { saveDigest, saveNotify, savePayments, saveWhatsApp } from "./integration-actions";
@@ -66,16 +67,21 @@ export async function IntegrationsSection({ ctx }: { ctx: AppContext }) {
           <Dot on={waHealth.state === "ready"} label={waHealth.state === "ready" ? `Ligado · ${waHealth.detail}` : waHealth.state === "not_configured" ? "Por ligar" : waHealth.state === "unreachable" ? `Servidor sem resposta · ${waHealth.detail}` : `Por ligar no telemóvel · ${waHealth.detail}`} /></div>
         {waHealth.state === "not_configured" ? (
           <ol className="flex list-decimal flex-col gap-1.5 pl-5 text-sm text-ink-2">
-            <li>Instala o servidor OpenWA (está no repositório, em <strong>services/openwa</strong>; instruções no README dessa pasta) num servidor com Docker.</li>
-            <li>No painel do OpenWA cria uma sessão e lê o QR com o WhatsApp do número que vai enviar.</li>
-            <li>Netlify: variáveis <strong>OPENWA_URL</strong>, <strong>OPENWA_API_KEY</strong> (secret) e <strong>OPENWA_SESSION_ID</strong>, e faz novo deploy.</li>
+            <li>Põe o servidor OpenWA a correr (Railway; instruções em <strong>services/README.md</strong>).</li>
+            <li>Netlify: variáveis <strong>OPENWA_URL</strong> e <strong>OPENWA_API_KEY</strong> (secret), e faz novo deploy.</li>
+            <li>Volta aqui e carrega em “Ligar o WhatsApp” para ler o QR com o telemóvel.</li>
           </ol>
-        ) : <TestWhatsAppButton />}
+        ) : (
+          <>
+            <WhatsAppConnect ready={waHealth.state === "ready"} />
+            {waHealth.state === "ready" && <TestWhatsAppButton />}
+          </>
+        )}
         <form action={saveWhatsApp} className="flex flex-wrap items-end gap-3">
           <label className="flex items-center gap-2 text-sm"><input type="checkbox" name="wa_auto" defaultChecked={st.whatsapp?.auto === true} className="h-4 w-4" /> Enviar sozinho as mensagens de WhatsApp das sequências, sem passar pela fila de aprovação</label>
           <button className="btn-ghost">Guardar</button>
         </form>
-        <p className="text-xs text-muted">Com o servidor ligado: o guia sai por WhatsApp logo a seguir ao pedido, cada marcação na agenda recebe confirmação e um lembrete na véspera, e “Aprovar” na fila envia sem abrires o WhatsApp. Só sai entre as 9h e as 21h (exceto o guia e a confirmação, que são imediatos).</p>
+        <p className="text-xs text-muted">Com o servidor ligado: o guia sai por WhatsApp logo a seguir ao pedido, cada marcação na agenda recebe confirmação e um lembrete na véspera, as respostas dos clientes aparecem em CRM → Conversas, e “Aprovar” na fila envia sem abrires o WhatsApp. Só sai entre as 9h e as 21h (exceto o guia e a confirmação, que são imediatos).</p>
       </div>
 
       <div className="flex flex-col gap-3">

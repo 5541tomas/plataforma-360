@@ -2919,6 +2919,73 @@ export type Database = {
           },
         ]
       }
+      wa_messages: {
+        Row: {
+          body: string
+          chat_id: string
+          contact_id: string | null
+          created_at: string
+          direction: string
+          external_id: string | null
+          id: string
+          kind: string
+          name: string | null
+          org_id: string
+          phone: string | null
+          read_at: string | null
+          sent_by: string | null
+          status: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          body?: string
+          chat_id: string
+          contact_id?: string | null
+          created_at?: string
+          direction: string
+          external_id?: string | null
+          id?: string
+          kind?: string
+          name?: string | null
+          org_id: string
+          phone?: string | null
+          read_at?: string | null
+          sent_by?: string | null
+          status?: string | null
+        }
+        Update: {
+          body?: string
+          chat_id?: string
+          contact_id?: string | null
+          created_at?: string
+          direction?: string
+          external_id?: string | null
+          id?: string
+          kind?: string
+          name?: string | null
+          org_id?: string
+          phone?: string | null
+          read_at?: string | null
+          sent_by?: string | null
+          status?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "wa_messages_contact_id_fkey"
+            columns: ["contact_id"]
+            isOneToOne: false
+            referencedRelation: "contacts"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "wa_messages_org_id_fkey"
+            columns: ["org_id"]
+            isOneToOne: false
+            referencedRelation: "organizations"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       weekly_reviews: {
         Row: {
           ai_text: string | null
@@ -3232,6 +3299,29 @@ export type Database = {
           },
         ]
       }
+      v_wa_chats: {
+        Row: {
+          chat_id: string | null
+          contact_id: string | null
+          last_at: string | null
+          last_body: string | null
+          last_direction: string | null
+          name: string | null
+          org_id: string | null
+          phone: string | null
+          unread: number | null
+        }
+        ComputedFields: never
+        Relationships: [
+          {
+            foreignKeyName: "wa_messages_org_id_fkey"
+            columns: ["org_id"]
+            isOneToOne: false
+            referencedRelation: "organizations"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
     }
     Functions: {
       account_readable: { Args: { p_account: string }; Returns: boolean }
@@ -3498,6 +3588,14 @@ export type Database = {
       variant_report: { Args: { p_secret: string }; Returns: Json }
       wa_bookings_claim: {
         Args: { p_booking?: string; p_secret: string }
+        Returns: Json
+      }
+      wa_contact_for: {
+        Args: { p_org: string; p_phone: string }
+        Returns: string
+      }
+      wa_inbound: {
+        Args: { p_data: Json; p_event: string; p_secret: string }
         Returns: Json
       }
       wa_log: {

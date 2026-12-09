@@ -6,24 +6,43 @@ Cópia do [OpenWA](https://github.com/rmyndharis/OpenWA) (licença MIT, ver `ope
 indicado em `openwa/UPSTREAM_COMMIT`. É um servidor à parte: **não corre no Netlify** (precisa de estar
 sempre ligado, com a sessão do WhatsApp aberta). A plataforma fala com ele pela API REST.
 
-### Instalar (servidor com Docker: VPS, Railway, Hetzner…)
+### Instalar no Railway (recomendado)
+
+O ficheiro `openwa/railway.json` já tem a configuração (Dockerfile, verificação de saúde, 1 réplica).
+
+1. Railway → New Project → Deploy from GitHub repo → este repositório.
+2. No serviço: Settings → Root Directory = `services/openwa`.
+3. Variables:
+   - `ENGINE_TYPE` = `baileys` (sem Chrome: gasta muito menos memória)
+   - `API_MASTER_KEY` = uma chave longa e aleatória (é a chave de administrador)
+   - `API_KEY_PEPPER` = outro valor aleatório (definir antes do 1.º arranque e não mudar)
+   - `PORT` = `2785`
+4. Volume montado em `/app/data` (guarda a sessão do WhatsApp: sem ele, cada novo deploy pede o QR outra vez).
+5. Settings → Networking → Generate Domain (porta 2785).
+6. Netlify (Site configuration → Environment variables), e novo deploy:
+   - `OPENWA_URL` = o domínio do Railway (https://…up.railway.app)
+   - `OPENWA_API_KEY` = o mesmo valor de `API_MASTER_KEY` (marcar como secret)
+7. Na plataforma: Definições → WhatsApp → **Ligar o WhatsApp** e ler o QR com o telemóvel
+   (WhatsApp → Dispositivos ligados → Ligar um dispositivo). A plataforma cria a sessão e regista sozinha
+   o webhook que traz as mensagens recebidas para **CRM → Conversas**.
+
+### Instalar noutro servidor com Docker
 
 ```bash
 cd services/openwa
-cp .env.example .env        # rever as opções; por omissão usa SQLite e guarda tudo em ./data
+cp .env.example .env        # ENGINE_TYPE=baileys, API_MASTER_KEY, API_KEY_PEPPER
 docker compose up -d
-docker compose logs openwa-api | grep -i "api key"   # a chave de administrador aparece no 1.º arranque
 ```
 
-1. Põe o servidor atrás de HTTPS (ex.: `wa.thomasfaria.pt`), porta 2785.
-2. Abre o painel (`https://wa.thomasfaria.pt`), entra com a chave e cria uma sessão.
-3. Lê o QR com o WhatsApp do número que vai enviar as mensagens.
-4. No painel, cria uma chave de API só para essa sessão (papel *operator*).
-5. No Netlify (Site configuration → Environment variables) e novo deploy:
-   - `OPENWA_URL` = `https://wa.thomasfaria.pt`
-   - `OPENWA_API_KEY` = a chave do passo 4 (marcar como secret)
-   - `OPENWA_SESSION_ID` = o id da sessão
-6. Na plataforma, Definições → WhatsApp automático → "Enviar WhatsApp de teste".
+Depois, os passos 6 e 7 acima (servidor atrás de HTTPS, porta 2785).
+
+### Conversas (receber e responder)
+
+- O OpenWA envia cada mensagem recebida e enviada para `/api/webhooks/whatsapp`, assinada com HMAC
+  (segredo derivado de `APP_INTERNAL_SECRET`; não há outra chave para configurar).
+- As mensagens ficam na tabela `wa_messages` (migração 0052) e aparecem em CRM → Conversas, ligadas ao
+  contacto com o mesmo número. As que respondes no telemóvel também aparecem.
+- Só conversas individuais: grupos, estados e listas de difusão ficam de fora.
 
 ### O que a plataforma envia sozinha
 
