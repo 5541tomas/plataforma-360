@@ -13,7 +13,7 @@ import { ExecErrors, ExecHero, ExecNumbers, ExecProof, ExecStages, ExecStyles } 
 import { AbCookie, MetaPixel } from "@/components/noir/Measure";
 import { GuideForm } from "@/components/noir/GuideForm";
 import { NoirQuiz } from "@/components/noir/NoirQuiz";
-import { EditorialPage, FocusPage, LayoutStyles, PersonalPage } from "@/components/noir/Layouts";
+import { EditorialPage, FocusPage, LayoutStyles, PersonalPage, ShortPage } from "@/components/noir/Layouts";
 
 export const dynamic = "force-dynamic";
 type M = { kind: "quiz" | "ebook" | "guide"; title: string; subtitle: string | null; config: QuizConfig & Partial<Landing> & { content?: string; landing?: Landing }; org: string; author: string; proof?: { testimonials: string | null; count: number } };
@@ -81,8 +81,8 @@ export default async function MagnetPage({ params, searchParams }: { params: Pro
       return (
         <NoirShell l={land} skin={land.layout === "editorial" ? "ed" : land.layout === "personal" ? "ps" : "fc-skin"}>
           <LayoutStyles />
-          {land.layout === "editorial" ? <EditorialPage {...P} /> : land.layout === "personal" ? <PersonalPage {...P} /> : <FocusPage {...P} />}
-          {land.layout !== "focus" && <StickyCta target={anchor} label={land.final?.cta ?? land.hero.cta ?? "QUERO"} />}
+          {land.layout === "editorial" ? <EditorialPage {...P} /> : land.layout === "personal" ? <PersonalPage {...P} /> : land.layout === "short" ? <ShortPage {...P} /> : <FocusPage {...P} />}
+          {land.layout !== "focus" && land.layout !== "short" && <StickyCta target={anchor} label={land.final?.cta ?? land.hero.cta ?? "QUERO"} />}
           {(vs.length || land.ab?.on) && <AbCookie name={abKey} value={variant} />}
           <MetaPixel id={m.pixel} />
         </NoirShell>

@@ -62,13 +62,13 @@ const CSS = `
 .ed-item p{margin:0;font-size:.98rem;line-height:1.6;color:#5B5548}
 .ed-intro{margin:18px 0 0;max-width:640px;font-size:1.05rem;line-height:1.7;color:#5B5548}
 .ed-deliv{background:#fff;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
-.ed-deliv .nr-wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:64px;align-items:center}
+.ed-deliv .nr-wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:64px;align-items:start}
 .ed-deliv ul{list-style:none;margin:30px 0 0;padding:0}
 .ed-deliv li{padding:14px 0;border-bottom:1px solid var(--line);font-size:1.05rem;color:#222}
 .ed-deliv li:before{content:"✓";color:var(--gold);font-weight:800;margin-right:14px}
 .ed-pages{display:flex;gap:14px;justify-content:center}
 .ed-pages img{width:31%;box-shadow:0 18px 40px rgba(0,0,0,.16);border:1px solid var(--line)}
-.ed-about .nr-wrap{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);gap:64px;align-items:center}
+.ed-about .nr-wrap{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);gap:64px;align-items:start}
 .ed-about figure{margin:0}
 .ed-about img{width:100%;aspect-ratio:4/5;object-fit:cover;object-position:50% 18%}
 .ed-about figcaption{margin-top:10px;font-size:11px;letter-spacing:2px;text-transform:uppercase;color:#8B8271}
@@ -125,6 +125,19 @@ const CSS = `
 .fc-me img{width:64px;height:64px;border-radius:50%;object-fit:cover;object-position:50% 20%;flex:none;border:2px solid var(--gold)}
 .fc-me p{margin:0;font-size:.95rem;line-height:1.55;color:var(--soft)}
 .fc-me b{color:#fff}
+/* ---------- Curta (menos texto) ---------- */
+.st{padding-top:36px;padding-bottom:64px}
+.st-in{max-width:1100px;margin:0 auto;display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);gap:64px;align-items:start}
+.st-h1{margin:10px 0 0;font-weight:900;font-size:clamp(2.1rem,4.4vw,3.5rem);line-height:1;letter-spacing:-.035em;color:#fff;text-wrap:balance}
+.st-h1 em{display:block;font-family:var(--nr-serif),Georgia,serif;font-style:italic;font-weight:800;letter-spacing:-.01em;color:var(--gold)}
+.st-lead{margin:18px 0 0;max-width:470px;font-size:1.08rem;line-height:1.55;color:var(--soft)}
+.st .nr-card{margin:26px 0 0;border-top:3px solid var(--gold);max-width:520px}
+.st-by{display:flex;align-items:center;gap:12px;margin-top:18px;color:var(--muted);font-size:.86rem}
+.st-by img{width:38px;height:38px;border-radius:50%;object-fit:cover;object-position:50% 20%;border:1.5px solid var(--gold)}
+.st-by b{color:#fff;font-weight:600}
+.st-cv{display:flex;justify-content:center;position:sticky;top:40px;padding-top:30px}
+.st-cv .nr-book-wrap{padding:0}.st-cv img{width:100%;max-width:360px;box-shadow:0 40px 90px rgba(0,0,0,.65)}
+@media (max-width:760px){.st{padding-top:18px}.st-in{grid-template-columns:minmax(0,1fr);gap:0}.st-cv{display:none}.st-h1{font-size:clamp(1.95rem,8.6vw,2.6rem)}.st-lead{font-size:1rem;margin-top:12px}.st .nr-card{margin-top:20px}}
 @media (max-width:760px){.fc-trust{flex-direction:column;text-align:center}.fc-stats{justify-content:center}.fc-ticks{display:none}.fc-lead{font-size:.98rem;margin-top:14px}.fc-h1{font-size:clamp(1.9rem,8.4vw,2.6rem)}.fc .nr-card{margin-top:22px}}
 
 /* ---------- PERSONAL (o Thomas em primeiro plano) ---------- */
@@ -332,5 +345,23 @@ export function PersonalPage({ l, title, form, proof, anchor, isQuiz }: LayoutPr
         <a className="ps-btn" href={anchor}><span>{cta}</span><span>→</span></a>
       </div></section>
     </>
+  );
+}
+
+/* ============================== CURTA ============================== */
+/** Versão curta: título, uma frase, formulário. A capa só aparece no computador. */
+export function ShortPage({ l, title, form }: LayoutProps) {
+  const h = l.hero, photo = l.about?.photo ?? h.photo;
+  return (
+    <section className="st nr-pad"><div className="st-in">
+      <div>
+        <p className="nr-eyebrow">{h.eyebrow}</p>
+        <h1 className="st-h1"><Lines lines={h.lines} /><em>{h.accent}</em></h1>
+        <p className="st-lead"><R t={h.lead} /></p>
+        {form}
+        <div className="st-by">{photo && <img src={photo} alt="" />}<span>Por <b>{firstName(l)} {(l.about?.last ?? "Faria.").replace(/\.$/, "")}</b>. Grátis, sem spam.</span></div>
+      </div>
+      <div className="st-cv"><Cover l={l} title={title} /></div>
+    </div></section>
   );
 }

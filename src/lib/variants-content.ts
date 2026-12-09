@@ -1,4 +1,5 @@
 // As variantes da 1.ª ronda de testes (aprovadas pelo Thomas a 4/12/2026)
+import type { Landing } from "./landing";
 import type { Variant, Profile } from "./variants";
 
 const STORAGE = "https://mkkjfqfgjjkdzqtxcska.supabase.co/storage/v1/object/public/p360-public/8659fe4d-1c82-46a1-a422-2effb8039466";
@@ -30,6 +31,7 @@ export const GUIDE_VARIANTS: Variant[] = [
           text: "Exemplo com números redondos. **A calculadora do guia faz esta conta com os teus.**" },
       },
     } },
+  { key: "f", name: "F · Versão curta", angle: "Menos texto: título, uma frase e o formulário", form: { oneStep: true }, landing: { layout: "short", hero: {"eyebrow": "PARA FREELANCERS", "lines": ["CLIENTES QUE PAGAM BEM,"], "accent": "todos os meses.", "lead": "Os 7 erros que mantêm freelancers talentosos com a agenda vazia, e como os corrigir. **PDF grátis.**", "cta": "QUERO O GUIA GRÁTIS", "note": "Grátis. Chega ao teu WhatsApp e ao teu email."} as Landing["hero"] } },
 ];
 
 /* ---------------- Diagnóstico dos freelancers (/diagnostico) ---------------- */
@@ -86,6 +88,7 @@ export const QUIZ_VARIANTS: Variant[] = [
       { text: "O que mais te cansa no teu trabalho?", options: [{ label: "Ter de me vender", profile: "artista" }, { label: "Correr atrás do prejuízo", profile: "bombeiro" }, { label: "Clientes que pedem sempre mais", profile: "simpatico" }, { label: "Nada de especial: quero crescer", profile: "estratega" }] },
     ] },
     landing: { layout: "personal", hero: { eyebrow: "DIAGNÓSTICO GRÁTIS + GUIA DE OFERTA", lines: ["QUE TIPO DE", "FREELANCER"], accent: "és tu?", lead: "6 perguntas sobre como trabalhas. Descobres o teu **perfil de vendedor**, o que está a travar o teu crescimento e recebes de oferta o guia com o passo a passo.", cta: "DESCOBRIR O MEU PERFIL", photo: "/brand/thomas-hero.jpg", note: "Grátis. Sem registo para começar. No fim recebes o guia «Os 7 Erros do Freelancer» de oferta." } } },
+  { key: "f", name: "F · Versão curta", angle: "Menos texto: título, uma frase e o formulário", landing: { layout: "short", hero: {"eyebrow": "PARA FREELANCERS · 2 MINUTOS", "lines": ["QUANTOS DOS 7 PECADOS"], "accent": "estás a cometer?", "lead": "7 perguntas rápidas. Vês já o que te está a custar clientes e recebes o guia para o corrigir.", "cta": "FAZER O TESTE", "note": "Grátis. Sem registo para começar."} as Landing["hero"] } },
 ];
 
 /* ---------------- PME e diretores comerciais (equipas.thomasfaria.pt) ---------------- */
@@ -110,6 +113,7 @@ export const PME_VARIANTS: Variant[] = [
     landing: { hero: { badge: "AUTODIAGNÓSTICO GRÁTIS + GUIA", eyebrow: "PARA DONOS DE PME E DIRETORES COMERCIAIS", lines: ["A TUA MÁQUINA", "COMERCIAL"], accent: "está a rodar?", lead: "O autodiagnóstico do guia, online: **10 perguntas de sim ou não, 3 minutos.** No fim sabes se as vendas dependem de ti, de duas ou três pessoas ou de um sistema, e recebes o guia completo.", bullets: ["Resultado imediato, com o teu estágio", "O primeiro passo para o teu caso", "O guia «Os 7 Erros das Vendas Imprevisíveis» de oferta"], cta: "FAZER O AUTODIAGNÓSTICO", note: "Grátis. No fim recebes o guia completo no WhatsApp e no email." } } },
   { key: "f", name: "F · Conversa direta (design pessoal)", angle: "Conversa de diagnóstico + guia (vai logo para a agenda)", booking: true,
     landing: { layout: "personal", hero: { badge: "CONVERSA GRÁTIS + GUIA", eyebrow: "PARA DONOS DE PME E DIRETORES COMERCIAIS", lines: ["UMA CONVERSA"], accent: "para veres onde as vendas travam.", lead: "**Uma conversa de diagnóstico comercial comigo, sem custos.** Olhamos para os teus números e para a forma como a equipa vende, e sais com o primeiro passo para pôr a máquina a rodar. Recebes também o guia.", bullets: ["Escolhes a hora logo a seguir", "Olhamos para os teus números e para a equipa", "Recebes o guia «Os 7 Erros das Vendas Imprevisíveis»"], cta: "QUERO MARCAR A CONVERSA", note: "Depois de deixares os contactos, escolhes logo a hora na agenda." } } },
+  { key: "g", name: "G · Versão curta", angle: "Menos texto: título, uma frase e o formulário", form: { oneStep: true }, landing: { layout: "short", hero: {"eyebrow": "PARA DONOS DE PME E DIRETORES COMERCIAIS", "lines": ["VENDAS PREVISÍVEIS,"], "accent": "sem depender de ti.", "lead": "Os 7 erros que prendem as PME entre meses bons e meses maus, e como os corrigir. **PDF grátis.**", "cta": "QUERO O GUIA GRÁTIS", "note": "Grátis. Chega ao teu WhatsApp e ao teu email."} as Landing["hero"] } },
 ];
 
 /** Textos do resultado do autodiagnóstico das PME (variante E) */
