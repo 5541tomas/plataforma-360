@@ -1,0 +1,196 @@
+/**
+ * Decode and acknowledge the top-level `<status>` stanza WhatsApp now uses to deliver a contact's status
+ * to some accounts, instead of the `<message from="status@broadcast">` node Baileys understands.
+ *
+ * WhatsApp does not leave an unanswered `<status>` stanza alone:
+ *
+ *  1. About 50 minutes after the connection opened, the server closes the stream and names the ack it
+ *     never got (`<stream:error><ack class="status"/></stream:error>`). Baileys reports it as
+ *     "Stream Errored (ack)" with status code 500, which OpenWA treats as a transient drop and
+ *     reconnects from.
+ *  2. The pending stanza is redelivered on every reconnect, as an offline node, and is again never
+ *     answered, so the loop repeats for as long as one status is pending. Reports also describe an
+ *     account that stops receiving after such a reconnect while the session still reads ready.
+ *
+ * The rollout is server-side and gradual, so an account either receives statuses this way or does not.
+ *
+ * Since 7.0.1 the library registers a `CB:status` handler of its own, which hands the node to
+ * `handleMessage` as if it were a `<message>`. This patch replaces that registration with the handler
+ * OpenWA has shipped since 0.30.2. The node still goes through `processNode`, so an ignored JID is
+ * acknowledged on its fast path and an `offline` node waits its turn in the offline queue, under a
+ * `status` entry added to that queue's handler map.
+ *
+ * On the accounts observed the node is the status message itself under another tag
+ * (`from="status@broadcast"`, the poster in `participant`, the content in an skmsg `<enc>` and the
+ * sender key in a pkmsg or msg one), and it is the only delivery of that status. A node of that shape
+ * goes through the library's own `decryptMessageNode` and `upsertMessage`, as `handleMessage` takes a
+ * `<message>`, with the two differences that keep this handler in place of the library's:
+ *
+ *  - Every outcome ends in one ack with no error code. `handleMessage` answers a decrypted message with
+ *    a receipt and no ack, and a failed decryption with a retry receipt and an error ack. The stream
+ *    error names an `<ack class="status">` it never got, an error ack is reported to leave the stanza
+ *    pending, and the plain ack is the only answer shown to clear it, so a status that does not decrypt
+ *    is dropped, not retried.
+ *  - Any other shape is acknowledged undecoded. `decodeMessageNode` never reads the tag, so a contact
+ *    JID in `from`, the form one upstream report describes, would surface the status as a direct message.
+ *
+ * Exact and self-disabling, like the other patchers: an unknown shape fails rather than silently
+ * shipping unpatched, and that includes a library whose own `CB:status` registration is no longer the
+ * one replaced here.
+ *
+ * **RETIRE THIS** once the library's handler ends every outcome in a plain ack and decodes only the
+ * status shape, or a session held open for more than 50 minutes with a status pending shows that its
+ * answers clear the stanza. A changed registration fails the build, which is the moment to check.
+ */
+'use strict';
+
+const fs = require('fs');
+const path = require('path');
+const { writeFileAtomic } = require('./atomic-write');
+
+const DEFAULT_BAILEYS = path.join(__dirname, '..', 'node_modules', '@whiskeysockets', 'baileys');
+const RECV_PATH = path.join('lib', 'Socket', 'messages-recv.js');
+
+const MARKER = 'OpenWA: decode and acknowledge the top-level <status> stanza';
+
+const MAP_FIND = `    const offlineNodeProcessor = makeOfflineNodeProcessor(new Map([
+        ['message', handleMessage],
+        ['call', handleCall],
+        ['receipt', handleReceipt],
+        ['notification', handleNotification]
+    ]), {`;
+
+const MAP_WITH_STATUS = `    const offlineNodeProcessor = makeOfflineNodeProcessor(new Map([
+        ['message', handleMessage],
+        ['call', handleCall],
+        ['receipt', handleReceipt],
+        ['notification', handleNotification],
+        ['status', handleStatus]
+    ]), {`;
+
+const MAP_REPLACE = `    // ${MARKER}.
+    // WhatsApp delivers some accounts' contact statuses as a <status> node instead of
+    // <message from="status@broadcast">. Left unanswered, the server ends the stream about 50 minutes later
+    // ("Stream Errored (ack)") and redelivers the node on every reconnect. The library's own handler answers it
+    // as a message, with a receipt when it decrypts and an error ack when it does not; only a plain ack is shown
+    // to clear it.
+    const handleStatus = async (node) => {
+        // The status message under another tag. Any other shape is only acknowledged: decodeMessageNode
+        // would file a contact JID in \`from\` under that contact's chat.
+        if (isJidStatusBroadcast(node.attrs.from) && node.attrs.participant) {
+            try {
+                const { fullMessage: msg, decrypt } = decryptMessageNode(node, authState.creds.me.id, authState.creds.me.lid || '', signalRepository, logger);
+                // As handleMessage does: learn the poster's other address, so a session kept under it is found
+                const alt = msg.key.remoteJidAlt;
+                if (alt) {
+                    if (jidDecode(alt)?.server === 'lid') {
+                        if (!(await signalRepository.lidMapping.getPNForLID(alt))) {
+                            await signalRepository.lidMapping.storeLIDPNMappings([{ lid: alt, pn: msg.key.participant }]);
+                            await signalRepository.migrateSession(msg.key.participant, alt);
+                        }
+                    }
+                    else {
+                        await signalRepository.lidMapping.storeLIDPNMappings([{ lid: msg.key.participant, pn: alt }]);
+                        await signalRepository.migrateSession(alt, msg.key.participant);
+                    }
+                }
+                await messageMutex.mutex(msg.key.remoteJid ?? '__no-chat__', async () => {
+                    await decrypt();
+                    if (msg.message) {
+                        cleanMessage(msg, authState.creds.me.id, authState.creds.me.lid);
+                        await upsertMessage(msg, node.attrs.offline ? 'append' : 'notify');
+                    }
+                });
+            }
+            catch (error) {
+                logger.error({ error, id: node.attrs.id }, 'failed to decode status stanza');
+            }
+        }
+        // One ack with no error code, whatever the decoding came to: an error ack is reported to leave the
+        // stanza pending, and nothing is known to answer a retry receipt for it.
+        await sendMessageAck(node);
+    };
+${MAP_WITH_STATUS}`;
+
+/** The library's own registration, which hands the node to handleMessage. */
+const HANDLER_FIND = `    ws.on('CB:status', async (node) => {
+        await processNode('message', node, 'processing status', handleMessage);
+    });`;
+
+const HANDLER_REPLACE = `    ws.on('CB:status', async (node) => {
+        // processNode acknowledges an ignored JID itself, so a failure there reaches this listener
+        await processNode('status', node, 'acking status stanza', handleStatus).catch(error => onUnexpectedError(error, 'acking status stanza'));
+    });`;
+
+const SITES = [
+  ['offline node map', MAP_FIND, MAP_REPLACE],
+  ['status handler', HANDLER_FIND, HANDLER_REPLACE],
+];
+
+/** Apply the transform. Returns {skipped, reason} or {note}, never a partial write. */
+function applyStatusAckPatch(baileysDir = DEFAULT_BAILEYS) {
+  const file = path.join(baileysDir, RECV_PATH);
+  if (!fs.existsSync(file)) {
+    throw new Error(`@whiskeysockets/baileys ${RECV_PATH} not found at ${file}`);
+  }
+  const source = fs.readFileSync(file, 'utf8');
+  if (source.includes(MARKER)) {
+    return { skipped: true, reason: 'already patched' };
+  }
+  for (const [label, find] of SITES) {
+    const occurrences = source.split(find).length - 1;
+    if (occurrences !== 1) {
+      throw new Error(
+        `expected exactly 1 ${label} site in ${RECV_PATH}, found ${occurrences}; ` +
+          'the upstream shape changed, so check how the library answers a <status> stanza before removing this patcher',
+      );
+    }
+  }
+  let patched = source;
+  for (const [, find, replace] of SITES) patched = patched.replace(find, () => replace);
+  writeFileAtomic(file, patched);
+  return {
+    note: 'decoded and acknowledged the top-level <status> stanza: its status is delivered and the server stops ending the stream over it',
+  };
+}
+
+function run() {
+  const bestEffort = process.argv.includes('--best-effort');
+  try {
+    const result = applyStatusAckPatch();
+    console.log(`patch-baileys-status-ack: ${result.skipped ? `skipped, ${result.reason}` : result.note}`);
+  } catch (error) {
+    if (bestEffort) {
+      console.warn(`patch-baileys-status-ack: skipped, ${error.message}`);
+      return;
+    }
+    console.error(`patch-baileys-status-ack: ${error.message}`);
+    process.exitCode = 1;
+  }
+}
+
+if (require.main === module) run();
+
+/**
+ * The stand-down branch above as a predicate, for the startup guard (engine-patch-status.ts): this
+ * patch's marker. The library's own handler answers the stanza another way, so its tree reads as not
+ * applied. Unreadable reads as applied, like the siblings.
+ */
+function isApplied(baileysDir = DEFAULT_BAILEYS) {
+  try {
+    const source = fs.readFileSync(path.join(baileysDir, RECV_PATH), 'utf8');
+    return source.includes(MARKER);
+  } catch {
+    return true;
+  }
+}
+
+module.exports = {
+  applyStatusAckPatch,
+  isApplied,
+  MAP_FIND,
+  MAP_REPLACE,
+  HANDLER_FIND,
+  HANDLER_REPLACE,
+  MARKER,
+};

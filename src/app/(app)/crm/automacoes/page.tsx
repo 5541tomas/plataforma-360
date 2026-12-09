@@ -3,6 +3,7 @@ import { createClient } from "@/lib/supabase/server";
 import { requireModule, canWrite } from "@/lib/context";
 import { dateShort } from "@/lib/format";
 import { emailConfigured } from "@/lib/email";
+import { channelReady } from "@/lib/messaging";
 import { Disclosure, Empty, PageHeader } from "@/components/ui";
 import { ApproveAll, QueueItem, SendCampaign, type QItem } from "@/components/QueueItem";
 import { deleteRule, previewAudience, saveCampaign, saveEmailSettings, saveRule, saveSequence, seedAutomation, stopEnrollment } from "./actions";
@@ -54,7 +55,7 @@ export default async function AutomacoesPage({ searchParams }: { searchParams: P
   const tab = (await searchParams).tab ?? "fila";
   const supabase = await createClient();
   if (write) await supabase.rpc("run_automations", { p_org: ctx.org.id });
-  const emailReady = emailConfigured();
+  const emailReady = emailConfigured(), waReady = channelReady("whatsapp");
   const [{ data: seqs }, { data: steps }, { data: rules }, { data: queue }, { data: enrolls }, { data: stages }, { data: products }, { data: campaigns }, { data: org }] = await Promise.all([
     supabase.from("sequences").select("*").eq("org_id", ctx.org.id).order("created_at"),
     supabase.from("sequence_steps").select("*").eq("org_id", ctx.org.id).order("position"),
@@ -95,7 +96,7 @@ export default async function AutomacoesPage({ searchParams }: { searchParams: P
       {tab === "fila" && (
         <section className="flex flex-col gap-3">
           <div className="flex flex-wrap items-center justify-between gap-3"><p className="text-sm text-muted">Nada sai sem a tua aprovação. Revê, edita se quiseres, e aprova.</p>{write && emailReady && emailsPending > 1 && <ApproveAll count={emailsPending} />}</div>
-          {items.length === 0 ? <Empty>Fila vazia. As mensagens das sequências aparecem aqui no dia em que devem sair.</Empty> : items.map((it) => <QueueItem key={it.id} item={it} emailReady={emailReady} />)}
+          {items.length === 0 ? <Empty>Fila vazia. As mensagens das sequências aparecem aqui no dia em que devem sair.</Empty> : items.map((it) => <QueueItem key={it.id} item={it} emailReady={emailReady} waReady={waReady} />)}
         </section>
       )}
 

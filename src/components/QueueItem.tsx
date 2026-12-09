@@ -8,7 +8,7 @@ import { RepliedButton } from "@/components/RepliedButton";
 
 export type QItem = { id: string; channel: "email" | "whatsapp"; to_address: string | null; subject: string | null; body: string; contact: string; contact_id?: string | null; deal: string | null; step: string; due_on: string };
 
-export function QueueItem({ item, emailReady }: { item: QItem; emailReady: boolean }) {
+export function QueueItem({ item, emailReady, waReady }: { item: QItem; emailReady: boolean; waReady: boolean }) {
   const [subject, setSubject] = useState(item.subject ?? "");
   const [body, setBody] = useState(item.body);
   const [state, setState] = useState<"idle" | "done" | "error">("idle");
@@ -18,9 +18,9 @@ export function QueueItem({ item, emailReady }: { item: QItem; emailReady: boole
   const approve = () => start(async () => {
     const fd = new FormData(); fd.set("id", item.id); fd.set("subject", subject); fd.set("body", body);
     const r = await approveOutbox(fd);
-    if (r.ok) { setState("done"); if (r.mailto) window.location.href = r.mailto; router.refresh(); } else { setState("error"); setError(r.error); }
+    if (r.ok) { setState("done"); if (r.mailto !== null) window.location.href = r.mailto; router.refresh(); } else { setState("error"); setError(r.error); }
   });
-  if (state === "done") return <div className="rounded-2xl bg-good-soft px-4 py-3 text-sm text-[#1E6B30]">✓ {item.channel === "email" ? (emailReady ? "Email enviado" : "Aberto no teu email — envia de lá") : "Marcado como enviado"} · {item.contact}</div>;
+  if (state === "done") return <div className="rounded-2xl bg-good-soft px-4 py-3 text-sm text-[#1E6B30]">✓ {item.channel === "email" ? (emailReady ? "Email enviado" : "Aberto no teu email — envia de lá") : waReady ? "WhatsApp enviado" : "Marcado como enviado"} · {item.contact}</div>;
   return (
     <article className="flex flex-col gap-3 rounded-2xl border border-line p-4">
       <div className="flex flex-wrap items-center gap-2 text-xs text-muted">
@@ -32,6 +32,8 @@ export function QueueItem({ item, emailReady }: { item: QItem; emailReady: boole
       <div className="flex flex-wrap items-center gap-2">
         {item.channel === "email" ? (
           <button disabled={pending} onClick={approve} className="btn disabled:opacity-50">{pending ? "A enviar…" : emailReady ? "Aprovar e enviar" : "Aprovar e abrir no email"}</button>
+        ) : waReady ? (
+          <button disabled={pending} onClick={approve} className="inline-flex min-h-11 items-center gap-2 rounded-xl bg-[#128C4A] px-4 text-sm font-semibold text-white disabled:opacity-50"><WaIcon /> {pending ? "A enviar…" : "Aprovar e enviar por WhatsApp"}</button>
         ) : (
           <a href={waLink(item.to_address, body)} target="_blank" rel="noopener noreferrer" onClick={approve} className="inline-flex min-h-11 items-center gap-2 rounded-xl bg-[#128C4A] px-4 text-sm font-semibold text-white"><WaIcon /> Abrir WhatsApp e marcar enviado</a>
         )}

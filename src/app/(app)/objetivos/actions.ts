@@ -1,4 +1,5 @@
 "use server";
+import { dbEnum } from "@/lib/form";
 import { revalidatePath } from "next/cache";
 import { createClient } from "@/lib/supabase/server";
 import { requireModule, getContext } from "@/lib/context";
@@ -9,7 +10,7 @@ function refresh() { revalidatePath("/objetivos"); revalidatePath("/"); }
 export async function createGoal(formData: FormData) {
   const ctx = await requireModule("goals", "write");
   const supabase = await createClient();
-  const horizon = String(formData.get("horizon") || "year");
+  const horizon = dbEnum(formData.get("horizon"), "goal_horizon", "year");
   const now = new Date();
   const start = horizon === "quarter"
     ? new Date(Date.UTC(now.getFullYear(), Math.floor(now.getMonth() / 3) * 3, 1))
@@ -31,7 +32,7 @@ export async function createGoal(formData: FormData) {
 export async function createKeyResult(formData: FormData) {
   const ctx = await requireModule("goals", "write");
   const supabase = await createClient();
-  const source = String(formData.get("source") || "manual");
+  const source = dbEnum(formData.get("source"), "kr_source", "manual");
   let source_config: Record<string, string> = {};
   if (source === "crm_product_units" || source === "finance_income" || source === "crm_won_value" || source === "crm_won_count") {
     // Período do KR = período do objetivo
@@ -117,7 +118,7 @@ export async function updateGoal(formData: FormData) {
   const { error } = await supabase.from("goals").update({
     title: String(formData.get("title")),
     area: String(formData.get("area")),
-    status: String(formData.get("status")),
+    status: dbEnum(formData.get("status"), "goal_status", "active"),
     is_private: formData.get("shared") !== "on",
   }).eq("id", String(formData.get("id")));
   if (error) throw new Error(error.message);

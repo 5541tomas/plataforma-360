@@ -23,3 +23,13 @@ export function utmFrom(sp: Record<string, string | string[] | undefined>): Utm 
   const u: Utm = { source, medium: v("utm_medium"), campaign: v("utm_campaign") ?? v("campanha") };
   return u.source || u.campaign ? u : null;
 }
+
+/** Lê o campo escondido "utm" do formulário: só texto, e null se vier vazio ou inválido */
+export function parseUtmField(raw: FormDataEntryValue | null): Record<string, string> | null {
+  let parsed: unknown;
+  try { parsed = JSON.parse(typeof raw === "string" && raw ? raw : "{}"); } catch { return null; }
+  if (typeof parsed !== "object" || parsed === null || Array.isArray(parsed)) return null;
+  const out: Record<string, string> = {};
+  for (const [k, v] of Object.entries(parsed)) if (typeof v === "string" && v) out[k] = v.slice(0, 200);
+  return Object.keys(out).length ? out : null;
+}

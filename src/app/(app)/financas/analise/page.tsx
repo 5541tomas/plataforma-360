@@ -5,6 +5,7 @@ import { eur, eur2, today, dateShort } from "@/lib/format";
 import { Empty, PageHeader } from "@/components/ui";
 import { detectSubscriptions } from "@/lib/subscriptions";
 import { markSubscription } from "./actions";
+import { allWithRequired } from "@/lib/supabase/rows";
 
 type Rec = { id: string; description: string; amount: number; category_id: string | null; scope: string; starts_on: string; ends_on: string | null };
 
@@ -27,7 +28,7 @@ export default async function AnalisePage({ searchParams }: { searchParams: Prom
     supabase.from("categories").select("id, name").eq("org_id", ctx.org.id),
     supabase.from("subscription_marks").select("pattern, status").eq("org_id", ctx.org.id),
   ]);
-  const accIds = (accounts ?? []).map((a) => a.id);
+  const accIds = allWithRequired(accounts, ["id"]).map((a) => a.id);
   const { data: tx } = accIds.length
     ? await supabase.from("transactions").select("date, description, amount, category_id, is_transfer").in("account_id", accIds).gte("date", sixAgo).lte("date", end)
     : { data: [] };

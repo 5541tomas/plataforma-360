@@ -7,6 +7,7 @@ import { CopyLink } from "@/components/CopyLink";
 import { eur } from "@/lib/format";
 import { referralBase, refLink } from "@/lib/growth";
 import { approveTestimonial, createRefCode, rejectTestimonial, requestTestimonial } from "./actions";
+import { allWithRequired } from "@/lib/supabase/rows";
 
 export const metadata = { title: "Testemunhos e recomendações" };
 type T = { id: string; token: string; deal_id: string | null; contact_id: string | null; name: string | null; role: string | null; company: string | null; text: string | null; rating: number | null; permission: boolean; status: string; created_at: string };
@@ -27,7 +28,7 @@ export default async function ClientsPage() {
   const list = (ts ?? []) as T[];
   const pending = list.filter((t) => t.status === "submitted"), waiting = list.filter((t) => t.status === "requested"), approved = list.filter((t) => t.status === "approved");
   const asked = new Set(list.map((t) => t.deal_id));
-  const toAsk = (wonDeals ?? []).filter((d) => !asked.has(d.id)).slice(0, 8);
+  const toAsk = allWithRequired(wonDeals, ["id"]).filter((d) => !asked.has(d.id)).slice(0, 8);
   const byRef = new Map<string, { leads: number; won: number; value: number }>();
   for (const d of referred ?? []) { const x = byRef.get(d.referred_by!) ?? { leads: 0, won: 0, value: 0 }; x.leads++; if (d.status === "won") { x.won++; x.value += Number(d.value); } byRef.set(d.referred_by!, x); }
   const refRows = (refs ?? []).map((c) => ({ ...c, ...(byRef.get(c.id) ?? { leads: 0, won: 0, value: 0 }) })).sort((a, b) => b.value - a.value || b.leads - a.leads);

@@ -1,4 +1,5 @@
 "use server";
+import { dbEnum } from "@/lib/form";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
@@ -44,8 +45,8 @@ export async function addMember(formData: FormData) {
   const supabase = await createClient();
   const { data, error } = await supabase.rpc("add_member_by_email", {
     p_org: ctx.org.id, p_email: String(formData.get("email")),
-    p_goals: String(formData.get("perm_goals")), p_finance: String(formData.get("perm_finance")), p_crm: String(formData.get("perm_crm")),
-    p_role: String(formData.get("role") || "member"),
+    p_goals: dbEnum(formData.get("perm_goals"), "access_level", "none"), p_finance: dbEnum(formData.get("perm_finance"), "access_level", "none"), p_crm: dbEnum(formData.get("perm_crm"), "access_level", "none"),
+    p_role: dbEnum(formData.get("role"), "member_role", "member"),
   });
   if (error) back(error.message, false);
   if (data === "not_found") back("Esse email ainda não tem conta. Cria-a primeiro no Supabase (Authentication → Users → Add user) e volta a adicionar.", false);
@@ -57,8 +58,8 @@ export async function updateMember(formData: FormData) {
   const ctx = await getContext();
   const supabase = await createClient();
   const { error } = await supabase.from("members").update({
-    role: String(formData.get("role")),
-    perm_goals: String(formData.get("perm_goals")), perm_finance: String(formData.get("perm_finance")), perm_crm: String(formData.get("perm_crm")),
+    role: dbEnum(formData.get("role"), "member_role", "member"),
+    perm_goals: dbEnum(formData.get("perm_goals"), "access_level", "none"), perm_finance: dbEnum(formData.get("perm_finance"), "access_level", "none"), perm_crm: dbEnum(formData.get("perm_crm"), "access_level", "none"),
   }).eq("org_id", ctx.org.id).eq("user_id", String(formData.get("user_id")));
   if (error) back(error.message, false);
   revalidatePath("/definicoes");

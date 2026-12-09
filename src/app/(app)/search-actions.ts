@@ -3,6 +3,7 @@ import { createClient } from "@/lib/supabase/server";
 import { getContext } from "@/lib/context";
 import { revalidatePath } from "next/cache";
 import { today } from "@/lib/format";
+import { allWithRequired } from "@/lib/supabase/rows";
 
 export type Hit = { group: string; label: string; meta?: string; href: string };
 
@@ -28,7 +29,7 @@ export async function globalSearch(q: string): Promise<Hit[]> {
   const st: Record<string, string> = { won: "Ganho", lost: "Perdido" };
   return [
     ...(contacts.data ?? []).map((c: { id: string; name: string; email: string | null; phone: string | null }) => ({ group: "Contactos", label: c.name, meta: c.email ?? c.phone ?? undefined, href: `/crm/contactos/${c.id}` })),
-    ...(deals.data ?? []).map((d: { id: string; title: string; stage_name: string; status: string; company_name: string | null }) => ({ group: "Negócios", label: d.title, meta: [d.company_name, st[d.status] ?? d.stage_name].filter(Boolean).join(" · "), href: `/crm/${d.id}` })),
+    ...allWithRequired(deals.data, ["id", "title"]).map((d) => ({ group: "Negócios", label: d.title, meta: [d.company_name, (d.status ? st[d.status] : null) ?? d.stage_name].filter(Boolean).join(" · "), href: `/crm/${d.id}` })),
     ...(companies.data ?? []).map((c: { id: string; name: string }) => ({ group: "Empresas", label: c.name, href: `/crm/empresas/${c.id}` })),
     ...(tasks.data ?? []).map((t: { id: string; title: string; due_date: string | null; deal_id: string | null }) => ({ group: "Tarefas", label: t.title, meta: t.due_date ?? "sem data", href: t.deal_id ? `/crm/${t.deal_id}` : "/objetivos" })),
     ...(gs.data ?? []).map((g: { id: string; title: string }) => ({ group: "Objetivos", label: g.title, href: "/objetivos" })),

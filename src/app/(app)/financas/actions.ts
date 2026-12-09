@@ -1,4 +1,5 @@
 "use server";
+import { dbEnum } from "@/lib/form";
 import { revalidatePath } from "next/cache";
 import { createClient } from "@/lib/supabase/server";
 import { getContext } from "@/lib/context";
@@ -10,10 +11,10 @@ export async function createAccount(formData: FormData) {
   const supabase = await createClient();
   const { error } = await supabase.from("accounts").insert({
     org_id: ctx.org.id,
-    scope: String(formData.get("scope")),
+    scope: dbEnum(formData.get("scope"), "fin_scope", "personal"),
     name: String(formData.get("name")),
     bank: String(formData.get("bank") || "") || null,
-    type: String(formData.get("type")),
+    type: dbEnum(formData.get("type"), "account_type", "checking"),
     opening_balance: Number(formData.get("opening_balance") || 0),
   });
   if (error) throw new Error(error.message);
@@ -43,7 +44,7 @@ export async function createRecurring(formData: FormData) {
   const raw = Number(formData.get("amount") || 0);
   const { error } = await supabase.from("recurring").insert({
     org_id: ctx.org.id,
-    scope: String(formData.get("scope")),
+    scope: dbEnum(formData.get("scope"), "fin_scope", "personal"),
     description: String(formData.get("description")),
     amount: String(formData.get("direction")) === "out" ? -Math.abs(raw) : Math.abs(raw),
     day_of_month: Number(formData.get("day") || 1),
@@ -133,7 +134,7 @@ export async function setBudget(formData: FormData) {
     await supabase.from("budgets").delete().eq("category_id", category_id).eq("month", month).eq("owner_id", ctx.userId);
   } else {
     const { error } = await supabase.from("budgets").upsert({
-      org_id: ctx.org.id, scope: String(formData.get("scope")), owner_id: ctx.userId, category_id, month, amount,
+      org_id: ctx.org.id, scope: dbEnum(formData.get("scope"), "fin_scope", "personal"), owner_id: ctx.userId, category_id, month, amount,
     }, { onConflict: "category_id,month,owner_id" });
     if (error) throw new Error(error.message);
   }
@@ -144,7 +145,7 @@ export async function createCategory(formData: FormData) {
   const ctx = await getContext();
   const supabase = await createClient();
   const { error } = await supabase.from("categories").insert({
-    org_id: ctx.org.id, scope: String(formData.get("scope")), kind: String(formData.get("kind")), name: String(formData.get("name")),
+    org_id: ctx.org.id, scope: dbEnum(formData.get("scope"), "fin_scope", "personal"), kind: dbEnum(formData.get("kind"), "cat_kind", "expense"), name: String(formData.get("name")),
   });
   if (error) throw new Error(error.message.includes("duplicate") ? "Essa categoria já existe." : error.message);
   refresh();

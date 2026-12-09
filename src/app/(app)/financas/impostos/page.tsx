@@ -5,6 +5,7 @@ import { eur } from "@/lib/format";
 import { Disclosure, PageHeader } from "@/components/ui";
 import { Scenario } from "@/components/Scenario";
 import { saveTaxSettings } from "./actions";
+import { allWithRequired } from "@/lib/supabase/rows";
 
 type Tax = { regime: "empresa" | "independente"; iva: number; irc: number; irs: number; ss: number; reserva_meses: number; iva_despesas: boolean };
 const DEF: Tax = { regime: "empresa", iva: 23, irc: 20, irs: 25, ss: 21.4, reserva_meses: 3, iva_despesas: true };
@@ -24,7 +25,7 @@ export default async function ImpostosPage() {
     supabase.from("categories").select("id, name").eq("org_id", ctx.org.id).eq("scope", "business"),
   ]);
   const tax: Tax = { ...DEF, ...((org?.settings as { tax?: Partial<Tax> })?.tax ?? {}) };
-  const accIds = (accounts ?? []).map((a) => a.id);
+  const accIds = allWithRequired(accounts, ["id"]).map((a) => a.id);
   const { data: tx } = accIds.length
     ? await supabase.from("transactions").select("date, amount, is_transfer, category_id").in("account_id", accIds).gte("date", m3 < yStart ? m3 : yStart)
     : { data: [] };
@@ -57,7 +58,7 @@ export default async function ImpostosPage() {
   const kYours = k - kIva - kIncome - kSs;
 
   // Tesouraria e salário sustentável (últimos 3 meses completos)
-  const liquid = (accounts ?? []).filter((a) => ["checking", "savings", "cash"].includes(a.type)).reduce((s, a) => s + Number(a.balance), 0);
+  const liquid = allWithRequired(accounts, ["type"]).filter((a) => ["checking", "savings", "cash"].includes(a.type)).reduce((s, a) => s + Number(a.balance), 0);
   const in3 = sum((t) => t.date >= m3 && t.date < mNow && t.amount > 0) / 3;
   const out3 = -sum((t) => t.date >= m3 && t.date < mNow && t.amount < 0 && !salaryCat.has(t.category_id ?? "") && !taxCat.has(t.category_id ?? "")) / 3;
   const recIn = (recurring ?? []).filter((r) => r.amount > 0).reduce((s, r) => s + Number(r.amount), 0);

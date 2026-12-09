@@ -1,14 +1,16 @@
 "use server";
+import { jsonObject, type JsonObject } from "@/lib/json";
 import { revalidatePath } from "next/cache";
 import { createClient } from "@/lib/supabase/server";
 import { getContext } from "@/lib/context";
 
 /** Junta chaves a organizations.settings[section] */
-export async function saveSettings(section: string, values: Record<string, unknown>) {
+export async function saveSettings(section: string, values: JsonObject) {
   const ctx = await getContext();
   const supabase = await createClient();
   const { data } = await supabase.from("organizations").select("settings").eq("id", ctx.org.id).single();
-  const settings = { ...(data?.settings ?? {}), [section]: { ...((data?.settings ?? {})[section] ?? {}), ...values } };
+  const current = jsonObject(data?.settings);
+  const settings = { ...current, [section]: { ...jsonObject(current[section]), ...values } };
   const { error } = await supabase.from("organizations").update({ settings }).eq("id", ctx.org.id);
   if (error) throw new Error(error.message);
 }

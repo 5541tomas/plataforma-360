@@ -3,24 +3,26 @@ import type { AppContext } from "@/lib/context";
 import { emailConfigured } from "@/lib/email";
 import { stripeConfigured, internalSecret } from "@/lib/stripe";
 import { headers } from "next/headers";
-import { InternalKeyButton, TestEmailButton } from "@/components/IntegrationButtons";
+import { InternalKeyButton, TestEmailButton, TestWhatsAppButton } from "@/components/IntegrationButtons";
+import { providersFor } from "@/lib/messaging";
 import { CopyLink } from "@/components/CopyLink";
-import { saveDigest, saveNotify, savePayments } from "./integration-actions";
+import { saveDigest, saveNotify, savePayments, saveWhatsApp } from "./integration-actions";
 
 const Dot = ({ on, label }: { on: boolean; label: string }) => (
   <span className={`chip ${on ? "bg-good-soft text-[#1E6B30]" : "bg-[#F2F2F5] text-muted"}`}>{on ? "✓ " : ""}{label}</span>
 );
 
-/** Pagamentos, envio de email, resumo diário e chave interna do servidor */
+/** Pagamentos, envio de email e WhatsApp, resumo diário e chave interna do servidor */
 export async function IntegrationsSection({ ctx }: { ctx: AppContext }) {
   const supabase = await createClient();
   const h = await headers();
   const base = `${h.get("x-forwarded-proto") ?? "https"}://${h.get("host")}`;
-  const [{ data: org }, keyOk] = await Promise.all([
+  const [{ data: org }, keyOk, waHealth] = await Promise.all([
     supabase.from("organizations").select("settings, iban").eq("id", ctx.org.id).single(),
     internalSecret() ? supabase.rpc("internal_secret_matches", { p_org: ctx.org.id, p_secret: internalSecret() }).then((r) => !!r.data) : Promise.resolve(false),
+    providersFor("whatsapp")[0].health(),
   ]);
-  const st = (org?.settings ?? {}) as { payments?: { enabled?: boolean; deposit_pct?: number; mbway?: string | null }; digest?: { enabled?: boolean; email?: string | null }; notify?: { leads?: boolean } };
+  const st = (org?.settings ?? {}) as { payments?: { enabled?: boolean; deposit_pct?: number; mbway?: string | null }; digest?: { enabled?: boolean; email?: string | null }; notify?: { leads?: boolean }; whatsapp?: { auto?: boolean } };
   const resend = emailConfigured(), stripe = stripeConfigured(), hook = !!process.env.STRIPE_WEBHOOK_SECRET;
   return (
     <section className="card flex flex-col gap-6">
@@ -57,6 +59,23 @@ export async function IntegrationsSection({ ctx }: { ctx: AppContext }) {
             <li>Volta aqui e carrega em “Enviar email de teste”.</li>
           </ol>
         )}
+      </div>
+
+      <div className="flex flex-col gap-3">
+        <div className="flex flex-wrap items-center gap-2"><h3 className="text-[15px] font-semibold">WhatsApp automático (OpenWA)</h3>
+          <Dot on={waHealth.state === "ready"} label={waHealth.state === "ready" ? `Ligado · ${waHealth.detail}` : waHealth.state === "not_configured" ? "Por ligar" : waHealth.state === "unreachable" ? `Servidor sem resposta · ${waHealth.detail}` : `Por ligar no telemóvel · ${waHealth.detail}`} /></div>
+        {waHealth.state === "not_configured" ? (
+          <ol className="flex list-decimal flex-col gap-1.5 pl-5 text-sm text-ink-2">
+            <li>Instala o servidor OpenWA (está no repositório, em <strong>services/openwa</strong>; instruções no README dessa pasta) num servidor com Docker.</li>
+            <li>No painel do OpenWA cria uma sessão e lê o QR com o WhatsApp do número que vai enviar.</li>
+            <li>Netlify: variáveis <strong>OPENWA_URL</strong>, <strong>OPENWA_API_KEY</strong> (secret) e <strong>OPENWA_SESSION_ID</strong>, e faz novo deploy.</li>
+          </ol>
+        ) : <TestWhatsAppButton />}
+        <form action={saveWhatsApp} className="flex flex-wrap items-end gap-3">
+          <label className="flex items-center gap-2 text-sm"><input type="checkbox" name="wa_auto" defaultChecked={st.whatsapp?.auto === true} className="h-4 w-4" /> Enviar sozinho as mensagens de WhatsApp das sequências, sem passar pela fila de aprovação</label>
+          <button className="btn-ghost">Guardar</button>
+        </form>
+        <p className="text-xs text-muted">Com o servidor ligado: o guia sai por WhatsApp logo a seguir ao pedido, cada marcação na agenda recebe confirmação e um lembrete na véspera, e “Aprovar” na fila envia sem abrires o WhatsApp. Só sai entre as 9h e as 21h (exceto o guia e a confirmação, que são imediatos).</p>
       </div>
 
       <div className="flex flex-col gap-3">

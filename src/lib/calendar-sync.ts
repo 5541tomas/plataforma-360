@@ -1,3 +1,5 @@
+import type { Json } from "@/lib/json";
+import { rpcArgs } from "@/lib/supabase/rpc";
 import { anonClient } from "@/lib/supabase/anon";
 import { googleError, refresh } from "@/lib/google";
 
@@ -14,7 +16,7 @@ export async function runCalendarSync(secret: string): Promise<CalResult> {
   if (error) return { connected: false, error: error.message };
   const job = data as Job;
   if (!job.connected || !job.refresh_token) return { connected: false };
-  const save = (busy: unknown, created: unknown[], deleted: string[], err: string | null) => db.rpc("calendar_save", { p_secret: secret, p_busy: busy, p_created: created, p_deleted: deleted, p_error: err });
+  const save = (busy: Json | null, created: Json[], deleted: string[], err: string | null) => db.rpc("calendar_save", rpcArgs("calendar_save", { p_secret: secret, p_busy: busy, p_created: created, p_deleted: deleted, p_error: err }));
   let token: string;
   try { token = (await refresh(job.refresh_token)).access_token; } catch (e) { const m = e instanceof Error ? e.message : "Erro do Google"; await save(null, [], [], m); return { connected: true, error: m }; }
   const g = async (url: string, init?: RequestInit) => fetch(url, { ...init, headers: { Authorization: `Bearer ${token}`, "Content-Type": "application/json", ...(init?.headers ?? {}) } });

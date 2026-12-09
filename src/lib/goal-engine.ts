@@ -1,4 +1,5 @@
 import type { createClient } from "@/lib/supabase/server";
+import { allWithRequired } from "@/lib/supabase/rows";
 type DB = Awaited<ReturnType<typeof createClient>>;
 
 export type GoalSettings = { win_rate?: number; lead_to_proposal?: number; capacity_hours_week?: number; weeks_off?: number };
@@ -28,13 +29,13 @@ export async function goalEngine(supabase: DB, orgId: string, yearParam?: number
   const yearsWithGoal = (goals ?? []).filter((g) => g.horizon === "year").map((g) => new Date(g.period_start).getFullYear());
   const year = yearParam ?? (yearsWithGoal.includes(now.getFullYear()) ? now.getFullYear() : yearsWithGoal.find((y) => y > now.getFullYear()) ?? now.getFullYear());
   const annual = (goals ?? []).find((g) => g.horizon === "year" && new Date(g.period_start).getFullYear() === year);
-  const annualKrs = (krs ?? []).filter((k) => k.goal_id === annual?.id);
+  const annualKrs = allWithRequired(krs, ["label"]).filter((k) => k.goal_id === annual?.id);
   const revenueKr = annualKrs.find((k) => k.source === "finance_income") ?? annualKrs.find((k) => k.unit === "€");
   const target = Number(revenueKr?.target_value ?? 0);
   const invoiced = Number(revenueKr?.source === "finance_income" ? revenueKr.computed_value : 0);
 
   const inYear = (s?: string | null) => !!s && new Date(s).getFullYear() === year;
-  const all = deals ?? [];
+  const all = allWithRequired(deals, ["id", "status", "created_at"]);
   const won = all.filter((d) => d.status === "won" && inYear(d.won_at));
   const sold = won.reduce((s, d) => s + Number(d.total_value), 0);
   const openDeals = all.filter((d) => d.status === "open");

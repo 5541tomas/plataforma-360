@@ -12,6 +12,7 @@ const k = (n: number) => (n >= 1000 ? `${Math.round(n / 1000)}k` : String(Math.r
 
 import { funnelForecast } from "@/lib/growth";
 import { channelLabel } from "@/lib/utm";
+import { allWithRequired } from "@/lib/supabase/rows";
 export default async function MetaPage({ searchParams }: { searchParams: Promise<{ ano?: string }> }) {
   const ctx = await getContext();
   const sp = await searchParams;
@@ -30,12 +31,12 @@ export default async function MetaPage({ searchParams }: { searchParams: Promise
   if (crm) {
     const { data: cooling } = await supabase.from("v_deals").select("id, title, company_name, weighted_value, total_value, last_activity_at").eq("org_id", ctx.org.id).eq("is_cooling", true).order("total_value", { ascending: false }).limit(1);
     const { data: inProposal } = await supabase.from("v_deals").select("id, title, company_name, total_value, stage_name").eq("org_id", ctx.org.id).eq("status", "open").ilike("stage_name", "%proposta%").order("total_value", { ascending: false }).limit(5);
-    const ids = (inProposal ?? []).map((d) => d.id);
+    const ids = allWithRequired(inProposal, ["id"]).map((d) => d.id);
     const { data: withProp } = ids.length ? await supabase.from("proposals").select("deal_id").in("deal_id", ids) : { data: [] };
     const noProp = (inProposal ?? []).find((d) => !(withProp ?? []).some((p) => p.deal_id === d.id));
     const c = cooling?.[0];
     if (c) {
-      const days = Math.round((now.getTime() - new Date(c.last_activity_at).getTime()) / 864e5);
+      const days = Math.round((now.getTime() - new Date(c.last_activity_at ?? now).getTime()) / 864e5);
       next = { text: <>Retoma o contacto com <strong className="font-semibold">{c.company_name ?? c.title}</strong> — parado há {days} dias e vale {eur(c.total_value)}.</>, href: `/crm/${c.id}`, cta: "Abrir negócio" };
     } else if (noProp) {
       next = { text: <>Envia a proposta a <strong className="font-semibold">{noProp.company_name ?? noProp.title}</strong> — vale {eur(noProp.total_value)}.</>, href: `/crm/${noProp.id}`, cta: "Abrir negócio" };
@@ -206,7 +207,7 @@ export default async function MetaPage({ searchParams }: { searchParams: Promise
                     <Ring value={f} size={52} stroke={6} track="#E5E5EA" color={m.sold >= m.target ? "#1E7B34" : "#0071E3"} />
                     <div className="flex min-w-0 flex-col">
                       <span className="text-xl font-bold">{m.sold}<span className="text-[13px] font-medium text-muted"> / {m.target}</span></span>
-                      <span className="text-xs text-ink-2 leading-tight">{m.label.replace(/\s*\(.*\)\s*$/, "")}</span>
+                      <span className="text-xs text-ink-2 leading-tight">{(m.label ?? "").replace(/\s*\(.*\)\s*$/, "")}</span>
                       <span className={`text-[11px] ${late ? "text-warn" : m.sold >= m.target ? "text-good" : "text-muted"}`}>{note}</span>
                     </div>
                   </div>

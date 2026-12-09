@@ -6,6 +6,7 @@ import { Disclosure, Empty, PageHeader } from "@/components/ui";
 import { WaIcon } from "@/components/WhatsAppMenu";
 import { waLink } from "@/lib/whatsapp";
 import { addReceivable, cancelReceivable, markReceived, reopenReceivable } from "./actions";
+import { allWithRequired } from "@/lib/supabase/rows";
 
 type R = { id: string; description: string; amount: number; due_date: string; received_at: string | null; status: string; deal_id: string | null; transaction_id: string | null };
 type DealInfo = { id: string; title: string; company_name: string | null; contact_name: string | null; contact_phone: string | null };
@@ -73,7 +74,7 @@ export default async function CobrancasPage() {
                 <label className="flex flex-col gap-1.5"><span className="label">Valor com IVA (€)</span><input name="amount" type="number" step="0.01" min="0" required className="input" /></label>
                 <label className="flex flex-col gap-1.5"><span className="label">Vencimento</span><input name="due_date" type="date" required defaultValue={t} className="input" /></label>
               </div>
-              <label className="flex flex-col gap-1.5"><span className="label">Negócio (opcional)</span><select name="deal_id" className="input"><option value="">—</option>{(openDeals ?? []).map((d) => <option key={d.id} value={d.id}>{d.title}</option>)}</select></label>
+              <label className="flex flex-col gap-1.5"><span className="label">Negócio (opcional)</span><select name="deal_id" className="input"><option value="">—</option>{allWithRequired(openDeals, ["id"]).map((d) => <option key={d.id} value={d.id}>{d.title}</option>)}</select></label>
               <button className="btn">Guardar</button>
             </form>
           </Disclosure>

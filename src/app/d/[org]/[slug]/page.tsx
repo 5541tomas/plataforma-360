@@ -1,3 +1,4 @@
+import { rpcArgs } from "@/lib/supabase/rpc";
 import { cookies, headers } from "next/headers";
 import { notFound } from "next/navigation";
 import { anonClient } from "@/lib/supabase/anon";
@@ -16,7 +17,8 @@ import { NoirQuiz } from "@/components/noir/NoirQuiz";
 import { EditorialPage, FocusPage, LayoutStyles, PersonalPage, ShortPage } from "@/components/noir/Layouts";
 
 export const dynamic = "force-dynamic";
-type M = { kind: "quiz" | "ebook" | "guide"; title: string; subtitle: string | null; config: QuizConfig & Partial<Landing> & { content?: string; landing?: Landing }; org: string; author: string; proof?: { testimonials: string | null; count: number } };
+type MBase = { title: string; subtitle: string | null; org: string; author: string; proof?: { testimonials: string | null; count: number } };
+type M = MBase & ({ kind: "guide"; config: Landing } | { kind: "quiz" | "ebook"; config: QuizConfig & { content?: string; landing?: Landing } });
 
 export async function generateMetadata({ params }: { params: Promise<{ org: string; slug: string }> }) {
   const { org, slug } = await params;
@@ -45,7 +47,7 @@ export default async function MagnetPage({ params, searchParams }: { params: Pro
     abKey = `nr_v_${slug.replace(/[^a-z0-9-]/gi, "")}`;
     const fixed = findVariant(vs, typeof sp.v === "string" ? sp.v : null), seen = findVariant(vs, jar.get(abKey)?.value);
     if (fixed) V = fixed; else if (seen && !seen.paused) V = seen;
-    else { const { data: st } = await anonClient().rpc("public_variant_stats", { p_magnet: pc!.id }); V = findVariant(vs, pickVariant(vs, (st ?? {}) as Stats)); }
+    else { const { data: st } = await anonClient().rpc("public_variant_stats", { p_magnet: pc?.id ?? "" }); V = findVariant(vs, pickVariant(vs, (st ?? {}) as Stats)); }
     variant = V?.key ?? vs[0].key;
   } else {
     const saved = jar.get(abKey)?.value;
@@ -53,19 +55,21 @@ export default async function MagnetPage({ params, searchParams }: { params: Pro
   }
   const ref = typeof sp.ref === "string" ? sp.ref.toLowerCase().replace(/[^a-z0-9-]/g, "").slice(0, 20) : "";
   const utm = JSON.stringify({ ...(u ?? {}), ...(ref ? { ref, ...(u?.source ? {} : { source: "referencia" }) } : {}), ...(vs.length ? { variant } : variant === "B" ? { variant: "B" } : ab?.on ? { variant: "A" } : {}) });
-  const { data } = await anonClient().rpc("public_magnet", { p_org: org, p_slug: slug, p_channel: u?.source ?? (ref ? "referencia" : null), p_variant: variant });
+  const { data } = await anonClient().rpc("public_magnet", rpcArgs("public_magnet", { p_org: org, p_slug: slug, p_channel: u?.source ?? (ref ? "referencia" : null), p_variant: variant }));
   const m = data as (M & { pixel?: string | null }) | null;
   if (!m) notFound();
   let initial: number[] | undefined;
   try { initial = sp.passo === "contacto" && sp.r ? (JSON.parse(sp.r) as number[]) : undefined; } catch { initial = undefined; }
 
   // Estilo da marca (preto e dourado)
-  const land00: Landing | undefined = m.kind === "guide" ? (m.config as unknown as Landing) : m.config.landing;
+  const land00: Landing | undefined = m.kind === "guide" ? m.config : m.config.landing;
   const land1 = land00 && V ? applyLanding(land00, V) : land00;
   // Variantes com outra oferta: o botão do fim da página e o botão fixo dizem o mesmo que o do topo
   const land0 = land1 && V?.landing?.hero?.cta && land1.final ? { ...land1, final: { ...land1.final, cta: V.landing.hero.cta } } : land1;
   const land: Landing | undefined = land0 && !vs.length && variant === "B" && land0.ab ? { ...land0, hero: { ...land0.hero, lines: land0.ab.lines ?? land0.hero.lines, accent: land0.ab.accent ?? land0.hero.accent, lead: land0.ab.lead ?? land0.hero.lead } } : land0;
-  const quizCfg = V?.quiz ? applyQuiz(m.config, V) : m.config;
+  // Um guia com variante em teste usa só as perguntas da variante
+  const baseQuiz: QuizConfig = m.kind === "guide" ? { areas: [], questions: [], levels: [] } : m.config;
+  const quizCfg = V?.quiz ? applyQuiz(baseQuiz, V) : baseQuiz;
   const isQuiz = m.kind === "quiz" || !!V?.quiz;
   if (land?.theme === "noir") {
     const areas = land.areas ?? [];
@@ -133,7 +137,7 @@ export default async function MagnetPage({ params, searchParams }: { params: Pro
           <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-accent text-lg font-bold text-white">{m.author.split(" ").map((w) => w[0]).slice(0, 2).join("").toUpperCase()}</div>
           <p className="text-sm font-medium text-muted">{m.author}</p>
           <h1 className="text-[32px] font-bold leading-[1.1] tracking-[-0.8px] sm:text-[40px]">{m.title}</h1>
-          <p className="max-w-[520px] text-[16px] leading-relaxed text-ink-2">{m.subtitle || m.config.intro}</p>
+          <p className="max-w-[520px] text-[16px] leading-relaxed text-ink-2">{m.subtitle || (m.kind === "guide" ? "" : m.config.intro)}</p>
         </div>
         {m.kind === "quiz" ? <QuizRunner cfg={m.config} org={org} slug={slug} submit={submitMagnet} error={sp.erro} initial={initial} utm={utm} /> : (
           <form action={submitMagnet} className="card flex flex-col gap-4">

@@ -14,6 +14,7 @@ import { headers } from "next/headers";
 import { CopyLink } from "@/components/CopyLink";
 import { referralBase, refLink } from "@/lib/growth";
 import { createRefCode } from "../../clientes/actions";
+import { allWithRequired } from "@/lib/supabase/rows";
 
 const ACT: Record<string, string> = { note: "Nota", call: "Chamada", email: "Email", meeting: "Reunião", task: "Tarefa" };
 
@@ -25,13 +26,14 @@ export default async function ContactPage({ params, searchParams }: { params: Pr
   const supabase = await createClient();
   const { data: c } = await supabase.from("contacts").select("*, companies(id, name)").eq("id", cid).eq("org_id", ctx.org.id).maybeSingle();
   if (!c) notFound();
-  const company = c.companies as unknown as { id: string; name: string } | null;
-  const [{ data: deals }, { data: pipelines }, { data: products }] = await Promise.all([
+  const company = c.companies;
+  const [{ data: dealRows }, { data: pipelines }, { data: products }] = await Promise.all([
     supabase.from("v_deals").select("id, title, stage_name, status, kind, value, product_name").eq("contact_id", cid).order("created_at", { ascending: false }),
     supabase.from("pipelines").select("id").eq("org_id", ctx.org.id).order("position").limit(1),
     supabase.from("products").select("id, name").eq("org_id", ctx.org.id).eq("active", true).order("position"),
   ]);
-  const dealIds = (deals ?? []).map((d) => d.id);
+  const deals = allWithRequired(dealRows, ["id"]);
+  const dealIds = deals.map((d) => d.id);
   const [{ data: seqs }, { data: enrolls }] = await Promise.all([
     supabase.from("sequences").select("id, name").eq("org_id", ctx.org.id).eq("active", true).order("created_at"),
     supabase.from("enrollments").select("id, sequence_id, status, next_step, next_run_at").eq("contact_id", cid).eq("status", "active"),

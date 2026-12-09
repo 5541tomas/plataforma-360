@@ -6,6 +6,8 @@ import { requireModule } from "@/lib/context";
 import { EBOOK_CONTENT, EBOOK_OFFER, EBOOK_SUBTITLE, EBOOK_TITLE, MAGNET_SEQUENCE, QUIZ_OFFER, SALES_QUIZ } from "@/lib/magnets";
 import { CHALLENGE_SEQUENCE, GUIDE_7_ERROS, GUIDE_OFFER, QUIZ_SINS_OFFER, SINS_QUIZ, WHATSAPP_SEQUENCE } from "@/lib/landing";
 import type { SeqT } from "@/lib/automation-templates";
+import { isJsonObject, jsonObject, type JsonObject } from "@/lib/json";
+import type { Update } from "@/lib/supabase/rows";
 
 const P = "/crm/lead-magnets";
 const slugify = (s: string) => s.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/[^a-z0-9-]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 40);
@@ -50,7 +52,7 @@ export async function saveMagnet(formData: FormData) {
   const { data: m } = await supabase.from("lead_magnets").select("kind, config").eq("id", id).eq("org_id", ctx.org.id).single();
   if (!m) return;
   const url = String(formData.get("meeting_url") ?? "").trim();
-  const patch: Record<string, unknown> = {
+  const patch: Update<"lead_magnets"> = {
     title: String(formData.get("title") ?? "").trim() || "Sem título", subtitle: String(formData.get("subtitle") ?? "").trim() || null,
     active: formData.get("active") === "on", sequence_id: String(formData.get("sequence_id") || "") || null,
     ...(formData.has("sequence2_id") ? { sequence2_id: String(formData.get("sequence2_id") || "") || null } : {}),
@@ -65,15 +67,17 @@ export async function saveMagnet(formData: FormData) {
     patch.custom_domain = d || null;
   }
   if (formData.has("config_json")) {
-    try { patch.config = JSON.parse(String(formData.get("config_json"))); } catch { redirect(`${P}?erro=${encodeURIComponent("Os textos da página têm um erro de formatação (JSON). Nada foi alterado nesse campo.")}`); }
+    try { patch.config = jsonObject(JSON.parse(String(formData.get("config_json")))); } catch { redirect(`${P}?erro=${encodeURIComponent("Os textos da página têm um erro de formatação (JSON). Nada foi alterado nesse campo.")}`); }
   }
   if (formData.has("ab_lines")) {
-    const cfg = (patch.config ?? m.config) as Record<string, unknown> & { landing?: Record<string, unknown> };
+    const cfg = jsonObject(patch.config ?? m.config);
     const lines = String(formData.get("ab_lines") ?? "").split("\n").map((x) => x.trim()).filter(Boolean).slice(0, 4);
-    const ab = { on: formData.get("ab_on") === "on" && lines.length > 0, lines, accent: String(formData.get("ab_accent") ?? "").trim(), lead: String(formData.get("ab_lead") ?? "").trim() || undefined };
-    patch.config = m.kind === "guide" ? { ...cfg, ab } : cfg.landing ? { ...cfg, landing: { ...cfg.landing, ab } } : cfg;
+    const lead = String(formData.get("ab_lead") ?? "").trim();
+    const ab: JsonObject = { on: formData.get("ab_on") === "on" && lines.length > 0, lines, accent: String(formData.get("ab_accent") ?? "").trim(), ...(lead ? { lead } : {}) };
+    const landing = isJsonObject(cfg.landing) ? cfg.landing : null;
+    patch.config = m.kind === "guide" ? { ...cfg, ab } : landing ? { ...cfg, landing: { ...landing, ab } } : cfg;
   }
-  if (m.kind === "ebook" && formData.has("content")) patch.config = { ...(m.config as object), content: String(formData.get("content")) };
+  if (m.kind === "ebook" && formData.has("content")) patch.config = { ...jsonObject(m.config), content: String(formData.get("content")) };
   const { error } = await supabase.from("lead_magnets").update(patch).eq("id", id);
   if (error) redirect(`${P}?erro=${encodeURIComponent(error.message.includes("custom_domain") ? "Esse domínio já está a ser usado noutro lead magnet." : error.message)}`);
   revalidatePath(P);

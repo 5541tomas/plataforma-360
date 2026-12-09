@@ -4,6 +4,7 @@ import { eur, eur2 } from "@/lib/format";
 import { Disclosure, Empty, PageHeader, Progress } from "@/components/ui";
 import { archiveDebt, payInstallment, saveDebt } from "./actions";
 import { DebtPlanner } from "@/components/DebtPlanner";
+import { allWithRequired } from "@/lib/supabase/rows";
 
 type Debt = {
   id: string; name: string; lender: string | null; kind: string; scope: string; balance_start: number; start_date: string;
@@ -45,7 +46,7 @@ export default async function DividasPage() {
     supabase.from("v_account_balances").select("id, name, type, balance, scope").eq("org_id", ctx.org.id),
   ]);
   const debts = (debtsRaw ?? []) as Debt[];
-  const payAccounts = (accounts ?? []).filter((a) => ["checking", "savings", "cash"].includes(a.type));
+  const payAccounts = allWithRequired(accounts, ["id", "name", "type"]).filter((a) => ["checking", "savings", "cash"].includes(a.type));
   const total = debts.reduce((s, d) => s + Number(d.remaining), 0);
   const monthly = debts.filter((d) => Number(d.remaining) > 0).reduce((s, d) => s + Number(d.monthly_payment ?? 0), 0);
   const ends = debts.filter((d) => Number(d.remaining) > 0).map((d) => d.end_date ?? d.projected_end).filter(Boolean) as string[];

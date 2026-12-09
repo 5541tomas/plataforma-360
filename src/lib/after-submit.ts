@@ -1,6 +1,7 @@
 /** Depois de um pedido público: envia já o guia (se aprovado para envio automático) e avisa o dono da nova lead. */
 import { anonClient } from "@/lib/supabase/anon";
 import { emailConfigured, sendEmail, type Sender } from "@/lib/email";
+import { channelReady, sendBookingConfirmation, sendMagnetGuide } from "@/lib/messaging";
 
 type SenderInfo = { org_name: string; from_name: string; from_email: string; reply_to: string | null };
 type Alert = { to: string | null; name: string; company?: string | null; email: string | null; phone: string | null; area?: string | null; channel?: string | null; magnet?: string; kind?: string; total?: number | null; weakest?: string | null; notes?: string | null; starts_at?: string; deal_id: string | null; contact_id: string | null };
@@ -32,6 +33,8 @@ export async function afterMagnet(rid: string, base: string) {
   const sb = anonClient();
   const send = emailConfigured();
   const { data } = await sb.rpc("public_magnet_after", { p_rid: rid, p_send: send });
+  // O guia por WhatsApp sai já pelo servidor OpenWA (se estiver ligado); se falhar, fica na fila
+  const waSent = channelReady("whatsapp") ? await sendMagnetGuide(rid).catch(() => false) : false;
   const d = data as { mail: { id: string; to: string; subject: string; body: string } | null; alert: Alert | null; sender: SenderInfo } | null;
   if (!d || !send) return;
   if (d.mail) {
@@ -44,13 +47,14 @@ export async function afterMagnet(rid: string, base: string) {
     try {
       await sendAlert(a, d.sender, base, `Nova lead: ${a.name}${a.company ? ` (${a.company})` : a.area ? ` · ${a.area}` : ""}`, [
         `${a.name}${a.company ? `, da ${a.company},` : ""} ${what}.`, [a.area && (a.company ? `Equipa: ${a.area}` : `Área: ${a.area}`), a.channel && `Canal: ${a.channel}`].filter(Boolean).join(" · "),
-        d.mail ? "O guia já seguiu por email. Envia-lhe agora o guia por WhatsApp: a mensagem está pronta na fila (CRM → Automações)." : "As mensagens estão na fila à tua espera.",
+        waSent ? "O guia já seguiu automaticamente por WhatsApp" + (d.mail ? " e por email." : ".") : d.mail ? "O guia já seguiu por email. Envia-lhe agora o guia por WhatsApp: a mensagem está pronta na fila (CRM → Automações)." : "As mensagens estão na fila à tua espera.",
       ].filter(Boolean) as string[]);
     } catch { /* o alerta nunca pode estragar o pedido */ }
   }
 }
 
 export async function afterBooking(id: string, base: string) {
+  await sendBookingConfirmation(id).catch(() => {});
   if (!emailConfigured()) return;
   const { data } = await anonClient().rpc("public_booking_after", { p_id: id });
   const d = data as { alert: Alert; sender: SenderInfo } | null;

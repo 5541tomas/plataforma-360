@@ -49,7 +49,7 @@ export default async function RevisaoMensal({ searchParams }: { searchParams: Pr
 
   // Dados do mês para ajudar a pontuar
   const byArea = new Map<string, number[]>();
-  ((krs ?? []) as unknown as { start_value: number; target_value: number; computed_value: number; goals: { area: string; status: string } }[])
+  (krs ?? [])
     .filter((k) => k.goals.status === "active").forEach((k) => byArea.set(k.goals.area, [...(byArea.get(k.goals.area) ?? []), krProgress(k.start_value, k.target_value, k.computed_value)]));
   const weeks = 4.3;
   const habitPct = (habits ?? []).length ? Math.round(((habits ?? []).reduce((s, h) => s + Math.min(1, (logs ?? []).filter((l) => l.habit_id === h.id).length / (h.target_per_week * weeks)), 0) / habits!.length) * 100) : null;

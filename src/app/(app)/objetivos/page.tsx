@@ -1,6 +1,7 @@
 import { createClient } from "@/lib/supabase/server";
 import { requireModule, canWrite } from "@/lib/context";
 import { krProgress, today, eur } from "@/lib/format";
+import { maybeDbEnum } from "@/lib/form";
 import { Disclosure, Empty, PageHeader, Progress } from "@/components/ui";
 import { TaskItem } from "@/components/TaskItem";
 import { archiveHabit, createGoal, createHabit, createKeyResult, createTask, deleteGoal, deleteKeyResult, toggleHabit, updateGoal, updateKeyResult } from "./actions";
@@ -30,7 +31,7 @@ export default async function ObjetivosPage({ searchParams }: { searchParams: Pr
   const ctx = await requireModule("goals");
   const write = canWrite(ctx, "goals");
   const sp = await searchParams;
-  const h = sp.h && HORIZON[sp.h] ? sp.h : undefined;
+  const h = maybeDbEnum(sp.h, "goal_horizon");
   const supabase = await createClient();
   const days = lastDays(21);
 

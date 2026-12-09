@@ -1,15 +1,18 @@
 "use server";
+import { dbEnum } from "@/lib/form";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { requireModule } from "@/lib/context";
 import { MAX_ITEMS, MAX_PHASES, templateFor, type Item, type Phase } from "@/lib/proposals";
+import { withRequired } from "@/lib/supabase/rows";
 
 export async function createProposal(formData: FormData) {
   const ctx = await requireModule("crm", "write");
   const supabase = await createClient();
   const dealId = String(formData.get("deal_id"));
-  const { data: deal } = await supabase.from("v_deals").select("title, kind, value, quantity, duration_months, product_name, company_name, ai_brief").eq("id", dealId).single();
+  const { data: dealRow } = await supabase.from("v_deals").select("title, kind, value, quantity, duration_months, product_name, company_name, ai_brief").eq("id", dealId).single();
+  const deal = withRequired(dealRow, ["title", "kind"]);
   if (!deal) throw new Error("Negócio não encontrado");
   const year = new Date().getFullYear();
   const { count } = await supabase.from("proposals").select("id", { count: "exact", head: true }).eq("org_id", ctx.org.id).like("number", `${year}-%`);
@@ -56,7 +59,7 @@ export async function saveProposal(formData: FormData) {
   }
   const total = Math.round(items.reduce((s, it) => s + it.qtd * it.preco, 0) * 100) / 100;
   const { data: before } = await supabase.from("proposals").select("status").eq("id", id).single();
-  const status = String(formData.get("status"));
+  const status = dbEnum(formData.get("status"), "proposal_status", "draft");
   const accent = /^#[0-9a-f]{6}$/i.test(String(formData.get("accent"))) ? String(formData.get("accent")) : "#0071E3";
   const { error } = await supabase.from("proposals").update({
     title: String(formData.get("title")), intro: String(formData.get("intro") ?? ""),

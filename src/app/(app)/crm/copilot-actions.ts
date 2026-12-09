@@ -5,6 +5,7 @@ import { revalidatePath } from "next/cache";
 import { createClient } from "@/lib/supabase/server";
 import { requireModule } from "@/lib/context";
 import { AI_MODEL, PT_STYLE, aiClient, aiConfigured, aiErrorMessage } from "@/lib/ai";
+import { withRequired } from "@/lib/supabase/rows";
 
 const Copilot = z.object({
   resumo: z.string().describe("Resumo da reunião em 3 a 6 frases, factual"),
@@ -26,7 +27,8 @@ export async function runCopilot(dealId: string, notes: string): Promise<{ ok: t
   const text = notes.trim();
   if (text.length < 20) return { ok: false, error: "Escreve um pouco mais sobre a reunião (pelo menos uma ou duas frases)." };
   const supabase = await createClient();
-  const { data: deal } = await supabase.from("v_deals").select("id, title, company_name, contact_name, product_name, kind, value, stage_name, pipeline_id").eq("id", dealId).single();
+  const { data: dealRow } = await supabase.from("v_deals").select("id, title, company_name, contact_name, product_name, kind, value, stage_name, pipeline_id").eq("id", dealId).single();
+  const deal = withRequired(dealRow, ["id", "title", "pipeline_id"]);
   if (!deal) return { ok: false, error: "Negócio não encontrado." };
   const { data: stages } = await supabase.from("stages").select("id, name").eq("pipeline_id", deal.pipeline_id).order("position");
 

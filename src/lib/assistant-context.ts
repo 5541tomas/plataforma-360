@@ -2,6 +2,7 @@ import type { createClient } from "@/lib/supabase/server";
 type SupabaseClient = Awaited<ReturnType<typeof createClient>>;
 import type { AppContext } from "@/lib/context";
 import { krProgress, today } from "@/lib/format";
+import { allWithRequired } from "@/lib/supabase/rows";
 
 const r2 = (n: number) => Math.round(n * 100) / 100;
 
@@ -27,7 +28,7 @@ export async function buildSnapshot(supabase: SupabaseClient, ctx: AppContext) {
       supabase.from("recurring").select("description, amount, scope, day_of_month").eq("org_id", ctx.org.id).eq("active", true),
       supabase.from("budgets").select("category_id, amount, scope").eq("org_id", ctx.org.id).eq("month", today().slice(0, 8) + "01"),
     ]);
-    const accIds = (accounts ?? []).map((a) => a.id);
+    const accIds = allWithRequired(accounts, ["id"]).map((a) => a.id);
     const { data: tx } = accIds.length
       ? await supabase.from("transactions").select("date, description, amount, category_id, account_id, is_transfer").in("account_id", accIds).gte("date", sinceIso).order("date", { ascending: false }).limit(1500)
       : { data: [] };

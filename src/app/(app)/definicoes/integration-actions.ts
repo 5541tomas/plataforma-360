@@ -4,13 +4,16 @@ import { createClient } from "@/lib/supabase/server";
 import { getContext } from "@/lib/context";
 import { emailConfigured, sendEmail, DEFAULT_SENDER } from "@/lib/email";
 import { headers } from "next/headers";
+import { jsonObject, type JsonObject } from "@/lib/json";
+import { send } from "@/lib/messaging";
+import { normalizePhone } from "@/lib/whatsapp";
 
-async function mergeSettings(key: string, value: Record<string, unknown>) {
+async function mergeSettings(key: string, value: JsonObject) {
   const ctx = await getContext();
   const supabase = await createClient();
   const { data } = await supabase.from("organizations").select("settings").eq("id", ctx.org.id).single();
-  const settings = (data?.settings as Record<string, unknown>) ?? {};
-  await supabase.from("organizations").update({ settings: { ...settings, [key]: { ...((settings[key] as object) ?? {}), ...value } } }).eq("id", ctx.org.id);
+  const settings = jsonObject(data?.settings);
+  await supabase.from("organizations").update({ settings: { ...settings, [key]: { ...jsonObject(settings[key]), ...value } } }).eq("id", ctx.org.id);
   revalidatePath("/definicoes");
 }
 
@@ -49,4 +52,16 @@ export async function sendTestEmail(): Promise<{ ok: boolean; message: string }>
     await sendEmail({ to: ctx.email, subject: "Teste da Plataforma 360", text: `Olá ${ctx.name.split(" ")[0]},\n\nSe estás a ler isto, o envio de email está a funcionar. Os emails que aprovares na fila passam a sair sozinhos.\n\n— Plataforma 360`, outboxId: "00000000-0000-0000-0000-000000000000", base, orgName: ctx.org.name, sender: DEFAULT_SENDER, internal: true });
     return { ok: true, message: `Enviado para ${ctx.email}. Vê a tua caixa de entrada.` };
   } catch (e) { return { ok: false, message: e instanceof Error ? e.message : "Erro ao enviar" }; }
+}
+
+export async function saveWhatsApp(formData: FormData) {
+  await mergeSettings("whatsapp", { auto: formData.get("wa_auto") === "on" });
+}
+
+/** Mensagem de teste pelo servidor OpenWA, para um número à escolha */
+export async function sendTestWhatsApp(phone: string): Promise<{ ok: boolean; message: string }> {
+  const ctx = await getContext();
+  if (!normalizePhone(phone)) return { ok: false, message: "Escreve um número válido (ex.: 912 345 678)." };
+  const r = await send({ channel: "whatsapp", to: phone, text: `Olá ${ctx.name.split(" ")[0]}! Se estás a ler isto, o WhatsApp automático da Plataforma 360 está a funcionar.` });
+  return r.ok ? { ok: true, message: "Enviado. Vê o WhatsApp desse número." } : { ok: false, message: r.error };
 }

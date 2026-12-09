@@ -1,4 +1,5 @@
 "use server";
+import type { Insert, Update } from "@/lib/supabase/rows";
 import { revalidatePath } from "next/cache";
 import { createClient } from "@/lib/supabase/server";
 import { requireModule } from "@/lib/context";
@@ -30,7 +31,7 @@ export async function importContacts(rows: Row[], consent: boolean): Promise<{ c
     (data ?? []).forEach((c) => compId.set(c.name.toLowerCase(), c.id));
   }
   const now = new Date().toISOString();
-  const inserts: Record<string, unknown>[] = []; let updated = 0; const seen = new Set<string>();
+  const inserts: Insert<"contacts">[] = []; let updated = 0; const seen = new Set<string>();
   for (const r of valid) {
     const key = r.email ?? (digits(r.phone).length === 9 ? "t" + digits(r.phone) : "n" + r.name.toLowerCase());
     if (seen.has(key)) { skipped++; continue; }
@@ -38,7 +39,7 @@ export async function importContacts(rows: Row[], consent: boolean): Promise<{ c
     const company_id = r.company ? compId.get(r.company.toLowerCase()) ?? null : null;
     const ex = (r.email && byEmail.get(r.email)) || (digits(r.phone).length === 9 && byPhone.get(digits(r.phone)));
     if (ex) {
-      const patch: Record<string, unknown> = {};
+      const patch: Update<"contacts"> = {};
       if (!ex.company_id && company_id) patch.company_id = company_id;
       if (!ex.role && r.role) patch.role = r.role;
       if (!ex.phone && r.phone) patch.phone = r.phone;

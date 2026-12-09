@@ -43,6 +43,6 @@ export async function setAttendance(formData: FormData) {
   if (!["registered", "attended", "no_show", "cancelled"].includes(status)) return;
   const id = String(formData.get("id"));
   const { data: r } = await supabase.from("event_registrations").update({ status }).eq("id", id).eq("org_id", ctx.org.id).select("contact_id, deal_id, events(title)").single();
-  if (r && status === "attended") await supabase.from("activities").insert({ org_id: ctx.org.id, contact_id: r.contact_id, deal_id: r.deal_id, type: "meeting", summary: `Esteve em «${(r.events as unknown as { title: string } | null)?.title ?? "evento"}»` });
+  if (r && status === "attended") await supabase.from("activities").insert({ org_id: ctx.org.id, contact_id: r.contact_id, deal_id: r.deal_id, type: "meeting", summary: `Esteve em «${r.events?.title ?? "evento"}»` });
   revalidatePath(P);
 }

@@ -7,11 +7,11 @@ export const pct = (n: number) => `${Math.round(Math.max(0, Math.min(100, n)))}%
 export const today = () => new Date().toISOString().slice(0, 10);
 export const dateLong = (d = new Date()) =>
   d.toLocaleDateString("pt-PT", { weekday: "long", day: "numeric", month: "long" });
-export const dateShort = (s: string) =>
-  new Date(s).toLocaleDateString("pt-PT", { day: "numeric", month: "short" });
+export const dateShort = (s: string | null) =>
+  s === null ? "—" : new Date(s).toLocaleDateString("pt-PT", { day: "numeric", month: "short" });
 
 /** Progresso de um KR entre valor inicial e alvo, 0–100 */
-export function krProgress(start: number, target: number, value: number) {
+export function krProgress(start: number | null, target: number | null, value: number | null) {
   const span = Number(target) - Number(start);
   if (span === 0) return Number(value) >= Number(target) ? 100 : 0;
   return Math.max(0, Math.min(100, ((Number(value) - Number(start)) / span) * 100));

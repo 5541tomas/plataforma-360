@@ -1,6 +1,6 @@
 "use client";
 import { useState, useTransition } from "react";
-import { generateInternalKey, sendTestEmail } from "@/app/(app)/definicoes/integration-actions";
+import { generateInternalKey, sendTestEmail, sendTestWhatsApp } from "@/app/(app)/definicoes/integration-actions";
 
 export function InternalKeyButton({ exists }: { exists: boolean }) {
   const [key, setKey] = useState(""), [err, setErr] = useState(""), [copied, setCopied] = useState(false), [ask, setAsk] = useState(false);
@@ -31,6 +31,19 @@ export function TestEmailButton() {
   return (
     <div className="flex flex-wrap items-center gap-3">
       <button type="button" disabled={pending} onClick={() => start(async () => setMsg(await sendTestEmail()))} className="btn-ghost !min-h-10">{pending ? "A enviar…" : "Enviar email de teste"}</button>
+      {msg && <span role="status" className={`text-sm ${msg.ok ? "text-good" : "text-warn"}`}>{msg.message}</span>}
+    </div>
+  );
+}
+
+export function TestWhatsAppButton() {
+  const [phone, setPhone] = useState("");
+  const [msg, setMsg] = useState<{ ok: boolean; message: string } | null>(null);
+  const [pending, start] = useTransition();
+  return (
+    <div className="flex flex-wrap items-end gap-3">
+      <label className="flex min-w-[200px] flex-col gap-1.5"><span className="label">Número para o teste</span><input value={phone} onChange={(e) => setPhone(e.target.value)} inputMode="tel" placeholder="912 345 678" className="input" /></label>
+      <button type="button" disabled={pending || !phone.trim()} onClick={() => start(async () => setMsg(await sendTestWhatsApp(phone)))} className="btn-ghost !min-h-10 disabled:opacity-50">{pending ? "A enviar…" : "Enviar WhatsApp de teste"}</button>
       {msg && <span role="status" className={`text-sm ${msg.ok ? "text-good" : "text-warn"}`}>{msg.message}</span>}
     </div>
   );

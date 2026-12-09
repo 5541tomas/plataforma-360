@@ -76,7 +76,7 @@ export default async function RelatoriosPage({ searchParams }: { searchParams: P
 
   // Produtos vendidos vs objetivos anuais (KR com o mesmo nome base)
   const annualKr = (krs ?? []).filter((k) => {
-    const g = k.goals as unknown as { horizon: string; period_start: string };
+    const g = k.goals;
     return g.horizon === "year" && new Date(g.period_start).getFullYear() === year;
   });
   const byProduct = new Map<string, { qty: number; value: number }>();

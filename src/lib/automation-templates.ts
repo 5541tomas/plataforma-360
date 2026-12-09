@@ -1,3 +1,4 @@
+import type { JsonObject } from "./json";
 export type StepT = { delay: number; channel: "email" | "whatsapp" | "task"; subject?: string; body: string };
 export type SeqT = { key: string; name: string; description: string; for_closed_deals?: boolean; stop_on_stage_change?: boolean; steps: StepT[] };
 
@@ -39,7 +40,7 @@ export const SEQUENCES: SeqT[] = [
   },
 ];
 
-export type RuleT = { name: string; trigger: string; trigger_config: Record<string, unknown>; action: string; action_config: Record<string, unknown> | ((seq: Record<string, string>) => Record<string, unknown>); active?: boolean };
+export type RuleT = { name: string; trigger: string; trigger_config: JsonObject; action: string; action_config: JsonObject | ((seq: Record<string, string>) => JsonObject); active?: boolean };
 export const RULES: RuleT[] = [
   { name: "Lead do formulário → sequência Lead novo", trigger: "form_lead", trigger_config: {}, action: "enroll", action_config: (s) => ({ sequence_id: s.lead }) },
   { name: "Entrou em Proposta → sequência Depois da proposta", trigger: "stage_enter", trigger_config: { stage: "Proposta" }, action: "enroll", action_config: (s) => ({ sequence_id: s.proposta }) },

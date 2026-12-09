@@ -30,7 +30,7 @@ export const getContext = cache(async (): Promise<AppContext> => {
   if (!member) redirect("/onboarding");
 
   const { data: profile } = await supabase.from("profiles").select("full_name").eq("id", user.id).maybeSingle();
-  const org = member.organizations as unknown as { id: string; name: string };
+  const org = member.organizations;
   return {
     userId: user.id,
     email: user.email ?? "",

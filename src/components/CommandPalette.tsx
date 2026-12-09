@@ -45,7 +45,7 @@ export function CommandPalette({ ai = true }: { ai?: boolean }) {
       { group: "Ações", label: "Nova oportunidade", href: "/crm?nova=1" }, { group: "Ações", label: "Registar movimento", href: "/financas?novo=1" },
     ];
     return [...hits, ...actions, ...pages];
-  }, [q, hits, router, close]);
+  }, [q, hits, router, close, ai]);
 
   const go = (it: Item) => { if (it.run) { it.run(); return; } setOpen(false); router.push(it.href); };
   if (!open) return null;

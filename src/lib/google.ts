@@ -1,4 +1,5 @@
 import type { createClient } from "@/lib/supabase/server";
+import type { Insert } from "@/lib/supabase/rows";
 type DB = Awaited<ReturnType<typeof createClient>>;
 
 export const GOOGLE_SCOPES = [
@@ -64,13 +65,18 @@ export async function googleError(r: Response, url: string) {
 /** Email da conta a partir do id_token (recebido diretamente da Google por TLS) */
 export function emailFromIdToken(idToken?: string) {
   if (!idToken) return null;
-  try { return JSON.parse(Buffer.from(idToken.split(".")[1], "base64url").toString()).email as string; } catch { return null; }
+  try { return (JSON.parse(Buffer.from(idToken.split(".")[1], "base64url").toString()) as { email?: string }).email ?? null; } catch { return null; }
 }
 
 const headerOf = (h: { name: string; value: string }[], n: string) => h.find((x) => x.name.toLowerCase() === n.toLowerCase())?.value ?? "";
 const emailsIn = (s: string) => (s.toLowerCase().match(/[a-z0-9._%+-]+@[a-z0-9.-]+\.[a-z]{2,}/g) ?? []);
 
 export type SyncResult = { emails: number; meetings: number };
+
+type GmailList = { messages?: { id: string }[] };
+type GmailMessage = { snippet?: string; internalDate?: string; payload?: { headers?: { name: string; value: string }[] } };
+type CalendarEvent = { id: string; summary?: string; status?: string; start?: { dateTime?: string; date?: string }; attendees?: { email: string }[] };
+type CalendarList = { items?: CalendarEvent[] };
 
 /** Importa emails e reuniões com contactos do CRM para o histórico (atividades). */
 export async function syncGoogle(supabase: DB, orgId: string, userId: string): Promise<SyncResult> {
@@ -83,10 +89,10 @@ export async function syncGoogle(supabase: DB, orgId: string, userId: string): P
     await supabase.from("integrations").update({ access_token: token, expires_at: new Date(Date.now() + t.expires_in * 1000).toISOString() })
       .eq("org_id", orgId).eq("user_id", userId).eq("provider", "google");
   }
-  const g = async (url: string) => {
+  const g = async <T>(url: string): Promise<T> => {
     const r = await fetch(url, { headers: { Authorization: `Bearer ${token}` } });
     if (!r.ok) throw new Error(await googleError(r, url));
-    return r.json();
+    return (await r.json()) as T;
   };
 
   // Contactos com email → negócio mais recente desse contacto
@@ -104,7 +110,7 @@ export async function syncGoogle(supabase: DB, orgId: string, userId: string): P
   }
   const own = (integ.account_email ?? "").toLowerCase();
   const sinceDays = integ.last_sync_at ? Math.max(1, Math.ceil((Date.now() - new Date(integ.last_sync_at).getTime()) / 864e5) + 1) : 60;
-  const rows: Record<string, unknown>[] = [];
+  const rows: Insert<"activities">[] = [];
 
   // Gmail: pesquisa por blocos de 15 endereços
   const all = [...byEmail.keys()];
@@ -112,10 +118,10 @@ export async function syncGoogle(supabase: DB, orgId: string, userId: string): P
   for (let i = 0; i < all.length; i += 15) {
     const group = all.slice(i, i + 15).join(" OR ");
     const q = encodeURIComponent(`newer_than:${sinceDays}d {from:(${group}) to:(${group})}`);
-    const list = await g(`https://gmail.googleapis.com/gmail/v1/users/me/messages?maxResults=100&q=${q}`);
-    for (const m of (list.messages ?? []) as { id: string }[]) {
+    const list = await g<GmailList>(`https://gmail.googleapis.com/gmail/v1/users/me/messages?maxResults=100&q=${q}`);
+    for (const m of list.messages ?? []) {
       if (seen.has(m.id)) continue; seen.add(m.id);
-      const msg = await g(`https://gmail.googleapis.com/gmail/v1/users/me/messages/${m.id}?format=metadata&metadataHeaders=From&metadataHeaders=To&metadataHeaders=Cc&metadataHeaders=Subject&metadataHeaders=Date`);
+      const msg = await g<GmailMessage>(`https://gmail.googleapis.com/gmail/v1/users/me/messages/${m.id}?format=metadata&metadataHeaders=From&metadataHeaders=To&metadataHeaders=Cc&metadataHeaders=Subject&metadataHeaders=Date`);
       const h = msg.payload?.headers ?? [];
       const from = emailsIn(headerOf(h, "From"))[0] ?? "";
       const others = [...emailsIn(headerOf(h, "From")), ...emailsIn(headerOf(h, "To")), ...emailsIn(headerOf(h, "Cc"))].filter((e) => e !== own);
@@ -134,8 +140,8 @@ export async function syncGoogle(supabase: DB, orgId: string, userId: string): P
   // Calendar: 30 dias para trás e 30 para a frente
   const tMin = new Date(Date.now() - Math.max(sinceDays, 30) * 864e5).toISOString();
   const tMax = new Date(Date.now() + 30 * 864e5).toISOString();
-  const ev = await g(`https://www.googleapis.com/calendar/v3/calendars/primary/events?singleEvents=true&orderBy=startTime&maxResults=250&timeMin=${encodeURIComponent(tMin)}&timeMax=${encodeURIComponent(tMax)}`);
-  for (const e of (ev.items ?? []) as { id: string; summary?: string; status?: string; start?: { dateTime?: string; date?: string }; attendees?: { email: string }[] }[]) {
+  const ev = await g<CalendarList>(`https://www.googleapis.com/calendar/v3/calendars/primary/events?singleEvents=true&orderBy=startTime&maxResults=250&timeMin=${encodeURIComponent(tMin)}&timeMax=${encodeURIComponent(tMax)}`);
+  for (const e of ev.items ?? []) {
     if (e.status === "cancelled") continue;
     const match = (e.attendees ?? []).map((a) => byEmail.get(a.email.toLowerCase())).find(Boolean);
     if (!match) continue;

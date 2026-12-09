@@ -1,3 +1,4 @@
+import { allWithRequired } from "@/lib/supabase/rows";
 import Link from "next/link";
 import { createClient } from "@/lib/supabase/server";
 import { requireModule, canWrite } from "@/lib/context";
@@ -34,7 +35,7 @@ export default async function FinancasPage({ searchParams }: { searchParams: Pro
   const scope: Scope = sp.s === "personal" || sp.s === "business" ? sp.s : "all";
   const month = monthInfo(sp.m);
   const onlyUncat = sp.f === "sem";
-  const scopes = scope === "all" ? ["personal", "business"] : [scope];
+  const scopes: ("personal" | "business")[] = scope === "all" ? ["personal", "business"] : [scope];
   const budgetScope = scope === "business" ? "business" : "personal";
   const qs = (o: Record<string, string | undefined>) => {
     const p = new URLSearchParams({ s: scope, m: month.key, ...(onlyUncat ? { f: "sem" } : {}) });
@@ -43,12 +44,13 @@ export default async function FinancasPage({ searchParams }: { searchParams: Pro
   };
   const supabase = await createClient();
 
-  const [{ data: accounts }, { data: catsRaw }, { data: recurring }, { data: budgets }] = await Promise.all([
+  const [{ data: accountRows }, { data: catsRaw }, { data: recurring }, { data: budgets }] = await Promise.all([
     supabase.from("v_account_balances").select("*").eq("org_id", ctx.org.id).in("scope", scopes).order("scope").order("name"),
     supabase.from("categories").select("id, name, kind, scope").eq("org_id", ctx.org.id).order("name"),
     supabase.from("recurring").select("id, description, amount, scope, day_of_month, deal_id").eq("org_id", ctx.org.id).eq("active", true).in("scope", scopes).order("amount", { ascending: false }),
     supabase.from("budgets").select("category_id, amount").eq("org_id", ctx.org.id).eq("month", month.start).eq("scope", budgetScope),
   ]);
+  const accounts = allWithRequired(accountRows, ["id", "name", "type", "scope", "balance", "opening_balance"]);
   const cats = (catsRaw ?? []) as Cat[];
   const accIds = (accounts ?? []).map((a) => a.id);
   let txq = supabase.from("transactions").select("id, date, description, amount, account_id, category_id, is_transfer")
@@ -92,7 +94,7 @@ export default async function FinancasPage({ searchParams }: { searchParams: Pro
   const canBudget = budgetScope === "personal" || bizWrite;
 
   const writableAccounts = (accounts ?? []).filter((a) => a.scope === "personal" || bizWrite);
-  const catOptions = (s?: string) => cats.filter((c) => !s || c.scope === s);
+  const catOptions = (s: string | null) => cats.filter((c) => !s || c.scope === s);
   const defaultScope = scope === "business" ? "business" : "personal";
 
   return (
@@ -137,7 +139,7 @@ export default async function FinancasPage({ searchParams }: { searchParams: Pro
               </div>
               <label className="flex flex-col gap-1.5"><span className="label">Categoria</span>
                 <select name="category_id" className="input"><option value="">Sem categoria</option>
-                  {catOptions(scope === "all" ? undefined : scope).map((c) => <option key={c.id} value={c.id}>{c.scope === "business" ? "Empresa · " : "Pessoal · "}{c.name}</option>)}
+                  {catOptions(scope === "all" ? null : scope).map((c) => <option key={c.id} value={c.id}>{c.scope === "business" ? "Empresa · " : "Pessoal · "}{c.name}</option>)}
                 </select></label>
               <button className="btn">Guardar</button>
             </form>
@@ -273,7 +275,7 @@ export default async function FinancasPage({ searchParams }: { searchParams: Pro
                     <label className="flex flex-col gap-1 col-span-full"><span className="label">Descrição</span><input name="description" defaultValue={t.description} className="input !min-h-9 !text-xs" required /></label>
                     <label className="flex flex-col gap-1"><span className="label">Categoria</span>
                       <select name="category_id" defaultValue={t.category_id ?? ""} className="input !min-h-9 !text-xs"><option value="">Sem categoria</option>
-                        {catOptions(acc!.scope).map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}</select></label>
+                        {catOptions(acc?.scope ?? null).map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}</select></label>
                     <label className="flex flex-col gap-1"><span className="label">Valor (− saída)</span><input name="amount" type="number" step="0.01" defaultValue={t.amount} className="input !min-h-9 !text-xs" required /></label>
                     <label className="flex flex-col gap-1"><span className="label">Data</span><input name="date" type="date" defaultValue={t.date} className="input !min-h-9 !text-xs" required /></label>
                     <label className="flex items-center gap-2 pb-2"><input type="checkbox" name="is_transfer" defaultChecked={t.is_transfer} className="h-4 w-4" /> Transferência entre contas</label>

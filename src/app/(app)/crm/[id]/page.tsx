@@ -22,13 +22,15 @@ import { ObjectionList, type Obj } from "@/components/ObjectionList";
 import { markObjectionUsed } from "../objecoes/actions";
 import { createRefCode, requestTestimonial } from "../clientes/actions";
 import { referralBase, refLink } from "@/lib/growth";
+import { withRequired } from "@/lib/supabase/rows";
 export default async function DealPage({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ nutrir?: string }> }) {
   const sp = await searchParams;
   const ctx = await requireModule("crm");
   const write = canWrite(ctx, "crm");
   const { id } = await params;
   const supabase = await createClient();
-  const { data: deal } = await supabase.from("v_deals").select("*").eq("id", id).eq("org_id", ctx.org.id).maybeSingle();
+  const { data: dealRow } = await supabase.from("v_deals").select("*").eq("id", id).eq("org_id", ctx.org.id).maybeSingle();
+  const deal = withRequired(dealRow, ["id", "pipeline_id", "stage_id", "stage_name", "title"]);
   if (!deal) notFound();
   const { data: proposals } = await supabase.from("proposals").select("id, number, title, total, status, recurring, created_at, public_token, views, last_viewed_at, accepted_name, accepted_at, paid_at, paid_amount, payment_claimed_at, payment_claimed_method").eq("deal_id", id).order("created_at", { ascending: false });
   const [{ data: stages }, { data: acts }, { data: contact }, { data: tasks }] = await Promise.all([
@@ -75,7 +77,7 @@ export default async function DealPage({ params, searchParams }: { params: Promi
         )}
         {write && deal.contact_id && (seqs?.length ?? 0) > 0 && (
           <form action={enrollContact} className="flex gap-2">
-            <input type="hidden" name="contact_id" value={deal.contact_id} /><input type="hidden" name="deal_id" value={deal.id} /><input type="hidden" name="back" value={`/crm/${deal.id}`} />
+            <input type="hidden" name="contact_id" value={deal.contact_id ?? ""} /><input type="hidden" name="deal_id" value={deal.id} /><input type="hidden" name="back" value={`/crm/${deal.id}`} />
             <select name="sequence_id" aria-label="Sequência" className="input !w-auto">{seqs!.map((q) => <option key={q.id} value={q.id}>{q.name}</option>)}</select>
             <button className="btn-ghost" title="Inscreve o contacto na sequência e prepara já a 1.ª mensagem para aprovares">Iniciar nutrição</button>
           </form>
@@ -86,7 +88,7 @@ export default async function DealPage({ params, searchParams }: { params: Promi
         <div className="flex flex-wrap gap-2">
           {enrolls!.map((e) => (
             <span key={e.id} className="inline-flex items-center gap-2 rounded-full bg-accent-soft px-3 py-1.5 text-xs text-accent-ink">
-              Em nutrição: <strong>{(e.sequences as unknown as { name: string } | null)?.name}</strong> · passo {e.next_step} a {dateShort(e.next_run_at)}
+              Em nutrição: <strong>{e.sequences?.name}</strong> · passo {e.next_step} a {dateShort(e.next_run_at)}
               {write && <form action={stopEnrollment}><input type="hidden" name="id" value={e.id} /><button className="font-semibold hover:text-warn" aria-label="Parar">×</button></form>}
             </span>
           ))}
@@ -102,7 +104,7 @@ export default async function DealPage({ params, searchParams }: { params: Promi
             <span className="text-xs text-good">Continuidade proposta 2 semanas antes · testemunho no fim</span></div>
         ) : null}
         <div className="card !p-5 flex flex-col gap-1"><span className="text-[13px] text-muted">Fecho previsto</span><span className="text-2xl font-bold tracking-[-0.5px]">{deal.expected_close ? dateShort(deal.expected_close) : "—"}</span>
-          <span className={`text-xs ${deal.is_cooling ? "text-warn font-medium" : "text-muted"}`}>Último contacto {dateShort(deal.last_activity_at)}{deal.is_cooling ? " · a arrefecer" : ""}</span></div>
+          <span className={`text-xs ${deal.is_cooling ? "text-warn font-medium" : "text-muted"}`}>Último contacto {dateShort(deal.last_activity_at ?? deal.created_at ?? "")}{deal.is_cooling ? " · a arrefecer" : ""}</span></div>
       </section>
 
       <section className="grid gap-4 grid-cols-[repeat(auto-fit,minmax(340px,1fr))]">
@@ -200,9 +202,9 @@ export default async function DealPage({ params, searchParams }: { params: Promi
                 <label className="flex flex-col gap-1.5 col-span-2"><span className="label">Título</span><input name="title" defaultValue={deal.title} className="input" required /></label>
                 <label className="flex flex-col gap-1.5 col-span-2"><span className="label">Empresa</span><input name="company" defaultValue={deal.company_name ?? ""} className="input" /></label>
                 <label className="flex flex-col gap-1.5"><span className="label">Tipo</span>
-                  <select name="kind" defaultValue={deal.kind} className="input"><option value="retainer">Avença (mensal)</option><option value="one_off">Serviço pontual</option></select></label>
-                <label className="flex flex-col gap-1.5"><span className="label">Valor (€)</span><input name="value" type="number" step="0.01" defaultValue={deal.value} className="input" /></label>
-                <label className="flex flex-col gap-1.5"><span className="label">Duração (meses)</span><input name="duration" type="number" min="1" defaultValue={deal.duration_months} className="input" /></label>
+                  <select name="kind" defaultValue={deal.kind ?? "one_off"} className="input"><option value="retainer">Avença (mensal)</option><option value="one_off">Serviço pontual</option></select></label>
+                <label className="flex flex-col gap-1.5"><span className="label">Valor (€)</span><input name="value" type="number" step="0.01" defaultValue={deal.value ?? ""} className="input" /></label>
+                <label className="flex flex-col gap-1.5"><span className="label">Duração (meses)</span><input name="duration" type="number" min="1" defaultValue={deal.duration_months ?? ""} className="input" /></label>
                 <label className="flex flex-col gap-1.5"><span className="label">Fecho previsto</span><input name="expected_close" type="date" defaultValue={deal.expected_close ?? ""} className="input" /></label>
                 <label className="flex flex-col gap-1.5"><span className="label">Probabilidade (%) · vazio = da etapa</span><input name="probability" type="number" min="0" max="100" defaultValue={deal.probability ?? ""} className="input" /></label>
                 <label className="flex flex-col gap-1.5"><span className="label">Motivo de perda</span><input name="lost_reason" defaultValue={deal.lost_reason ?? ""} className="input" /></label>
@@ -245,7 +247,7 @@ export default async function DealPage({ params, searchParams }: { params: Promi
                 <div className="flex flex-col gap-2 border-t border-line pt-3 text-sm">
                   <span className="font-semibold">Link de recomendação</span>
                   {refCode ? <><CopyLink url={refLink(refBase, refCode)} /><a className="btn-ghost self-start" target="_blank" rel="noopener noreferrer" href={waText(`${firstName}, se conheceres algum freelancer que precise de vender melhor, partilha este guia gratuito: ${refLink(refBase, refCode)} — quem chegar por ti fica associado a ti 🙂`)}>Enviar por WhatsApp</a></>
-                    : write && <form action={createRefCode}><input type="hidden" name="contact_id" value={deal.contact_id} /><input type="hidden" name="back" value={`/crm/${deal.id}`} /><button className="btn-ghost">Criar link pessoal</button></form>}
+                    : write && <form action={createRefCode}><input type="hidden" name="contact_id" value={deal.contact_id ?? ""} /><input type="hidden" name="back" value={`/crm/${deal.id}`} /><button className="btn-ghost">Criar link pessoal</button></form>}
                   <span className="text-xs text-muted">Quem pedir o guia por este link fica associado a {firstName || "este cliente"}. Vês tudo em CRM → Testemunhos.</span>
                 </div>
               )}

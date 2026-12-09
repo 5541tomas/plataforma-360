@@ -7,11 +7,16 @@ import { advice, levelOf, type QuizConfig } from "@/lib/magnets";
 import { meetingHref, type MeetingInfo } from "@/lib/meeting";
 import { NoirResult } from "@/components/noir/NoirResult";
 import { MetaPixel } from "@/components/noir/Measure";
-import { applyLanding, applyQuiz, findVariant, type Variant } from "@/lib/variants";
+import { applyLanding, applyQuiz, findVariant, type Variant, type VariantQuiz } from "@/lib/variants";
+import type { Landing } from "@/lib/landing";
 
 export const dynamic = "force-dynamic";
 export const metadata = { title: "O teu resultado", robots: { index: false } };
-type R = MeetingInfo & { kind: string; config: QuizConfig; scores: Record<string, number> | null; total: number | null; weakest: string | null; org: string; author: string; has_ebook: boolean };
+type R = MeetingInfo & {
+  kind: string; config: QuizConfig & VariantQuiz & { landing?: Landing }; scores: Record<string, number> | null; total: number | null; weakest: string | null;
+  org: string; author: string; has_ebook: boolean; first_name: string | null; whatsapp: string | null; guide_link: string | null; guide_url?: string | null;
+  guide_title: string | null; booking_url: string | null; pixel?: string | null;
+};
 
 const color = (p: number) => (p < 40 ? "#C25E00" : p < 70 ? "#0071E3" : "#1E7B34");
 
@@ -24,10 +29,11 @@ export default async function ResultPage({ params }: { params: Promise<{ rid: st
   // Variante que a pessoa viu: perguntas, modo do resultado e textos dessa variante
   const { data: vinfo } = await anonClient().rpc("public_magnet_variant_of", { p_rid: rid });
   const V = findVariant((vinfo as { variants?: Variant[] } | null)?.variants, (vinfo as { variant?: string } | null)?.variant);
-  if (V) { const lc = (r.config as { landing?: Parameters<typeof applyLanding>[0] }).landing; r.config = applyQuiz(r.config, V); if (lc) (r.config as unknown as { landing: unknown }).landing = applyLanding(lc, V); }
+  if (V) { const lc = r.config.landing; r.config = { ...applyQuiz(r.config, V), ...(lc ? { landing: applyLanding(lc, V) } : {}) }; }
   const host = ((await headers()).get("x-forwarded-host") ?? (await headers()).get("host") ?? "").split(":")[0];
-  if ((r as { guide_link?: string | null }).guide_link && !/(^localhost$|^127\.|\.netlify\.app$|^app\.)/.test(host)) (r as { guide_link?: string | null }).guide_link = "/";
-  if ((r.config as { landing?: { theme?: string } }).landing?.theme === "noir") return <><NoirResult r={r as unknown as Parameters<typeof NoirResult>[0]["r"]} /><MetaPixel id={(r as { pixel?: string | null }).pixel} event="Lead" /></>;
+  if (r.guide_link && !/(^localhost$|^127\.|\.netlify\.app$|^app\.)/.test(host)) r.guide_link = "/";
+  const landing = r.config.landing, scores = r.scores;
+  if (landing?.theme === "noir") return <><NoirResult r={{ ...r, scores, total: r.total ?? 0, config: { ...r.config, landing } }} /><MetaPixel id={r.pixel} event="Lead" /></>;
   const total = r.total ?? 0, level = levelOf(r.config, total);
   const areas = [...r.config.areas].sort((a, b) => (r.scores![a.key] ?? 0) - (r.scores![b.key] ?? 0));
   const weak = areas[0];

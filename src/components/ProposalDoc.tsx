@@ -1,8 +1,15 @@
 import { eur2 } from "@/lib/format";
 import type { Item, Phase } from "@/lib/proposals";
+import type { Row } from "@/lib/supabase/rows";
 
-/* eslint-disable @typescript-eslint/no-explicit-any */
-export type ProposalData = { p: any; org: any; deal: any; preparedBy: string };
+/** Campos da proposta, da organização e do negócio que o documento mostra */
+export type ProposalDocProposal = Pick<Row<"proposals">,
+  "accent" | "accepted_at" | "accepted_name" | "context" | "created_at" | "intro" | "items" | "next_steps" | "number" | "objectives"
+  | "phases" | "recurring" | "show_about" | "terms" | "title" | "total" | "valid_until" | "vat_rate">;
+export type ProposalDocOrg = Pick<Row<"organizations">,
+  "about" | "address" | "email" | "iban" | "legal_name" | "name" | "nif" | "phone" | "signature_name" | "signature_role" | "testimonials" | "website">;
+export type ProposalDocDeal = { company_name: string | null; contact_name: string | null; duration_months: number | null };
+export type ProposalData = { p: ProposalDocProposal; org: ProposalDocOrg | null; deal: ProposalDocDeal | null; preparedBy: string };
 
 const longDate = (s: string) => new Date(s).toLocaleDateString("pt-PT", { day: "numeric", month: "long", year: "numeric" });
 const lines = (s?: string | null) => (s ?? "").split("\n").map((l) => l.trim()).filter(Boolean);
@@ -29,9 +36,9 @@ function Footer({ org, number }: { org: string; number: string }) {
 }
 
 export function ProposalDoc({ p, org, deal, preparedBy, toolbar, banner }: ProposalData & { toolbar?: React.ReactNode; banner?: React.ReactNode }) {
-  const accent: string = p.accent || "#0071E3";
-  const items = (p.items ?? []) as Item[];
-  const phases = (p.phases ?? []) as Phase[];
+  const accent = p.accent || "#0071E3";
+  const items = (Array.isArray(p.items) ? p.items : []) as Item[];
+  const phases = (Array.isArray(p.phases) ? p.phases : []) as Phase[];
   const objectives = lines(p.objectives);
   const steps = lines(p.next_steps);
   const testimonials = (org?.testimonials ?? "").split(/\n\s*\n/).map((t: string) => t.trim()).filter(Boolean);

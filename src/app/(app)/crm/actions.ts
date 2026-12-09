@@ -1,4 +1,5 @@
 "use server";
+import { dbEnum } from "@/lib/form";
 import { revalidatePath } from "next/cache";
 import { createClient } from "@/lib/supabase/server";
 import { requireModule } from "@/lib/context";
@@ -35,7 +36,7 @@ export async function createDeal(formData: FormData) {
   // Produto do catálogo: define tipo, preço e duração por omissão
   const productId = String(formData.get("product_id") || "") || null;
   const qty = Number(formData.get("quantity") || 1) || 1;
-  let kind = String(formData.get("kind") || "one_off");
+  let kind = dbEnum(formData.get("kind"), "deal_kind", "one_off");
   let value = formData.get("value") ? Number(formData.get("value")) : NaN;
   let duration = Number(formData.get("duration") || 0);
   if (productId) {
@@ -127,7 +128,7 @@ export async function addContactNote(formData: FormData) {
   const { error } = await supabase.from("activities").insert({
     org_id: ctx.org.id, contact_id: String(formData.get("contact_id")),
     deal_id: String(formData.get("deal_id") || "") || null,
-    type: String(formData.get("type") || "note"), summary: String(formData.get("summary")),
+    type: dbEnum(formData.get("type"), "activity_type", "note"), summary: String(formData.get("summary")),
   });
   if (error) throw new Error(error.message);
   revalidatePath("/crm", "layout"); revalidatePath("/");
@@ -156,7 +157,7 @@ export async function saveProduct(formData: FormData) {
   const id = String(formData.get("id") || "");
   const row = {
     org_id: ctx.org.id, name: String(formData.get("name")), description: String(formData.get("description") || "") || null,
-    kind: String(formData.get("kind") || "one_off"), price: Number(formData.get("price") || 0),
+    kind: dbEnum(formData.get("kind"), "deal_kind", "one_off"), price: Number(formData.get("price") || 0),
     duration_months: Number(formData.get("duration_months") || 1), active: formData.get("active") !== "off",
     hours_per_unit: Number(formData.get("hours_per_unit") || 0),
     delivery_weeks: Number(formData.get("delivery_weeks") || 0),
@@ -184,7 +185,7 @@ export async function logActivity(formData: FormData) {
   const { error } = await supabase.from("activities").insert({
     org_id: ctx.org.id,
     deal_id: String(formData.get("deal_id")),
-    type: String(formData.get("type") || "note"),
+    type: dbEnum(formData.get("type"), "activity_type", "note"),
     summary: String(formData.get("summary")),
   });
   if (error) throw new Error(error.message);
@@ -214,7 +215,7 @@ export async function updateDeal(formData: FormData) {
   const prob = String(formData.get("probability") ?? "");
   const { error } = await supabase.from("deals").update({
     title: String(formData.get("title")),
-    kind: String(formData.get("kind")),
+    kind: dbEnum(formData.get("kind"), "deal_kind", "one_off"),
     value: Number(formData.get("value") || 0),
     duration_months: Number(formData.get("duration") || 12),
     expected_close: String(formData.get("expected_close") || "") || null,
@@ -263,7 +264,7 @@ export async function addActivity(formData: FormData) {
   const followUp = String(formData.get("follow_up") || "");
   const { error } = await supabase.from("activities").insert({
     org_id: ctx.org.id, deal_id: dealId,
-    type: String(formData.get("type") || "note"),
+    type: dbEnum(formData.get("type"), "activity_type", "note"),
     summary: String(formData.get("summary")),
   });
   if (error) throw new Error(error.message);

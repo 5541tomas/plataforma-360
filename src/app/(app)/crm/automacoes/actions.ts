@@ -1,4 +1,5 @@
 "use server";
+import { jsonObject, type JsonObject } from "@/lib/json";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { headers } from "next/headers";
@@ -6,6 +7,7 @@ import { createClient } from "@/lib/supabase/server";
 import { requireModule } from "@/lib/context";
 import { DEFAULT_SENDER, emailConfigured, sendEmail, type Sender } from "@/lib/email";
 import { RULES, SEQUENCES } from "@/lib/automation-templates";
+import { channelReady, send } from "@/lib/messaging";
 
 type DB = Awaited<ReturnType<typeof createClient>>;
 const refresh = () => { revalidatePath("/crm", "layout"); revalidatePath("/"); };
@@ -41,7 +43,10 @@ export async function seedAutomation() {
 }
 
 // ---------- Fila ----------
-export async function approveOutbox(formData: FormData): Promise<{ ok: true; mailto?: string } | { ok: false; error: string }> {
+export type ApproveResult = { ok: true; delivered: "auto" | "manual"; mailto: string | null } | { ok: false; error: string };
+
+/** Aprova uma mensagem da fila. Com o canal ligado (Resend / OpenWA) envia já; sem ele, fica para envio manual. */
+export async function approveOutbox(formData: FormData): Promise<ApproveResult> {
   const ctx = await requireModule("crm", "write");
   const supabase = await createClient();
   const id = String(formData.get("id"));
@@ -50,24 +55,25 @@ export async function approveOutbox(formData: FormData): Promise<{ ok: true; mai
   const { data: o } = await supabase.from("outbox").select("*").eq("id", id).eq("status", "pending").single();
   if (!o) return { ok: false, error: "Mensagem já tratada." };
   await supabase.from("outbox").update({ subject, body }).eq("id", id);
-  if (o.channel === "email") {
-    if (emailConfigured()) {
-      try {
-        const { sender, orgName } = await senderOf(supabase, ctx.org.id);
-        await sendEmail({ to: o.to_address, subject, text: body, outboxId: id, base: await baseUrl(), orgName, sender });
-      } catch (e) {
-        await supabase.from("outbox").update({ status: "failed", error: e instanceof Error ? e.message : "Erro" }).eq("id", id);
-        refresh();
-        return { ok: false, error: e instanceof Error ? e.message : "Erro ao enviar" };
-      }
+  const channel: "email" | "whatsapp" = o.channel === "whatsapp" ? "whatsapp" : "email";
+  const to = String(o.to_address ?? "");
+  const auto = channelReady(channel);
+  if (auto) {
+    const r = channel === "email"
+      ? await (async () => { const { sender, orgName } = await senderOf(supabase, ctx.org.id); return send({ channel, to, subject, text: body, sender, orgName, tracking: { base: await baseUrl(), outboxId: id }, internal: false }); })()
+      : await send({ channel, to, text: body });
+    if (!r.ok) {
+      await supabase.from("outbox").update({ status: "failed", error: r.error }).eq("id", id);
+      refresh();
+      return { ok: false, error: r.error };
     }
   }
   await supabase.from("outbox").update({ status: "sent", sent_at: new Date().toISOString(), error: null }).eq("id", id);
   await supabase.from("activities").insert({ org_id: ctx.org.id, contact_id: o.contact_id, deal_id: o.deal_id, type: "note",
-    summary: `Automático: ${o.channel === "email" ? `email enviado — ${subject}` : "WhatsApp enviado"}` });
+    summary: `${auto ? "Automático" : "Manual"}: ${channel === "email" ? `email enviado — ${subject}` : "WhatsApp enviado"}` });
   refresh();
-  if (o.channel === "email" && !emailConfigured()) return { ok: true, mailto: `mailto:${o.to_address}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}` };
-  return { ok: true };
+  const mailto = channel === "email" && !auto ? `mailto:${to}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}` : null;
+  return { ok: true, delivered: auto ? "auto" : "manual", mailto };
 }
 
 export async function skipOutbox(formData: FormData) {
@@ -77,9 +83,9 @@ export async function skipOutbox(formData: FormData) {
   refresh();
 }
 
-export async function approveAllEmails(): Promise<{ sent: number; failed: number; error?: string }> {
+export async function approveAllEmails(): Promise<{ sent: number; failed: number; error: string | null }> {
   const ctx = await requireModule("crm", "write");
-  if (!emailConfigured()) return { sent: 0, failed: 0, error: "Configura o Resend para aprovar emails em bloco." };
+  if (!channelReady("email")) return { sent: 0, failed: 0, error: "Configura o Resend para aprovar emails em bloco." };
   const supabase = await createClient();
   const { data: items } = await supabase.from("outbox").select("id, subject, body").eq("org_id", ctx.org.id).eq("status", "pending").eq("channel", "email").lte("due_on", new Date().toISOString().slice(0, 10)).limit(50);
   let sent = 0, failed = 0;
@@ -87,7 +93,7 @@ export async function approveAllEmails(): Promise<{ sent: number; failed: number
     const fd = new FormData(); fd.set("id", it.id); fd.set("subject", it.subject ?? ""); fd.set("body", it.body);
     const r = await approveOutbox(fd); if (r.ok) sent++; else failed++;
   }
-  return { sent, failed };
+  return { sent, failed, error: null };
 }
 
 // ---------- Sequências ----------
@@ -120,7 +126,7 @@ export async function enrollContact(formData: FormData) {
   const supabase = await createClient();
   const back = String(formData.get("back") || "/crm");
   const seq = String(formData.get("sequence_id")), contact = String(formData.get("contact_id")), deal = String(formData.get("deal_id") || "") || null;
-  const { data: enr, error } = await supabase.rpc("enroll_contact", { p_sequence: seq, p_contact: contact, p_deal: deal });
+  const { data: enr, error } = await supabase.rpc("enroll_contact", { p_sequence: seq, p_contact: contact, ...(deal ? { p_deal: deal } : {}) });
   let res = "ok";
   if (error) res = "erro";
   else if (!enr) res = "ja";
@@ -151,10 +157,10 @@ export async function saveRule(formData: FormData) {
   const supabase = await createClient();
   const id = String(formData.get("id") || "");
   const trigger = String(formData.get("trigger")), action = String(formData.get("action"));
-  const trigger_config: Record<string, unknown> = {};
+  const trigger_config: JsonObject = {};
   if (trigger === "stage_enter") trigger_config.stage = String(formData.get("stage") || "Proposta");
   if (["inactive_days", "lost_after_days", "client_every_days"].includes(trigger)) trigger_config.days = Math.max(1, Number(formData.get("days") || 14));
-  const action_config: Record<string, unknown> = {};
+  const action_config: JsonObject = {};
   if (action === "enroll") action_config.sequence_id = String(formData.get("sequence_id"));
   if (action === "task") { action_config.title = String(formData.get("task_title") || "Contactar: {{negocio}}"); action_config.days = Number(formData.get("task_days") || 0); }
   if (action === "move_stage") action_config.stage = String(formData.get("target_stage"));
@@ -201,10 +207,21 @@ async function audienceOf(supabase: DB, orgId: string, seg: Segment) {
   });
 }
 
-export async function previewAudience(seg: Segment) {
+/** Lê o segmento guardado em jsonb, com valores seguros quando falta algum campo */
+function toSegment(v: unknown): Segment {
+  const o = jsonObject(v);
+  const audience = o.audience === "leads" || o.audience === "clients" ? o.audience : "all";
+  return {
+    audience,
+    ...(typeof o.product_id === "string" && o.product_id ? { product_id: o.product_id } : {}),
+    ...(typeof o.source === "string" && o.source ? { source: o.source } : {}),
+  };
+}
+
+export async function previewAudience(segment: unknown) {
   const ctx = await requireModule("crm");
   const supabase = await createClient();
-  return (await audienceOf(supabase, ctx.org.id, seg)).length;
+  return (await audienceOf(supabase, ctx.org.id, toSegment(segment))).length;
 }
 
 export async function saveCampaign(formData: FormData) {
@@ -249,7 +266,7 @@ export async function saveEmailSettings(formData: FormData) {
   const ctx = await requireModule("crm", "write");
   const supabase = await createClient();
   const { data } = await supabase.from("organizations").select("settings").eq("id", ctx.org.id).single();
-  const settings = { ...(data?.settings ?? {}), email: { from_name: String(formData.get("from_name") || ""), from_email: String(formData.get("from_email") || ""), reply_to: String(formData.get("reply_to") || "") || null } };
+  const settings = { ...jsonObject(data?.settings), email: { from_name: String(formData.get("from_name") || ""), from_email: String(formData.get("from_email") || ""), reply_to: String(formData.get("reply_to") || "") || null } };
   await supabase.from("organizations").update({ settings }).eq("id", ctx.org.id);
   refresh();
 }

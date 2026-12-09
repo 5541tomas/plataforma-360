@@ -55,7 +55,7 @@ export default async function ContactosPage({ searchParams }: { searchParams: Pr
               {contacts!.map((c) => (
                 <tr key={c.id} className="border-t border-line">
                   <td className="px-4 py-2.5"><Link href={`/crm/contactos/${c.id}`} className="font-medium hover:text-accent-ink">{c.name}</Link>{c.role && <div className="text-xs text-muted">{c.role}</div>}</td>
-                  <td className="px-4 py-2.5 text-ink-2">{(c.companies as unknown as { name: string } | null)?.name ?? "—"}</td>
+                  <td className="px-4 py-2.5 text-ink-2">{c.companies?.name ?? "—"}</td>
                   <td className="px-4 py-2.5">{c.email ? <a href={`mailto:${c.email}`} className="text-accent-ink">{c.email}</a> : "—"}</td>
                   <td className="px-4 py-2.5 whitespace-nowrap">{c.phone ?? "—"}</td>
                   <td className="px-4 py-2.5 text-ink-2">{c.source ?? "—"}</td>

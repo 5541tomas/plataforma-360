@@ -1,4 +1,6 @@
 import { createClient } from "@supabase/supabase-js";
+import type { JsonObject } from "@/lib/json";
+import type { Database } from "@/lib/supabase/database.types";
 
 export const dynamic = "force-dynamic";
 
@@ -19,8 +21,8 @@ const rpcError = (id: unknown, code: number, message: string) => json({ jsonrpc:
 
 export async function POST(req: Request, { params }: { params: Promise<{ token: string }> }) {
   const { token } = await params;
-  let msg: { id?: unknown; method?: string; params?: { name?: string; arguments?: Record<string, unknown> } };
-  try { msg = await req.json(); } catch { return rpcError(null, -32700, "JSON inválido"); }
+  let msg: { id?: unknown; method?: string; params?: { name?: string; arguments?: JsonObject } };
+  try { msg = (await req.json()) as typeof msg; } catch { return rpcError(null, -32700, "JSON inválido"); }
   if (Array.isArray(msg)) return rpcError(null, -32600, "Pedidos em lote não suportados");
   const { id, method } = msg;
 
@@ -34,7 +36,7 @@ export async function POST(req: Request, { params }: { params: Promise<{ token: 
   if (method === "tools/call") {
     const name = msg.params?.name ?? "";
     if (!TOOLS.some((t) => t.name === name)) return rpcError(id, -32602, `Ferramenta desconhecida: ${name}`);
-    const supabase = createClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!, { db: { schema: "p360" }, auth: { persistSession: false } });
+    const supabase = createClient<Database, "p360">(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!, { db: { schema: "p360" }, auth: { persistSession: false } });
     const { data, error } = await supabase.rpc("mcp_call", { p_token: token, p_tool: name, p_args: msg.params?.arguments ?? {} });
     if (error) return json({ jsonrpc: "2.0", id, result: { content: [{ type: "text", text: `Erro: ${error.message}` }], isError: true } });
     return json({ jsonrpc: "2.0", id, result: { content: [{ type: "text", text: (data as { text: string }).text }] } });

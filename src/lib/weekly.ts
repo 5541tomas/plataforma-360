@@ -35,7 +35,7 @@ export async function weeklyData(supabase: DB, ctx: AppContext, offset = 0) {
 
   // KRs em risco: progresso abaixo do tempo decorrido do período (−15 pontos)
   const now = Date.now();
-  const atRisk = ((krs.data ?? []) as unknown as { label: string; start_value: number; target_value: number; computed_value: number; goals: { title: string; horizon: string; period_start: string } }[])
+  const atRisk = (krs.data ?? [])
     .map((k) => {
       const ps = new Date(k.goals.period_start).getTime();
       const months = k.goals.horizon === "year" ? 12 : k.goals.horizon === "quarter" ? 3 : 1;
