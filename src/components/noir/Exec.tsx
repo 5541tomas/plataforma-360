@@ -8,7 +8,8 @@ const CSS = `
 .ex-hero:before{content:"";position:absolute;inset:0;background-image:linear-gradient(rgba(255,255,255,.035) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.035) 1px,transparent 1px);background-size:64px 64px;mask-image:linear-gradient(to bottom,#000 0%,transparent 85%);pointer-events:none}
 .ex-grid{position:relative;display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr);grid-template-areas:"top cover" "form cover";column-gap:64px;align-items:start}
 .ex-top{grid-area:top;padding-top:30px}.ex-form{grid-area:form}.ex-cover{grid-area:cover;position:sticky;top:30px;padding-top:40px}
-.ex-h1{margin:0;font-weight:900;font-size:clamp(2.7rem,6.2vw,5.6rem);line-height:.95;letter-spacing:-.035em;color:#fff;text-wrap:balance}
+.ex-h1{margin:0;font-weight:900;font-size:clamp(2.2rem,4.8vw,4.3rem);line-height:.98;letter-spacing:-.035em;color:#fff;text-wrap:balance}
+.ex-h1.long{font-size:clamp(2rem,4vw,3.6rem)}
 .ex-h1 em{display:block;font-family:var(--nr-serif),Georgia,serif;font-style:italic;font-weight:800;letter-spacing:-.01em;color:var(--gold)}
 .ex-hero .nr-card{margin-top:34px;max-width:none}
 .ex-book{position:relative;max-width:420px;margin:0 auto;transform:perspective(1600px) rotateY(-12deg) rotateX(3deg);transition:transform .5s ease}
@@ -28,7 +29,7 @@ const CSS = `
 .ex-light .nr-eyebrow{color:#9a7a3c}
 .ex-light .nr-b{color:#111}.ex-light .nr-em{color:#a8843f}
 .ex-sec{padding-top:110px;padding-bottom:110px}
-.ex-h2{margin:14px 0 0;font-weight:900;font-size:clamp(2.1rem,4.6vw,3.8rem);line-height:1;letter-spacing:-.03em;color:inherit}
+.ex-h2{margin:14px 0 0;font-weight:900;font-size:clamp(1.8rem,3.6vw,3.1rem);line-height:1.05;letter-spacing:-.03em;color:inherit}
 .ex-h2 em{font-family:var(--nr-serif),Georgia,serif;font-style:italic;font-weight:800;letter-spacing:-.01em;color:#a8843f}
 .ex-dark .ex-h2 em{color:var(--gold)}
 .ex-intro{margin:18px 0 0;max-width:640px;font-size:1.05rem;line-height:1.7;color:#555}
@@ -80,7 +81,7 @@ export function ExecHero({ h, x, form, proof }: { h: Landing["hero"]; x: NonNull
       <div className="ex-top">
         {h.badge && <p className="nr-badge">{h.badge}</p>}
         <p className="nr-eyebrow nr-kicker">{h.eyebrow}</p>
-        <h1 className="ex-h1">{h.lines.map((l, i) => <Fragment key={i}>{l}{i < h.lines.length - 1 ? " " : ""}</Fragment>)}<em>{h.accent}</em></h1>
+        <h1 className={`ex-h1 ${(h.lines.join(" ") + h.accent).length > 34 ? "long" : ""}`}>{h.lines.map((l, i) => <Fragment key={i}>{l}{i < h.lines.length - 1 ? " " : ""}</Fragment>)}<em>{h.accent}</em></h1>
         <p className="nr-lead"><R t={h.lead} /></p>
         {h.bullets?.length ? <ul className="nr-bullets">{h.bullets.map((b, i) => <li key={i}>{b}</li>)}</ul> : null}
       </div>

@@ -39,10 +39,10 @@ const CSS = `
 .ed-mast{display:flex;justify-content:space-between;gap:16px;padding:14px 0;border-top:3px double #1A1A1A;border-bottom:1px solid #1A1A1A;font-size:11px;letter-spacing:3px;text-transform:uppercase;font-weight:600;color:#1A1A1A}
 .ed-grid{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);gap:72px;align-items:start;margin-top:56px}
 .ed-kick{margin:0 0 22px;font-size:12px;letter-spacing:4px;text-transform:uppercase;font-weight:600;color:var(--gold)}
-.ed-h1{margin:0;font-family:var(--nr-serif),Georgia,serif;font-weight:800;font-size:clamp(2.8rem,6.4vw,6rem);line-height:.98;letter-spacing:-.02em;color:#111;text-wrap:balance}
+.ed-h1{margin:0;font-family:var(--nr-serif),Georgia,serif;font-weight:800;font-size:clamp(2.3rem,4.8vw,4.4rem);line-height:1.02;letter-spacing:-.02em;color:#111;text-wrap:balance}
 .ed-h1 em{display:block;font-style:italic;color:var(--gold)}
 .ed-lead{margin:30px 0 0;font-size:clamp(1.08rem,1.6vw,1.3rem);line-height:1.65;color:#3B3B3B;max-width:600px}
-.ed-lead:first-letter{font-family:var(--nr-serif),Georgia,serif;float:left;font-size:4.1em;line-height:.85;padding:6px 10px 0 0;color:#111;font-weight:800}
+.ed-lead:first-letter{font-family:var(--nr-serif),Georgia,serif;float:left;font-size:3.4em;line-height:.85;padding:6px 10px 0 0;color:#111;font-weight:800}
 .ed-points{list-style:none;margin:34px 0 0;padding:0;max-width:600px;border-top:1px solid var(--line)}
 .ed-points li{display:flex;gap:18px;padding:14px 0;border-bottom:1px solid var(--line);font-size:1.02rem;color:#222;font-weight:500}
 .ed-points li span{font-family:var(--nr-serif),Georgia,serif;font-style:italic;color:var(--gold);font-weight:800;min-width:26px}
@@ -53,7 +53,7 @@ const CSS = `
 .ed-cover p{margin:0;font-size:.95rem;line-height:1.55;color:#3B3B3B}
 .ed-cover b{display:block;font-family:var(--nr-serif),Georgia,serif;font-size:1.15rem;color:#111;margin-bottom:4px}
 .ed-sec{padding-top:120px;padding-bottom:120px}
-.ed-h2{margin:0;font-family:var(--nr-serif),Georgia,serif;font-weight:800;font-size:clamp(2.2rem,5vw,4.2rem);line-height:1;letter-spacing:-.01em;color:#111}
+.ed-h2{margin:0;font-family:var(--nr-serif),Georgia,serif;font-weight:800;font-size:clamp(1.9rem,3.8vw,3.3rem);line-height:1.05;letter-spacing:-.01em;color:#111}
 .ed-h2 em{font-style:italic;color:var(--gold)}
 .ed-index{margin-top:50px;columns:2 420px;column-gap:72px}
 .ed-item{break-inside:avoid;display:grid;grid-template-columns:64px minmax(0,1fr);gap:4px 18px;padding:26px 0;border-top:1px solid #1A1A1A}
@@ -96,7 +96,7 @@ const CSS = `
 .fc{position:relative;margin-top:-80px;padding-top:90px;padding-bottom:70px;background:radial-gradient(ellipse 60% 45% at 50% 0%,rgba(201,165,92,.22),rgba(8,8,8,0) 70%)}
 .fc-in{max-width:640px;margin:0 auto;text-align:center}
 .fc .nr-badge{margin-bottom:18px}
-.fc-h1{margin:6px 0 0;font-weight:900;font-size:clamp(2.3rem,7.4vw,4.4rem);line-height:.95;letter-spacing:-.035em;color:#fff;text-wrap:balance}
+.fc-h1{margin:6px 0 0;font-weight:900;font-size:clamp(2.1rem,5.6vw,3.6rem);line-height:.98;letter-spacing:-.035em;color:#fff;text-wrap:balance}
 .fc-h1 em{display:block;font-family:var(--nr-serif),Georgia,serif;font-style:italic;font-weight:800;letter-spacing:-.01em;color:var(--gold)}
 .fc-lead{margin:20px auto 0;max-width:520px;font-size:1.05rem;line-height:1.6;color:var(--soft)}
 .fc-ticks{list-style:none;margin:22px auto 0;padding:0;display:flex;flex-wrap:wrap;justify-content:center;gap:8px 10px;max-width:600px}
@@ -124,7 +124,7 @@ const CSS = `
 .fc-me img{width:64px;height:64px;border-radius:50%;object-fit:cover;object-position:50% 20%;flex:none;border:2px solid var(--gold)}
 .fc-me p{margin:0;font-size:.95rem;line-height:1.55;color:var(--soft)}
 .fc-me b{color:#fff}
-@media (max-width:760px){.fc-trust{flex-direction:column;text-align:center}.fc-stats{justify-content:center}.fc-ticks{display:none}.fc-lead{font-size:.98rem;margin-top:14px}.fc-h1{font-size:clamp(2.1rem,10vw,3rem)}.fc .nr-card{margin-top:22px}}
+@media (max-width:760px){.fc-trust{flex-direction:column;text-align:center}.fc-stats{justify-content:center}.fc-ticks{display:none}.fc-lead{font-size:.98rem;margin-top:14px}.fc-h1{font-size:clamp(1.9rem,8.4vw,2.6rem)}.fc .nr-card{margin-top:22px}}
 
 /* ---------- PERSONAL (o Thomas em primeiro plano) ---------- */
 .nr.ps{--bg:#12100D;--panel:#1A1712;--line:#2E2920;--txt:#EDE6DA;--soft:#D3CBBE;--muted:#958C7C}
@@ -138,7 +138,7 @@ const CSS = `
 .ps-cap span{font-size:11px;letter-spacing:2.5px;text-transform:uppercase;color:var(--gold);font-weight:600}
 .ps-copy{display:flex;flex-direction:column;justify-content:center;padding-top:40px;padding-bottom:80px;max-width:680px}
 .ps-hi{margin:0 0 16px;font-family:var(--nr-serif),Georgia,serif;font-style:italic;font-size:clamp(1.5rem,2.6vw,2rem);color:var(--gold);font-weight:700}
-.ps-h1{margin:0;font-family:var(--nr-serif),Georgia,serif;font-weight:800;font-size:clamp(2.4rem,4.8vw,4.4rem);line-height:1.02;letter-spacing:-.01em;color:#fff;text-wrap:balance}
+.ps-h1{margin:0;font-family:var(--nr-serif),Georgia,serif;font-weight:800;font-size:clamp(2rem,3.8vw,3.4rem);line-height:1.06;letter-spacing:-.01em;color:#fff;text-wrap:balance}
 .ps-h1 em{font-style:italic;color:var(--gold)}
 .ps-lead{margin:24px 0 0;font-size:1.1rem;line-height:1.7;color:var(--soft)}
 .ps .nr-card{margin-top:32px;max-width:none;background:var(--panel);border-color:var(--line);border-radius:4px}
@@ -157,7 +157,7 @@ const CSS = `
 .ps-q{margin:28px 0 0;font-family:var(--nr-serif),Georgia,serif;font-style:italic;font-weight:700;font-size:clamp(1.3rem,2.4vw,1.7rem);line-height:1.3;color:#9A7A3C}
 .ps-check{padding-bottom:110px}
 .ps-check .in{max-width:860px;margin:0 auto}
-.ps-h2{margin:0;font-family:var(--nr-serif),Georgia,serif;font-weight:800;font-size:clamp(2rem,4.4vw,3.4rem);line-height:1.05;color:#fff}
+.ps-h2{margin:0;font-family:var(--nr-serif),Georgia,serif;font-weight:800;font-size:clamp(1.8rem,3.4vw,2.8rem);line-height:1.08;color:#fff}
 .ps-h2 em{font-style:italic;color:var(--gold)}
 .ps-rows{margin-top:36px;display:flex;flex-direction:column;gap:12px}
 .ps-row{display:flex;gap:18px;align-items:flex-start;padding:20px 22px;background:var(--panel);border:1px solid var(--line)}

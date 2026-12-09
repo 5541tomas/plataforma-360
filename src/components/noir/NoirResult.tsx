@@ -59,7 +59,7 @@ export function NoirResult({ r }: { r: Res }) {
   if (mode === "top") {
     return shell(<>
       <p className="nr-lead" style={{ marginTop: 0, fontSize: "1.3rem" }}>O erro que mais te está a custar clientes é</p>
-      <h1 className="nr-h1" style={{ fontSize: "clamp(2.6rem,8vw,6rem)", marginTop: 18 }}><span className="nr-accent">{worst.name}.</span></h1>
+      <h1 className="nr-h1" style={{ fontSize: "clamp(2.2rem,6vw,4.4rem)", marginTop: 18 }}><span className="nr-accent">{worst.name}.</span></h1>
       <div className="nr-card"><p className="nr-eyebrow" style={{ marginBottom: 12 }}>COMEÇA POR AQUI</p>
         <p style={{ margin: "0 0 22px", color: "var(--soft)", lineHeight: 1.65 }}>{advice(worst, r.scores[worst.key] ?? 0)}</p>{ctas(waMsg(`Fiz o teste rápido: o meu erro n.º 1 é «${worst.name}».`))}</div>
     </>, <NoirList l={list} ok={committed.map((c) => !c)} />);
@@ -81,7 +81,7 @@ export function NoirResult({ r }: { r: Res }) {
     const p = cfg.profiles[Number(r.scores.perfil ?? 0)] ?? cfg.profiles[0];
     return shell(<>
       <p className="nr-lead" style={{ marginTop: 0, fontSize: "1.3rem" }}>O teu perfil de vendedor</p>
-      <h1 className="nr-h1" style={{ fontSize: "clamp(3rem,10vw,7.5rem)", marginTop: 14 }}><span className="nr-accent">{p.name}.</span></h1>
+      <h1 className="nr-h1" style={{ fontSize: "clamp(2.4rem,7vw,5rem)", marginTop: 14 }}><span className="nr-accent">{p.name}.</span></h1>
       <p className="nr-lead"><b className="nr-b">{p.tagline}</b> {p.text}</p>
       <div className="nr-card"><p className="nr-eyebrow" style={{ marginBottom: 12 }}>O QUE MUDAR PRIMEIRO</p>
         <p style={{ margin: "0 0 22px", color: "var(--soft)", lineHeight: 1.65 }}>{p.fix}</p>{ctas(waMsg(`Fiz o diagnóstico e sou «${p.name}».`))}</div>

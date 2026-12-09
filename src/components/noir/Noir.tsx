@@ -31,7 +31,8 @@ const CSS = `
 .nr-hero-copy{position:relative;z-index:2;padding:40px 0 110px}
 .nr-kicker{display:inline-flex;gap:14px;align-items:center;margin-bottom:30px}
 .nr-kicker:before{content:"";width:48px;height:1px;background:var(--gold)}
-.nr-h1{margin:0;font-weight:900;font-size:clamp(3.4rem,10.5vw,9.4rem);line-height:.86;letter-spacing:-.04em;color:#fff;max-width:980px;text-wrap:balance}
+.nr-h1{margin:0;font-weight:900;font-size:clamp(2.6rem,7vw,6.2rem);line-height:.9;letter-spacing:-.04em;color:#fff;max-width:980px;text-wrap:balance}
+.nr-h1.long{font-size:clamp(2.1rem,5.2vw,4.6rem);line-height:.95}
 .nr-h1 .nr-accent{font-family:var(--nr-serif),Georgia,serif;font-style:italic;font-weight:800;letter-spacing:-.02em;color:var(--gold)}
 .nr-lead{margin:34px 0 0;font-size:clamp(1.1rem,1.8vw,1.4rem);line-height:1.55;color:var(--soft);max-width:560px}
 .nr-card{margin-top:48px;max-width:620px;background:rgba(14,14,14,.86);border:1px solid var(--line);padding:30px 30px 26px;backdrop-filter:blur(6px)}
@@ -55,24 +56,24 @@ const CSS = `
 .nr-ticker-row span{padding-right:40px}
 @keyframes nrtick{from{transform:translateX(0)}to{transform:translateX(-50%)}}
 .nr-honest{padding-top:140px;padding-bottom:120px}
-.nr-honest .lines{display:flex;flex-direction:column;gap:10px;font-family:var(--nr-serif),Georgia,serif;font-weight:800;font-size:clamp(2.1rem,5.6vw,4.8rem);line-height:1.05;letter-spacing:-.01em;margin-top:40px}
+.nr-honest .lines{display:flex;flex-direction:column;gap:10px;font-family:var(--nr-serif),Georgia,serif;font-weight:800;font-size:clamp(1.8rem,4.4vw,3.8rem);line-height:1.08;letter-spacing:-.01em;margin-top:40px}
 .nr-honest .lines p{margin:0} .nr-honest .g{color:var(--dim)} .nr-honest .w{color:#fff} .nr-honest .lines p.sp{margin-top:34px}
 .nr-after{margin:56px 0 0;font-size:1.15rem;line-height:1.7;color:#A6A6A6;max-width:620px}
 .nr-list{padding-bottom:130px}
 .nr-list-head{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:24px;padding-bottom:36px;border-bottom:1px solid var(--line)}
-.nr-h2{margin:0;font-weight:900;font-size:clamp(2.4rem,6vw,5.2rem);line-height:.92;letter-spacing:-.03em;color:#fff}
+.nr-h2{margin:0;font-weight:900;font-size:clamp(2rem,4.6vw,4rem);line-height:.92;letter-spacing:-.03em;color:#fff}
 .nr-h2 .nr-accent{font-family:var(--nr-serif),Georgia,serif;font-style:italic;font-weight:800;letter-spacing:-.01em;color:var(--gold)}
 .nr-list-intro{margin:0;max-width:360px;font-size:.98rem;line-height:1.65;color:var(--muted)}
 .nr-sin{display:flex;flex-wrap:wrap;align-items:center;gap:16px 40px;padding:30px 12px;border-bottom:1px solid var(--line);transition:background .25s ease}
 .nr-sin:hover{background:#121212}
-.nr-sin .num{font-weight:900;font-size:clamp(3rem,6vw,4.6rem);line-height:1;color:transparent;-webkit-text-stroke:1.5px var(--gold);min-width:120px}
+.nr-sin .num{font-weight:900;font-size:clamp(2.4rem,4.6vw,3.6rem);line-height:1;color:transparent;-webkit-text-stroke:1.5px var(--gold);min-width:120px}
 .nr-sin:hover .num{color:var(--gold);-webkit-text-stroke:0}
-.nr-sin .t{flex:1 1 320px;font-family:var(--nr-serif),Georgia,serif;font-weight:700;font-size:clamp(1.4rem,2.6vw,2.1rem);line-height:1.2;color:#fff}
+.nr-sin .t{flex:1 1 320px;font-family:var(--nr-serif),Georgia,serif;font-weight:700;font-size:clamp(1.25rem,2.1vw,1.7rem);line-height:1.25;color:#fff}
 .nr-sin .d{flex:1 1 260px;font-size:.98rem;line-height:1.6;color:#9A9A9A}
 .nr-sin.ok .num{-webkit-text-stroke-color:#3A3A3A} .nr-sin.ok .t{color:#5A5A5A;text-decoration:line-through;text-decoration-thickness:2px}
 .nr-deliv{padding-top:120px;padding-bottom:140px;background:var(--panel);border-top:1px solid #1C1C1C;border-bottom:1px solid #1C1C1C}
 .nr-deliv .nr-wrap{display:flex;flex-wrap:wrap;gap:64px;align-items:center}
-.nr-deliv h2{margin:22px 0 24px;font-family:var(--nr-serif),Georgia,serif;font-weight:800;font-size:clamp(2.4rem,4.8vw,4rem);line-height:1.02;color:#fff}
+.nr-deliv h2{margin:22px 0 24px;font-family:var(--nr-serif),Georgia,serif;font-weight:800;font-size:clamp(2rem,3.8vw,3.2rem);line-height:1.05;color:#fff}
 .nr-deliv ul{list-style:none;padding:0;margin:0;display:flex;flex-direction:column;gap:14px;font-size:1.02rem;color:var(--soft)}
 .nr-deliv li{display:flex;gap:14px} .nr-deliv li:before{content:"—";color:var(--gold);font-weight:800}
 .nr-pages{flex:999 1 520px;min-width:0;display:flex;justify-content:center;padding:30px 0}
@@ -86,12 +87,12 @@ const CSS = `
 .nr-about-photo img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 20%;filter:grayscale(1) contrast(1.05)}
 .nr-about-photo:after{content:"";position:absolute;inset:0;background:linear-gradient(to right,rgba(8,8,8,0) 60%,#080808 100%),linear-gradient(to top,#080808 0%,rgba(8,8,8,0) 30%)}
 .nr-about-copy{flex:1 1 480px;min-width:0;padding:110px 28px 110px 56px;display:flex;flex-direction:column;justify-content:center}
-.nr-about h2{margin:22px 0 30px;font-weight:900;font-size:clamp(2.6rem,6vw,5rem);line-height:.92;letter-spacing:-.03em;color:#fff}
+.nr-about h2{margin:22px 0 30px;font-weight:900;font-size:clamp(2.2rem,4.6vw,4rem);line-height:.92;letter-spacing:-.03em;color:#fff}
 .nr-about p{margin:0 0 18px;font-size:1.05rem;line-height:1.75;color:#BDBDBD;max-width:560px}
 .nr-quote{margin-top:22px;font-family:var(--nr-serif),Georgia,serif;font-style:italic;font-weight:700;font-size:clamp(1.6rem,3vw,2.4rem);line-height:1.2;color:#fff}
 .nr-quote span{color:var(--gold);display:block}
 .nr-final{padding-top:140px;padding-bottom:140px}
-.nr-final h2{margin:0 0 56px;font-weight:900;font-size:clamp(3rem,9vw,7.5rem);line-height:.9;letter-spacing:-.04em;color:#fff;text-align:center}
+.nr-final h2{margin:0 0 56px;font-weight:900;font-size:clamp(2.4rem,6.5vw,5.4rem);line-height:.9;letter-spacing:-.04em;color:#fff;text-align:center}
 .nr-final h2 span{font-family:var(--nr-serif),Georgia,serif;font-style:italic;color:var(--gold)}
 .nr-ab{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px;max-width:980px;margin:0 auto}
 .nr-a{border:1px solid var(--line);padding:34px}
@@ -132,9 +133,9 @@ const CSS = `
 .nr-ghost{display:flex;width:100%;align-items:center;justify-content:space-between;min-height:58px;padding:0 24px;border:1px solid #444;color:#fff !important;font-weight:700;font-size:13px;letter-spacing:2px;text-decoration:none;transition:border-color .2s}
 .nr-ghost:hover{border-color:var(--gold)}
 @media (max-width:760px){
-  .nr-hero-img{position:relative;top:auto;right:auto;display:block;width:calc(100% + 56px);height:440px;margin:-24px 0 0 -28px;object-position:50% 12%}
-  .nr-hero-shade{top:0;left:0;width:100%;height:440px;background:linear-gradient(to top,#080808 0%,rgba(8,8,8,.55) 38%,rgba(8,8,8,0) 70%)}
-  .nr-hero-copy{margin-top:-150px;padding-top:0;padding-bottom:80px}
+  .nr-hero-img{position:relative;top:auto;right:auto;display:block;width:calc(100% + 56px);height:360px;margin:-24px 0 0 -28px;object-position:50% 12%}
+  .nr-hero-shade{top:0;left:0;width:100%;height:360px;background:linear-gradient(to top,#080808 0%,rgba(8,8,8,.55) 38%,rgba(8,8,8,0) 70%)}
+  .nr-hero-copy{margin-top:-120px;padding-top:0;padding-bottom:80px}
   .nr-hero-copy.nophoto{margin-top:0;padding-top:24px !important}
   .nr-card{padding:24px 20px 22px;margin-top:36px}
   .nr-honest{padding-top:90px;padding-bottom:80px}
@@ -212,7 +213,7 @@ export function NoirHero({ h, children }: { h: Landing["hero"]; children?: React
       <div className="nr-wrap nr-hero-copy">
         {h.badge && <p className="nr-badge">{h.badge}</p>}
         <p className="nr-eyebrow nr-kicker">{h.eyebrow}</p>
-        <h1 className="nr-h1">{h.lines.map((x, i) => <Fragment key={i}>{x}<br /></Fragment>)}<span className="nr-accent">{h.accent}</span></h1>
+        <h1 className={`nr-h1 ${(h.lines.join(" ") + h.accent).length > 34 ? "long" : ""}`}>{h.lines.map((x, i) => <Fragment key={i}>{x}<br /></Fragment>)}<span className="nr-accent">{h.accent}</span></h1>
         <p className="nr-lead"><R t={h.lead} /></p>
         {h.bullets?.length ? <ul className="nr-bullets">{h.bullets.map((b, i) => <li key={i}>{b}</li>)}</ul> : null}
         {children}
