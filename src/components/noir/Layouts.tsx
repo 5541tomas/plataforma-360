@@ -39,9 +39,9 @@ const CSS = `
 .ed-mast{display:flex;justify-content:space-between;gap:16px;padding:14px 0;border-top:3px double #1A1A1A;border-bottom:1px solid #1A1A1A;font-size:11px;letter-spacing:3px;text-transform:uppercase;font-weight:600;color:#1A1A1A}
 .ed-grid{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);gap:72px;align-items:start;margin-top:56px}
 .ed-kick{margin:0 0 22px;font-size:12px;letter-spacing:4px;text-transform:uppercase;font-weight:600;color:var(--gold)}
-.ed-h1{margin:0;font-family:var(--nr-serif),Georgia,serif;font-weight:800;font-size:clamp(2.3rem,4.8vw,4.4rem);line-height:1.02;letter-spacing:-.02em;color:#111;text-wrap:balance}
+.ed-h1{margin:0;font-family:var(--nr-serif),Georgia,serif;font-weight:800;font-size:clamp(2rem,4vw,3.6rem);line-height:1.05;letter-spacing:-.02em;color:#111;text-wrap:balance}
 .ed-h1 em{display:block;font-style:italic;color:var(--gold)}
-.ed-lead{margin:30px 0 0;font-size:clamp(1.08rem,1.6vw,1.3rem);line-height:1.65;color:#3B3B3B;max-width:600px}
+.ed-lead{margin:22px 0 0;font-size:clamp(1rem,1.4vw,1.2rem);line-height:1.65;color:#3B3B3B;max-width:600px}
 .ed-lead:first-letter{font-family:var(--nr-serif),Georgia,serif;float:left;font-size:3.4em;line-height:.85;padding:6px 10px 0 0;color:#111;font-weight:800}
 .ed-points{list-style:none;margin:34px 0 0;padding:0;max-width:600px;border-top:1px solid var(--line)}
 .ed-points li{display:flex;gap:18px;padding:14px 0;border-bottom:1px solid var(--line);font-size:1.02rem;color:#222;font-weight:500}
@@ -88,7 +88,8 @@ const CSS = `
   .ed-grid{margin-top:34px}
   .ed-mast span:last-child{display:none}
   .ed-sec{padding-top:80px;padding-bottom:80px}
-  .ed-hero{padding-bottom:70px}
+  .ed-hero{padding-bottom:70px;padding-top:6px}
+  .ed-mast{padding:10px 0;font-size:10px}.ed-kick{margin-bottom:12px}.ed-lead:first-letter{font-size:2.8em}
   .ed-about img{aspect-ratio:1/1}
 }
 
@@ -96,7 +97,7 @@ const CSS = `
 .fc{position:relative;margin-top:-80px;padding-top:90px;padding-bottom:70px;background:radial-gradient(ellipse 60% 45% at 50% 0%,rgba(201,165,92,.22),rgba(8,8,8,0) 70%)}
 .fc-in{max-width:640px;margin:0 auto;text-align:center}
 .fc .nr-badge{margin-bottom:18px}
-.fc-h1{margin:6px 0 0;font-weight:900;font-size:clamp(2.1rem,5.6vw,3.6rem);line-height:.98;letter-spacing:-.035em;color:#fff;text-wrap:balance}
+.fc-h1{margin:6px 0 0;font-weight:900;font-size:clamp(2rem,4.4vw,3.2rem);line-height:1;letter-spacing:-.035em;color:#fff;text-wrap:balance}
 .fc-h1 em{display:block;font-family:var(--nr-serif),Georgia,serif;font-style:italic;font-weight:800;letter-spacing:-.01em;color:var(--gold)}
 .fc-lead{margin:20px auto 0;max-width:520px;font-size:1.05rem;line-height:1.6;color:var(--soft)}
 .fc-ticks{list-style:none;margin:22px auto 0;padding:0;display:flex;flex-wrap:wrap;justify-content:center;gap:8px 10px;max-width:600px}
@@ -138,7 +139,7 @@ const CSS = `
 .ps-cap span{font-size:11px;letter-spacing:2.5px;text-transform:uppercase;color:var(--gold);font-weight:600}
 .ps-copy{display:flex;flex-direction:column;justify-content:center;padding-top:40px;padding-bottom:80px;max-width:680px}
 .ps-hi{margin:0 0 16px;font-family:var(--nr-serif),Georgia,serif;font-style:italic;font-size:clamp(1.5rem,2.6vw,2rem);color:var(--gold);font-weight:700}
-.ps-h1{margin:0;font-family:var(--nr-serif),Georgia,serif;font-weight:800;font-size:clamp(2rem,3.8vw,3.4rem);line-height:1.06;letter-spacing:-.01em;color:#fff;text-wrap:balance}
+.ps-h1{margin:0;font-family:var(--nr-serif),Georgia,serif;font-weight:800;font-size:clamp(1.85rem,3.4vw,3rem);line-height:1.08;letter-spacing:-.01em;color:#fff;text-wrap:balance}
 .ps-h1 em{font-style:italic;color:var(--gold)}
 .ps-lead{margin:24px 0 0;font-size:1.1rem;line-height:1.7;color:var(--soft)}
 .ps .nr-card{margin-top:32px;max-width:none;background:var(--panel);border-color:var(--line);border-radius:4px}
@@ -172,10 +173,11 @@ const CSS = `
 .ps-btn:hover{background:#fff}
 @media (max-width:900px){
   .ps-grid{grid-template-columns:minmax(0,1fr);min-height:0}
-  .ps-photo{min-height:360px}
+  .ps-photo{min-height:240px}
+  .ps-hi{font-size:1.3rem;margin-bottom:8px}.ps-lead{font-size:1rem;margin-top:16px}
   .ps-cap{display:none}
   .ps-photo:after{background:linear-gradient(to top,#12100D 0%,rgba(18,16,13,0) 50%)}
-  .ps-copy{margin-top:-40px;position:relative;z-index:2;padding-top:0}
+  .ps-copy{margin-top:-20px;position:relative;z-index:2;padding-top:0}
   .ps-letter{padding-top:70px;padding-bottom:80px}
 }
 `;

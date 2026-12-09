@@ -8,8 +8,8 @@ const CSS = `
 .ex-hero:before{content:"";position:absolute;inset:0;background-image:linear-gradient(rgba(255,255,255,.035) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.035) 1px,transparent 1px);background-size:64px 64px;mask-image:linear-gradient(to bottom,#000 0%,transparent 85%);pointer-events:none}
 .ex-grid{position:relative;display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr);grid-template-areas:"top cover" "form cover";column-gap:64px;align-items:start}
 .ex-top{grid-area:top;padding-top:30px}.ex-form{grid-area:form}.ex-cover{grid-area:cover;position:sticky;top:30px;padding-top:40px}
-.ex-h1{margin:0;font-weight:900;font-size:clamp(2.2rem,4.8vw,4.3rem);line-height:.98;letter-spacing:-.035em;color:#fff;text-wrap:balance}
-.ex-h1.long{font-size:clamp(2rem,4vw,3.6rem)}
+.ex-h1{margin:0;font-weight:900;font-size:clamp(1.9rem,4vw,3.6rem);line-height:1;letter-spacing:-.035em;color:#fff;text-wrap:balance}
+.ex-h1.long{font-size:clamp(1.7rem,3.3vw,3rem)}
 .ex-h1 em{display:block;font-family:var(--nr-serif),Georgia,serif;font-style:italic;font-weight:800;letter-spacing:-.01em;color:var(--gold)}
 .ex-hero .nr-card{margin-top:34px;max-width:none}
 .ex-book{position:relative;max-width:420px;margin:0 auto;transform:perspective(1600px) rotateY(-12deg) rotateX(3deg);transition:transform .5s ease}
@@ -63,7 +63,8 @@ const CSS = `
 .ex-proof .nr-t p{color:#1a1a1a}.ex-proof .nr-t span{color:#8a7a5a}.ex-proof .nr-proof-count{color:#777}
 @media (max-width:860px){
   .ex-grid{grid-template-columns:minmax(0,1fr);grid-template-areas:"top" "cover" "form"}
-  .ex-cover{position:static;padding-top:34px}
+  .ex-cover{position:static;padding-top:26px}
+  .ex-hero{padding-top:4px}.ex-top{padding-top:8px}
   .ex-book{max-width:190px;transform:none}.ex-book:after{display:none}
   .ex-stats{max-width:none}
   .ex-stages{grid-template-columns:minmax(0,1fr);gap:26px}

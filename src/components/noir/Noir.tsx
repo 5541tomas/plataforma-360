@@ -31,8 +31,8 @@ const CSS = `
 .nr-hero-copy{position:relative;z-index:2;padding:40px 0 110px}
 .nr-kicker{display:inline-flex;gap:14px;align-items:center;margin-bottom:30px}
 .nr-kicker:before{content:"";width:48px;height:1px;background:var(--gold)}
-.nr-h1{margin:0;font-weight:900;font-size:clamp(2.6rem,7vw,6.2rem);line-height:.9;letter-spacing:-.04em;color:#fff;max-width:980px;text-wrap:balance}
-.nr-h1.long{font-size:clamp(2.1rem,5.2vw,4.6rem);line-height:.95}
+.nr-h1{margin:0;font-weight:900;font-size:clamp(2rem,5.2vw,4.4rem);line-height:.95;letter-spacing:-.04em;color:#fff;max-width:980px;text-wrap:balance}
+.nr-h1.long{font-size:clamp(1.75rem,4vw,3.4rem);line-height:1}
 .nr-h1 .nr-accent{font-family:var(--nr-serif),Georgia,serif;font-style:italic;font-weight:800;letter-spacing:-.02em;color:var(--gold)}
 .nr-lead{margin:34px 0 0;font-size:clamp(1.1rem,1.8vw,1.4rem);line-height:1.55;color:var(--soft);max-width:560px}
 .nr-card{margin-top:48px;max-width:620px;background:rgba(14,14,14,.86);border:1px solid var(--line);padding:30px 30px 26px;backdrop-filter:blur(6px)}
@@ -133,11 +133,17 @@ const CSS = `
 .nr-ghost{display:flex;width:100%;align-items:center;justify-content:space-between;min-height:58px;padding:0 24px;border:1px solid #444;color:#fff !important;font-weight:700;font-size:13px;letter-spacing:2px;text-decoration:none;transition:border-color .2s}
 .nr-ghost:hover{border-color:var(--gold)}
 @media (max-width:760px){
-  .nr-hero-img{position:relative;top:auto;right:auto;display:block;width:calc(100% + 56px);height:360px;margin:-24px 0 0 -28px;object-position:50% 12%}
-  .nr-hero-shade{top:0;left:0;width:100%;height:360px;background:linear-gradient(to top,#080808 0%,rgba(8,8,8,.55) 38%,rgba(8,8,8,0) 70%)}
-  .nr-hero-copy{margin-top:-120px;padding-top:0;padding-bottom:80px}
+  .nr-hero-img{position:relative;top:auto;right:auto;display:block;width:calc(100% + 56px);height:250px;margin:-24px 0 0 -28px;object-position:50% 12%}
+  .nr-hero-shade{top:0;left:0;width:100%;height:250px;background:linear-gradient(to top,#080808 0%,rgba(8,8,8,.55) 38%,rgba(8,8,8,0) 70%)}
+  .nr-hero-copy{margin-top:-60px;padding-top:0;padding-bottom:80px}
   .nr-hero-copy.nophoto{margin-top:0;padding-top:24px !important}
-  .nr-card{padding:24px 20px 22px;margin-top:36px}
+  .nr-card{padding:24px 20px 22px;margin-top:28px}
+  .nr-head{padding-top:16px;padding-bottom:14px}.nr-ed{display:none}
+  .nr-kicker{margin-bottom:14px;gap:10px}.nr-kicker:before{width:24px}
+  .nr-badge{margin-bottom:12px;padding:7px 12px;font-size:11px}
+  .nr-lead{margin-top:16px;font-size:1rem;line-height:1.5}
+  .nr-bullets{margin-top:16px;gap:8px}.nr-bullets li{font-size:.95rem}
+  .nr-hero{padding-top:8px}
   .nr-honest{padding-top:90px;padding-bottom:80px}
   .nr-deliv{padding-top:80px;padding-bottom:90px}
   .nr-pages img{width:40%}
