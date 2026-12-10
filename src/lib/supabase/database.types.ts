@@ -1625,6 +1625,7 @@ export type Database = {
           created_at: string
           deal_id: string | null
           ebook_url: string | null
+          guide_sent_at: string | null
           id: string
           magnet_id: string
           notified_at: string | null
@@ -1641,6 +1642,7 @@ export type Database = {
           created_at?: string
           deal_id?: string | null
           ebook_url?: string | null
+          guide_sent_at?: string | null
           id?: string
           magnet_id: string
           notified_at?: string | null
@@ -1656,6 +1658,7 @@ export type Database = {
           created_at?: string
           deal_id?: string | null
           ebook_url?: string | null
+          guide_sent_at?: string | null
           id?: string
           magnet_id?: string
           notified_at?: string | null
@@ -3492,13 +3495,14 @@ export type Database = {
         Returns: Json
       }
       public_magnet_after: {
-        Args: { p_rid: string; p_send?: boolean }
+        Args: { p_mail?: boolean; p_rid: string; p_send?: boolean }
         Returns: Json
       }
       public_magnet_canonical: {
         Args: { p_org: string; p_slug: string }
         Returns: string
       }
+      public_magnet_guide_mail: { Args: { p_rid: string }; Returns: Json }
       public_magnet_mail_failed: {
         Args: { p_error: string; p_outbox: string; p_rid: string }
         Returns: undefined
@@ -3593,6 +3597,10 @@ export type Database = {
       wa_contact_for: {
         Args: { p_org: string; p_phone: string }
         Returns: string
+      }
+      wa_guides_due: {
+        Args: { p_limit?: number; p_secret: string }
+        Returns: Json
       }
       wa_inbound: {
         Args: { p_data: Json; p_event: string; p_secret: string }

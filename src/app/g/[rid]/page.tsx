@@ -67,12 +67,12 @@ export default async function GuideThanks({ params }: { params: Promise<{ rid: s
         <div className="nr-wrap nr-hero-copy nophoto" style={{ paddingTop: 30, paddingBottom: 70 }}>
           <p className="nr-eyebrow nr-kicker">FALTA SÓ UM PASSO</p>
           <h1 className="nr-h1">QUASE LÁ,<br /><span className="nr-accent">{(g.first_name ?? "").toLowerCase() || "tu"}.</span></h1>
-          <p className="nr-lead">{auto && g.whatsapp ? <>O guia já seguiu para o teu <b className="nr-b">WhatsApp</b> e para o teu email. Vê as mensagens e, se quiseres ir mais rápido, marca já uma conversa abaixo.</> : wa ? <>Abrimos o teu WhatsApp com a mensagem já escrita. <b className="nr-b">Carrega em enviar</b> e o guia chega-te por lá. Também já o enviei para o teu email.</> : <>O guia já seguiu para o teu email. Se não o vires em 2 minutos, espreita a pasta Promoções ou Spam.</>}</p>
+          <p className="nr-lead">{auto && g.whatsapp ? <>O guia chega ao teu <b className="nr-b">WhatsApp</b> e ao teu email <b className="nr-b">dentro de 5 minutos</b>. Entretanto, se quiseres ir mais rápido, marca já uma conversa abaixo.</> : wa ? <>Abrimos o teu WhatsApp com a mensagem já escrita. <b className="nr-b">Carrega em enviar</b> e o guia chega-te por lá. Também te envio o guia por email dentro de 5 minutos.</> : <>O guia chega ao teu email dentro de 5 minutos. Se não o vires, espreita a pasta Promoções ou Spam.</>}</p>
           <div className="nr-card" style={{ display: "flex", flexDirection: "column", gap: 14 }}>
             {g.guide_url && <a className={wa && !auto ? "nr-ghost" : "nr-cta"} href={guideHref!} target="_blank" rel="noopener noreferrer"><span>{wa && !auto ? "OU LÊ JÁ O GUIA" : "LER O GUIA AGORA"}</span><span>↓</span></a>}
             {wa && !auto && <a className="nr-cta" href={wa}><span>RECEBER NO WHATSAPP</span><span className="arw">→</span></a>}
             {wa && !auto && <p className="nr-note" style={{ margin: 0 }}>Não abriu? Carrega no botão. No computador, abre o WhatsApp Web.</p>}
-            {wa && auto && <p className="nr-note" style={{ margin: 0 }}>Não chegou ao WhatsApp em 2 minutos? <a href={wa}>Pede aqui</a>.</p>}
+            {wa && auto && <p className="nr-note" style={{ margin: 0 }}>Passaram mais de 10 minutos e não chegou? <a href={wa}>Pede aqui</a>.</p>}
           </div>
         </div>
       </section>

@@ -2,6 +2,7 @@
 import { rpcArgs } from "@/lib/supabase/rpc";
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
+import { after } from "next/server";
 import { anonClient } from "@/lib/supabase/anon";
 import { type QuizConfig } from "@/lib/magnets";
 import { applyQuiz, findVariant, scoreAny, type Variant } from "@/lib/variants";
@@ -37,6 +38,6 @@ export async function submitMagnet(formData: FormData) {
   }));
   if (error) redirect(`/d/${org}/${slug}?erro=${encodeURIComponent(error.message)}${isQuiz ? "&passo=contacto&r=" + encodeURIComponent(String(formData.get("answers"))) : ""}`);
   if (!rid) redirect(`/d/${org}/${slug}`);
-  await afterMagnet(String(rid), base).catch(() => {});
+  after(() => afterMagnet(String(rid), base).catch(() => {})); // o alerta sai depois de a pessoa já ter mudado de página
   redirect(mag.kind === "quiz" ? `/r/${rid}` : V?.booking ? `/b/${org}?r=${rid}` : mag.kind === "guide" ? `/g/${rid}` : `/e/${rid}`);
 }

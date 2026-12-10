@@ -46,12 +46,21 @@ export const messagingRepo = {
     await rpc("wa_inbound", { p_secret: secret, p_event: event, p_data: data });
   },
 
-  /** A mensagem do guia que o pedido deixou na fila (só nos 15 minutos a seguir ao pedido) */
+  /** A mensagem do guia que o pedido deixou na fila (só nas 3 horas a seguir ao pedido) */
   async claimMagnetWhatsApp(responseId: string): Promise<ClaimedMessage | null> {
     return toMessage(await rpc("public_magnet_wa", { p_rid: responseId }));
   },
   async magnetWhatsAppResult(responseId: string, outboxId: string, error: string | null): Promise<void> {
     await rpc("public_magnet_wa_result", { p_rid: responseId, p_outbox: outboxId, p_error: error });
+  },
+  /** Pedidos cujo guia já pode sair (passaram 5 minutos): cada um sai uma única vez */
+  async claimDueGuides(secret: string, limit: number): Promise<string[]> {
+    const d = await rpc("wa_guides_due", { p_secret: secret, p_limit: limit });
+    return list(d, text);
+  },
+  /** O email do guia de um pedido (a mensagem pendente na fila) */
+  async claimGuideMail(responseId: string): Promise<unknown> {
+    return rpc("public_magnet_guide_mail", { p_rid: responseId });
   },
   async claimBookings(secret: string, bookingId: string | null): Promise<{ orgName: string; items: ClaimedBooking[] }> {
     const d = await rpc("wa_bookings_claim", { p_secret: secret, p_booking: bookingId });

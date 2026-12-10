@@ -13,4 +13,5 @@
 export type { ChannelKind, OutboundMessage, SendResult, ProviderHealth } from "./domain";
 export { send } from "./service";
 export { channelReady, providerFor, providersFor } from "./registry";
+export { messagingRepo } from "./repository";
 export { sendMagnetGuide, sendBookingConfirmation, runScheduledMessages, withinSendingHours, type JobReport } from "./jobs";
