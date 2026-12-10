@@ -6,6 +6,7 @@ import { cfgOf, freeSlots, type BookingCfg } from "@/lib/booking";
 import { NoirAbout, NoirShell } from "@/components/noir/Noir";
 import { MetaPixel } from "@/components/noir/Measure";
 import { AutoOpen } from "@/components/noir/AutoOpen";
+import { channelReady } from "@/lib/messaging";
 import { PME_STAGES } from "@/lib/variants-content";
 
 export const dynamic = "force-dynamic";
@@ -24,6 +25,7 @@ export default async function GuideThanks({ params }: { params: Promise<{ rid: s
   const me = (l.brand ?? g.author).split(" ")[0].toLowerCase().replace(/^./, (c) => c.toUpperCase());
   const who = g.company ? `, da ${g.company},` : g.area && !l.form ? `, trabalho em ${g.area.toLowerCase()}` : "";
   const msg = `Olá ${me}! Sou ${g.first_name ?? ""}${who} e quero receber o guia gratuito “${g.title}”.${g.keyword ? ` ${g.keyword}` : ""}`;
+  const auto = channelReady("whatsapp"); // o guia já saiu sozinho por WhatsApp
   const wa = g.whatsapp ? `https://wa.me/${g.whatsapp.replace(/\D/g, "")}?text=${encodeURIComponent(msg)}` : null;
 
   // Próximas vagas livres da agenda (um clique e fica escolhida)
@@ -47,7 +49,7 @@ export default async function GuideThanks({ params }: { params: Promise<{ rid: s
 
   return (
     <NoirShell l={l}>
-      {wa && <AutoOpen href={wa} id={rid} />}
+      {wa && !auto && <AutoOpen href={wa} id={rid} />}
       {typeof g.scores?.sim === "number" && (() => {
         const yes = g.scores!.sim, D = l.diag, ds = D ? (yes >= 7 ? D.hi : yes >= 4 ? D.mid : D.lo) : null;
         const stage = ds ? ds.name : yes >= 7 ? "Depende do dono" : yes >= 4 ? "Depende de pessoas" : "Depende do sistema", st = ds ?? PME_STAGES[stage];
@@ -65,11 +67,12 @@ export default async function GuideThanks({ params }: { params: Promise<{ rid: s
         <div className="nr-wrap nr-hero-copy nophoto" style={{ paddingTop: 30, paddingBottom: 70 }}>
           <p className="nr-eyebrow nr-kicker">FALTA SÓ UM PASSO</p>
           <h1 className="nr-h1">QUASE LÁ,<br /><span className="nr-accent">{(g.first_name ?? "").toLowerCase() || "tu"}.</span></h1>
-          <p className="nr-lead">{wa ? <>Abrimos o teu WhatsApp com a mensagem já escrita. <b className="nr-b">Carrega em enviar</b> e o guia chega-te por lá. Também já o enviei para o teu email.</> : <>O guia já seguiu para o teu email. Se não o vires em 2 minutos, espreita a pasta Promoções ou Spam.</>}</p>
+          <p className="nr-lead">{auto && g.whatsapp ? <>O guia já seguiu para o teu <b className="nr-b">WhatsApp</b> e para o teu email. Vê as mensagens e, se quiseres ir mais rápido, marca já uma conversa abaixo.</> : wa ? <>Abrimos o teu WhatsApp com a mensagem já escrita. <b className="nr-b">Carrega em enviar</b> e o guia chega-te por lá. Também já o enviei para o teu email.</> : <>O guia já seguiu para o teu email. Se não o vires em 2 minutos, espreita a pasta Promoções ou Spam.</>}</p>
           <div className="nr-card" style={{ display: "flex", flexDirection: "column", gap: 14 }}>
-            {wa && <a className="nr-cta" href={wa}><span>RECEBER NO WHATSAPP</span><span className="arw">→</span></a>}
-            {g.guide_url && <a className={wa ? "nr-ghost" : "nr-cta"} href={guideHref!} target="_blank" rel="noopener noreferrer"><span>OU LÊ JÁ O GUIA</span><span>↓</span></a>}
-            {wa && <p className="nr-note" style={{ margin: 0 }}>Não abriu? Carrega no botão. No computador, abre o WhatsApp Web.</p>}
+            {g.guide_url && <a className={wa && !auto ? "nr-ghost" : "nr-cta"} href={guideHref!} target="_blank" rel="noopener noreferrer"><span>{wa && !auto ? "OU LÊ JÁ O GUIA" : "LER O GUIA AGORA"}</span><span>↓</span></a>}
+            {wa && !auto && <a className="nr-cta" href={wa}><span>RECEBER NO WHATSAPP</span><span className="arw">→</span></a>}
+            {wa && !auto && <p className="nr-note" style={{ margin: 0 }}>Não abriu? Carrega no botão. No computador, abre o WhatsApp Web.</p>}
+            {wa && auto && <p className="nr-note" style={{ margin: 0 }}>Não chegou ao WhatsApp em 2 minutos? <a href={wa}>Pede aqui</a>.</p>}
           </div>
         </div>
       </section>

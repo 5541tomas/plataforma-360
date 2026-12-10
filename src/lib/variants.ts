@@ -14,6 +14,8 @@ export type VariantQuiz = Partial<Pick<QuizConfig, "areas" | "questions" | "leve
 };
 export type Variant = {
   key: string; name: string; angle: string; paused?: boolean;
+  /** Peso inicial da divisão de visitas (padrão 1). Vale até haver visitas suficientes para a divisão inteligente. */
+  weight?: number;
   /** Substitui partes da página (o que não vem aqui fica igual à base). exec: null volta ao design preto. */
   landing?: Partial<Omit<Landing, "exec">> & { exec?: Landing["exec"] | null };
   quiz?: VariantQuiz;
@@ -68,6 +70,14 @@ export function pickVariant(vs: Variant[], stats: Stats): string {
   const active = vs.filter((v) => !v.paused);
   if (!active.length) return vs[0]?.key ?? "a";
   let best = active[0].key, top = -1;
+  // Poucos dados: divisão pelos pesos (a versão curta recebe mais visitas). Com dados, a divisão inteligente assume.
+  const seen = active.reduce((n, v) => n + (stats[v.key]?.v ?? 0), 0);
+  if (seen < 40 * active.length && active.some((v) => (v.weight ?? 1) !== 1)) {
+    const total = active.reduce((n, v) => n + (v.weight ?? 1), 0);
+    let r = Math.random() * total;
+    for (const v of active) { r -= v.weight ?? 1; if (r <= 0) return v.key; }
+    return active[active.length - 1].key;
+  }
   for (const v of active) { const s = stats[v.key] ?? { v: 0, l: 0 }; const x = beta(1 + s.l, 1 + Math.max(0, s.v - s.l)); if (x > top) { top = x; best = v.key; } }
   return best;
 }

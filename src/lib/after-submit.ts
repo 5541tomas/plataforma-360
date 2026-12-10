@@ -23,8 +23,9 @@ async function sendAlert(a: Alert, s: SenderInfo, base: string, subject: string,
   if (!a.to) return;
   const app = appBase(base);
   const wa = a.phone ? `https://wa.me/${a.phone.replace(/\D/g, "").replace(/^(9\d{8})$/, "351$1")}` : null;
-  const text = [...lines, "", a.email ? `Email: ${a.email}` : null, a.phone ? `WhatsApp: ${a.phone}${wa ? ` — ${wa}` : ""}` : null, "",
+  const text = [...lines, ...(a.phone ? ["", "Responde nos próximos 5 minutos: é quando a lead está mais disponível."] : []), "", a.email ? `Email: ${a.email}` : null, a.phone ? `WhatsApp: ${a.phone}${wa ? ` — ${wa}` : ""}` : null, "",
     a.deal_id ? `Abrir o negócio: ${app}/crm/${a.deal_id}` : a.contact_id ? `Abrir o contacto: ${app}/crm/contactos/${a.contact_id}` : null,
+    a.phone ? `Conversas (responder daqui): ${app}/crm/conversas` : null,
     `Fila de aprovação: ${app}/crm/automacoes`, "", "— Plataforma 360"].filter((l): l is string => l !== null).join("\n");
   await sendEmail({ to: a.to, subject, text, outboxId: "00000000-0000-0000-0000-000000000000", base, orgName: s.org_name, sender: { from_name: "Plataforma 360", from_email: s.from_email }, internal: true });
 }

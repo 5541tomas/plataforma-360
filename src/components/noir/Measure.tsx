@@ -35,12 +35,16 @@ export function MetaPixel({ id, event }: { id?: string | null; event?: "Lead" | 
   if (!id || !ask) return null;
   const choose = (yes: boolean) => { try { localStorage.setItem(KEY, yes ? "yes" : "no"); } catch { /* */ } setAsk(false); if (yes) loadPixel(id, event); };
   return (
-    <div role="dialog" aria-label="Cookies" style={{ position: "fixed", left: 12, right: 12, bottom: "calc(84px + env(safe-area-inset-bottom,0px))", zIndex: 70, maxWidth: 520, margin: "0 auto", background: "#111", border: "1px solid #333", padding: "12px 14px", color: "#CFCFCF", fontSize: 12.5, lineHeight: 1.45, display: "flex", flexDirection: "column", gap: 10 }}>
-      <span>Uso cookies de medição (Meta) para saber que anúncios funcionam. Nada é vendido. <a href="#privacidade">Saber mais</a>.</span>
-      <div style={{ display: "flex", gap: 10 }}>
-        <button onClick={() => choose(true)} style={{ flex: 1, minHeight: 40, background: "#C9A55C", color: "#080808", border: 0, fontWeight: 800, letterSpacing: 1.5, fontSize: 12, cursor: "pointer", fontFamily: "inherit" }}>ACEITAR</button>
-        <button onClick={() => choose(false)} style={{ flex: 1, minHeight: 40, background: "transparent", color: "#CFCFCF", border: "1px solid #444", fontWeight: 700, letterSpacing: 1.5, fontSize: 12, cursor: "pointer", fontFamily: "inherit" }}>RECUSAR</button>
+    <div role="dialog" aria-label="Cookies" className="nr-cookie">
+      <span>Cookies de medição de anúncios. <a href="#privacidade">Saber mais</a></span>
+      <div>
+        <button onClick={() => choose(true)} className="y">Aceitar</button>
+        <button onClick={() => choose(false)}>Recusar</button>
       </div>
+      <style>{`.nr-cookie{position:fixed;left:0;right:0;bottom:0;z-index:70;background:#111;border-top:1px solid #333;padding:8px 12px calc(8px + env(safe-area-inset-bottom,0px));color:#CFCFCF;font-size:12px;line-height:1.35;display:flex;align-items:center;gap:10px;justify-content:space-between;flex-wrap:nowrap}.nr-cookie span{flex:1;min-width:0}
+.nr-cookie div{display:flex;gap:8px}.nr-cookie button{min-height:44px;min-width:0;padding:0 12px;background:transparent;color:#CFCFCF;border:1px solid #444;font:700 11px/1 inherit;letter-spacing:1.2px;text-transform:uppercase;cursor:pointer;font-family:inherit}
+.nr-cookie button.y{background:#C9A55C;color:#080808;border-color:#C9A55C}
+body:has(.nr-sticky.on) .nr-cookie{bottom:calc(76px + env(safe-area-inset-bottom,0px));border:1px solid #333;left:8px;right:8px}`}</style>
     </div>
   );
 }

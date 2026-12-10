@@ -10,7 +10,7 @@ export function GuideForm({ org, slug, areas, consent, cta, note, submit, error,
   const phoneRef = useRef<HTMLInputElement>(null);
   const digits = phone.replace(/\D/g, "");
   const emailOk = /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email.trim());
-  const step1 = name.trim().length > 1 && emailOk && ok && (!form?.company || company.trim().length > 1);
+  const step1 = name.trim().length > 1 && emailOk && ok;
   const phoneOk = digits.length >= 9;
   const next = () => { if (!step1) return; setStep(2); setTimeout(() => phoneRef.current?.focus(), 50); };
   return (
@@ -23,24 +23,25 @@ export function GuideForm({ org, slug, areas, consent, cta, note, submit, error,
       <div className="nr-q-bar" style={{ margin: "-6px 0 22px" }}><i style={{ width: step === 1 ? "50%" : "100%" }} /></div></>}
       <div className="nr-fields" hidden={!one && step !== 1}>
         <label className="nr-field">O teu nome<input name="name" value={name} onChange={(e) => setName(e.target.value)} autoComplete="given-name" placeholder="Como te chamas?" /></label>
-        {form?.company && <label className="nr-field">A tua empresa<input name="company" value={company} onChange={(e) => setCompany(e.target.value)} autoComplete="organization" placeholder="Nome da empresa" /></label>}
         <label className="nr-field">O teu email<input name="email" type="email" inputMode="email" value={email} onChange={(e) => setEmail(e.target.value)} autoComplete="email" placeholder="nome@email.com" /></label>
       </div>
       {(step === 1 && !one) && <label className="nr-check"><input type="checkbox" name="consent" checked={ok} onChange={(e) => setOk(e.target.checked)} /><span>{consent} <a href="#privacidade">Política de privacidade</a>.</span></label>}
       {step === 2 && !one && <input type="hidden" name="consent" value={ok ? "on" : ""} />}
       <div className="nr-fields" hidden={!one && step !== 2} style={{ marginBottom: one ? 0 : 24, marginTop: one ? 22 : 0 }}>
         <label className="nr-field">O teu WhatsApp<input ref={phoneRef} name="phone" type="tel" inputMode="tel" value={phone} onChange={(e) => setPhone(e.target.value)} autoComplete="tel" placeholder="912 345 678" /></label>
-        <label className="nr-field">{form?.areaLabel ?? "O que fazes"}<select name="area" defaultValue=""><option value="">{form?.areaPlaceholder ?? "Escolhe a tua área"}</option>{areas.map((a) => <option key={a}>{a}</option>)}</select></label>
+        {!one && form?.company && <label className="nr-field">A tua empresa (opcional)<input name="company" value={company} onChange={(e) => setCompany(e.target.value)} autoComplete="organization" placeholder="Nome da empresa" /></label>}
+        {!one && <label className="nr-field">{form?.areaLabel ?? "O que fazes"} (opcional)<select name="area" defaultValue=""><option value="">{form?.areaPlaceholder ?? "Escolhe a tua área"}</option>{areas.map((a) => <option key={a}>{a}</option>)}</select></label>}
       </div>
       {one && <label className="nr-check"><input type="checkbox" name="consent" checked={ok} onChange={(e) => setOk(e.target.checked)} /><span>{consent} <a href="#privacidade">Política de privacidade</a>.</span></label>}
       {one ? <button className="nr-cta" aria-disabled={!(step1 && phoneOk)} disabled={sending}><span>{sending ? "A ENVIAR…" : cta}</span><span className="arw">→</span></button>
         : step === 1
         ? <button type="button" onClick={next} className="nr-cta" aria-disabled={!step1}><span>CONTINUAR</span><span className="arw">→</span></button>
         : <button className="nr-cta" aria-disabled={!phoneOk} disabled={sending}><span>{sending ? "A ENVIAR…" : cta}</span><span className="arw">→</span></button>}
-      {one && !(step1 && phoneOk) && <p className="nr-hint">Preenche todos os campos e aceita receber mensagens para continuar.</p>}
-      {step === 1 && !one && !step1 && <p className="nr-hint">{form?.company ? "Escreve o teu nome, a empresa e o email, e aceita receber mensagens para continuar." : "Escreve o teu nome e email, e aceita receber mensagens para continuar."}</p>}
+      {one && !(step1 && phoneOk) && <p className="nr-hint">Preenche nome, email e WhatsApp e aceita receber mensagens para continuar.</p>}
+      {step === 1 && !one && !step1 && <p className="nr-hint">Escreve o teu nome e email, e aceita receber mensagens para continuar.</p>}
       {step === 2 && !one && <p className="nr-note" style={{ marginTop: 12 }}>O guia segue para <b className="nr-b">{email.trim()}</b> e para o teu WhatsApp. <button type="button" className="nr-back" onClick={() => setStep(1)}>Alterar</button></p>}
       {step === 2 && !one && !phoneOk && <p className="nr-hint">{digits.length ? "Esse número parece incompleto." : "Escreve o teu WhatsApp para receberes o guia."}</p>}
+      {(step === 1 || one) && <p className="nr-note" style={{ marginTop: 10, opacity: .85 }}>✓ Grátis · ✓ Sem spam · ✓ Chega ao teu email e WhatsApp em 1 minuto</p>}
       {note && (step === 1 || one) && <p className="nr-note">{note}</p>}
     </form>
   );

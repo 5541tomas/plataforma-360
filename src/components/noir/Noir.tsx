@@ -184,6 +184,7 @@ const CSS = `
 /* Barra fixa no telemóvel */
 .nr-sticky{position:fixed;left:0;right:0;bottom:0;z-index:60;padding:10px 14px calc(10px + env(safe-area-inset-bottom,0px));background:rgba(8,8,8,.92);backdrop-filter:blur(10px);border-top:1px solid var(--line);transform:translateY(110%);transition:transform .3s ease;display:none}
 .nr-sticky.on{transform:none}
+a[href="#privacidade"]{display:inline-block;padding:14px 6px;margin:-14px -6px}
 .nr-sticky .nr-cta{min-height:54px}
 @media (max-width:760px){
   .nr-sticky{display:block}

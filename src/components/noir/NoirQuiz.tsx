@@ -9,10 +9,10 @@ export function NoirQuiz({ cfg, org, slug, areas, consent, cta, note, submit, er
   const [company, setCompany] = useState("");
   const n = cfg.questions.length;
   const [answers, setAnswers] = useState<number[]>(initial?.length === n ? initial : []);
-  const [step, setStep] = useState(error && initial?.length === n ? n : -1);
+  const [step, setStep] = useState(error && initial?.length === n ? n : 0);
   const [name, setName] = useState(""), [phone, setPhone] = useState(""), [ok, setOk] = useState(false), [sending, setSending] = useState(false);
   const pick = (i: number, a: number) => { const next = [...answers]; next[i] = a; setAnswers(next); setTimeout(() => setStep(i + 1), 220); };
-  const valid = name.trim().length > 1 && phone.replace(/\D/g, "").length >= 9 && ok && answers.length === n && (!form?.company || company.trim().length > 1);
+  const valid = name.trim().length > 1 && phone.replace(/\D/g, "").length >= 9 && ok && answers.length === n;
 
   if (step === -1) return (
     <div id="teste" className="nr-card">
@@ -44,14 +44,14 @@ export function NoirQuiz({ cfg, org, slug, areas, consent, cta, note, submit, er
       <div aria-hidden="true" style={{ position: "absolute", left: -9999 }}><label>Site <input name="website" tabIndex={-1} autoComplete="off" /></label></div>
       <div className="nr-fields">
         <label className="nr-field">O teu nome<input name="name" value={name} onChange={(e) => setName(e.target.value)} autoComplete="given-name" placeholder="Como te chamas?" /></label>
-        {form?.company && <label className="nr-field">A tua empresa<input name="company" value={company} onChange={(e) => setCompany(e.target.value)} autoComplete="organization" placeholder="Nome da empresa" /></label>}
-        <label className="nr-field">{form?.areaLabel ?? "O que fazes"}<select name="area" defaultValue=""><option value="">{form?.areaPlaceholder ?? "Escolhe a tua área"}</option>{areas.map((a) => <option key={a}>{a}</option>)}</select></label>
+        {form?.company && <label className="nr-field">A tua empresa (opcional)<input name="company" value={company} onChange={(e) => setCompany(e.target.value)} autoComplete="organization" placeholder="Nome da empresa" /></label>}
+        <label className="nr-field">{form?.areaLabel ?? "O que fazes"} (opcional)<select name="area" defaultValue=""><option value="">{form?.areaPlaceholder ?? "Escolhe a tua área"}</option>{areas.map((a) => <option key={a}>{a}</option>)}</select></label>
         <label className="nr-field">O teu WhatsApp<input name="phone" type="tel" inputMode="tel" value={phone} onChange={(e) => setPhone(e.target.value)} autoComplete="tel" placeholder="912 345 678" /></label>
         <label className="nr-field">O teu email (opcional)<input name="email" type="email" autoComplete="email" placeholder="recebes lá o guia e o resultado" /></label>
       </div>
       <label className="nr-check"><input type="checkbox" name="consent" checked={ok} onChange={(e) => setOk(e.target.checked)} /><span>{consent} <a href="#privacidade">Política de privacidade</a>.</span></label>
       <button className="nr-cta" aria-disabled={!valid} disabled={sending}><span>{sending ? "A CALCULAR…" : "VER O MEU RESULTADO"}</span><span className="arw">→</span></button>
-      {!valid && <p className="nr-hint">{form?.company ? "Nome, empresa, WhatsApp e consentimento para veres o resultado." : "Nome, WhatsApp e consentimento para veres o resultado."}</p>}
+      {!valid && <p className="nr-hint">Nome, WhatsApp e consentimento para veres o resultado.</p>}
       <button type="button" className="nr-back" onClick={() => setStep(n - 1)}>← Rever respostas</button>
     </form>
   );
