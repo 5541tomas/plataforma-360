@@ -131,15 +131,17 @@ export class OpenWaClient {
   async ensureWebhook(url: string, secret: string): Promise<{ ok: true } | Fail> {
     const p = await this.sessionPath();
     if (!p.ok) return p;
-    const body = { url, secret, events: ["message.received", "message.sent", "message.ack", "session.status"], active: true };
+    // `active` só existe na atualização (a criação recusa campos desconhecidos com 400)
+    const create = { url, secret, events: ["message.received", "message.sent", "message.ack", "session.status"] };
+    const update = { ...create, active: true };
     const list = await this.request("GET", `${p.path}/webhooks`, null, 5000);
     if (!list.ok) return list;
     const existing = Array.isArray(list.body)
       ? list.body.find((w): w is Record<string, unknown> => isRecord(w) && w.url === url && typeof w.id === "string")
       : undefined;
     const r = existing && typeof existing.id === "string"
-      ? await this.request("PUT", `${p.path}/webhooks/${encodeURIComponent(existing.id)}`, body, this.cfg.timeoutMs)
-      : await this.request("POST", `${p.path}/webhooks`, body, this.cfg.timeoutMs);
+      ? await this.request("PUT", `${p.path}/webhooks/${encodeURIComponent(existing.id)}`, update, this.cfg.timeoutMs)
+      : await this.request("POST", `${p.path}/webhooks`, create, this.cfg.timeoutMs);
     return r.ok ? { ok: true } : r;
   }
 
