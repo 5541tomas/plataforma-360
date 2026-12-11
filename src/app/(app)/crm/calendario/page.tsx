@@ -4,13 +4,13 @@ import { requireModule, canWrite } from "@/lib/context";
 import { PageHeader, Empty } from "@/components/ui";
 import { googleAccess, googleConfigured, listGoogleEvents, type GoogleEvent } from "@/lib/google";
 import { lisbonDate, lisbonToUtc } from "@/lib/booking";
-import { pushPodcastToGoogle } from "./actions";
+import { cancelBooking, pushPodcastToGoogle } from "./actions";
 
 export const metadata = { title: "Calendário" };
 export const dynamic = "force-dynamic";
 
 type Kind = "google" | "booking" | "podcast";
-type Item = { readonly key: string; readonly kind: Kind; readonly title: string; readonly start: Date; readonly end: Date; readonly allDay: boolean; readonly href?: string };
+type Item = { readonly key: string; readonly kind: Kind; readonly title: string; readonly start: Date; readonly end: Date; readonly allDay: boolean; readonly href?: string; readonly bookingId?: string };
 const COLOR: Record<Kind, string> = { google: "bg-[#EAF1FB] text-[#1A4E9A]", booking: "bg-accent-soft text-accent-ink", podcast: "bg-[#F3E8FF] text-[#6B21A8]" };
 const LABEL: Record<Kind, string> = { google: "Google Calendar", booking: "Reunião 1:1", podcast: "Podcast" };
 const MONTHS = ["janeiro", "fevereiro", "março", "abril", "maio", "junho", "julho", "agosto", "setembro", "outubro", "novembro", "dezembro"];
@@ -56,7 +56,7 @@ export default async function CalendarioPage({ searchParams }: { searchParams: P
 
   const items: Item[] = [
     ...google.filter((e) => !ours.has(e.id)).map((e): Item => ({ key: `g${e.id}`, kind: "google", title: e.title, start: new Date(e.start), end: new Date(e.end), allDay: e.allDay })),
-    ...(bookings ?? []).map((b): Item => ({ key: `b${b.id}`, kind: "booking", title: b.name, start: new Date(b.starts_at), end: new Date(b.ends_at), allDay: false, href: b.contact_id ? `/crm/contactos/${b.contact_id}` : "/crm/agenda" })),
+    ...(bookings ?? []).map((b): Item => ({ key: `b${b.id}`, kind: "booking", title: b.name, start: new Date(b.starts_at), end: new Date(b.ends_at), allDay: false, href: b.contact_id ? `/crm/contactos/${b.contact_id}` : "/crm/agenda", bookingId: b.id })),
     ...(guests ?? []).map((g): Item => ({ key: `p${g.id}`, kind: "podcast", title: g.name, start: new Date(g.recording_at), end: new Date(new Date(g.recording_at).getTime() + 3600000), allDay: false, href: "/crm/podcast" })),
   ].sort((a, b) => a.start.getTime() - b.start.getTime());
 
@@ -124,6 +124,16 @@ export default async function CalendarioPage({ searchParams }: { searchParams: P
                 <span className={`chip ${COLOR[it.kind]}`}>{LABEL[it.kind]}</span>
                 <span className="tabular-nums text-muted">{it.allDay ? "dia todo" : `${hhmm(it.start)}–${hhmm(it.end)}`}</span>
                 {it.href ? <Link href={it.href} className="font-medium hover:text-accent-ink">{it.title}</Link> : <span className="font-medium">{it.title}</span>}
+                {write && it.bookingId && it.start.getTime() > Date.now() && (
+                  <details className="ml-auto text-xs">
+                    <summary className="cursor-pointer list-none text-muted hover:text-warn">Cancelar</summary>
+                    <form action={cancelBooking} className="mt-1 flex items-center gap-2 rounded-lg border border-line bg-card px-2 py-1.5">
+                      <input type="hidden" name="id" value={it.bookingId} />
+                      <span>Cancelar a sessão com {it.title}?</span>
+                      <button className="font-semibold text-warn">Sim, cancelar</button>
+                    </form>
+                  </details>
+                )}
               </div>
             ))}</div>
           </div>
