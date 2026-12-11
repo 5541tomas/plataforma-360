@@ -2791,6 +2791,7 @@ export type Database = {
           org_id: string
           owner_id: string
           priority: number
+          repeat: string | null
           title: string
         }
         ComputedFields: never
@@ -2807,6 +2808,7 @@ export type Database = {
           org_id: string
           owner_id?: string
           priority?: number
+          repeat?: string | null
           title: string
         }
         Update: {
@@ -2822,6 +2824,7 @@ export type Database = {
           org_id?: string
           owner_id?: string
           priority?: number
+          repeat?: string | null
           title?: string
         }
         Relationships: [

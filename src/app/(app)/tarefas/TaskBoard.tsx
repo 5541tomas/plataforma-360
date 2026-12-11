@@ -1,10 +1,10 @@
 "use client";
 import Link from "next/link";
-import { useMemo, useState, useTransition } from "react";
+import { useEffect, useMemo, useState, useTransition } from "react";
 import { addTask, editTask, removeTask, setTaskDone } from "./actions";
 
 export type BoardTask = {
-  id: string; title: string; done: boolean; due_date: string | null; module: string; priority: number; notes: string | null;
+  id: string; title: string; done: boolean; due_date: string | null; module: string; priority: number; notes: string | null; repeat: string | null;
   deal: { id: string; title: string } | null; kr: string | null; mine: boolean;
 };
 
@@ -18,6 +18,7 @@ const FILTERS: { k: Filter; label: string }[] = [
 
 export function TaskBoard({ initial, today }: { initial: BoardTask[]; today: string }) {
   const [tasks, setTasks] = useState(initial);
+  useEffect(() => setTasks(initial), [initial]);
   const [filter, setFilter] = useState<Filter>("abertas");
   const [q, setQ] = useState("");
   const [err, setErr] = useState("");
@@ -25,6 +26,7 @@ export function TaskBoard({ initial, today }: { initial: BoardTask[]; today: str
   const [title, setTitle] = useState("");
   const [due, setDue] = useState<string | null>(today);
   const [prio, setPrio] = useState(0);
+  const [rep, setRep] = useState("");
   const [editing, setEditing] = useState<string | null>(null);
   const [open, setOpen] = useState<string | null>(null);
 
@@ -35,8 +37,8 @@ export function TaskBoard({ initial, today }: { initial: BoardTask[]; today: str
     patch(t.id, { done: !t.done });
     start(async () => { const r = await setTaskDone(t.id, !t.done); if (!r.ok) fail("Não consegui guardar: " + r.error, () => patch(t.id, { done: t.done })); });
   };
-  const save = (t: BoardTask, p: { title?: string; due_date?: string | null; priority?: number; notes?: string | null }) => {
-    const before = { title: t.title, due_date: t.due_date, priority: t.priority, notes: t.notes };
+  const save = (t: BoardTask, p: { title?: string; due_date?: string | null; priority?: number; notes?: string | null; repeat?: string | null }) => {
+    const before = { title: t.title, due_date: t.due_date, priority: t.priority, notes: t.notes, repeat: t.repeat };
     patch(t.id, p);
     start(async () => { const r = await editTask(t.id, p); if (!r.ok) fail(r.error, () => patch(t.id, before)); });
   };
@@ -49,10 +51,10 @@ export function TaskBoard({ initial, today }: { initial: BoardTask[]; today: str
   const create = () => {
     const tt = title.trim(); if (!tt) return;
     const tmp = "tmp-" + Date.now();
-    setTasks((ts) => [{ id: tmp, title: tt, done: false, due_date: due, module: "goals", priority: prio, notes: null, deal: null, kr: null, mine: true }, ...ts]);
-    setTitle(""); setPrio(0);
+    setTasks((ts) => [{ id: tmp, title: tt, done: false, due_date: due, module: "goals", priority: prio, notes: null, repeat: rep || null, deal: null, kr: null, mine: true }, ...ts]);
+    setTitle(""); setPrio(0); setRep("");
     start(async () => {
-      const r = await addTask({ title: tt, due_date: due, priority: prio });
+      const r = await addTask({ title: tt, due_date: due, priority: prio, repeat: rep || null });
       if (!r.ok) fail(r.error, () => setTasks((ts) => ts.filter((x) => x.id !== tmp)));
       else setTasks((ts) => ts.map((x) => (x.id === tmp ? { ...x, id: r.id } : x)));
     });
@@ -109,6 +111,7 @@ export function TaskBoard({ initial, today }: { initial: BoardTask[]; today: str
             <button type="button" key={l} onClick={() => setDue(v)} className={`rounded-full border px-3 py-1.5 ${due === v ? "border-accent bg-accent/10 text-accent-ink" : "border-line text-ink-2 hover:border-[#C7C7CC]"}`}>{l}</button>
           ))}
           <input type="date" aria-label="Data" value={due ?? ""} onChange={(e) => setDue(e.target.value || null)} className="rounded-full border border-line px-3 py-1 text-[13px]" />
+          <select value={rep} onChange={(e) => setRep(e.target.value)} aria-label="Repetir" className="rounded-full border border-line px-3 py-1.5 text-[13px]"><option value="">Não repete</option><option value="daily">Todos os dias</option><option value="weekly">Todas as semanas</option><option value="monthly">Todos os meses</option></select>
           <button type="button" onClick={() => setPrio(prio ? 0 : 1)} aria-pressed={prio === 1} className={`ml-auto rounded-full border px-3 py-1.5 ${prio ? "border-warn bg-warn/10 text-warn" : "border-line text-ink-2"}`}>★ Prioritária</button>
         </div>
       </form>
@@ -150,6 +153,7 @@ export function TaskBoard({ initial, today }: { initial: BoardTask[]; today: str
                         {t.deal && <Link href={`/crm/${t.deal.id}`} className="text-accent-ink hover:underline">{t.deal.title}</Link>}
                         {t.kr && <span>↳ {t.kr}</span>}
                         {!t.mine && <span>de outra pessoa</span>}
+                        {t.repeat && <span>↻ {t.repeat === "daily" ? "diária" : t.repeat === "weekly" ? "semanal" : "mensal"}</span>}
                         {t.notes && <span>📝 nota</span>}
                       </div>
                     </div>
@@ -162,6 +166,7 @@ export function TaskBoard({ initial, today }: { initial: BoardTask[]; today: str
                         <button onClick={() => save(t, { due_date: addDays(today, 1) })} className="rounded-full border border-line bg-white px-3 py-1.5">Amanhã</button>
                         <button onClick={() => save(t, { due_date: addDays(today, 7) })} className="rounded-full border border-line bg-white px-3 py-1.5">+1 semana</button>
                         <input type="date" aria-label="Data" value={t.due_date ?? ""} onChange={(e) => save(t, { due_date: e.target.value || null })} className="rounded-full border border-line bg-white px-3 py-1" />
+                        <select value={t.repeat ?? ""} onChange={(e) => save(t, { repeat: e.target.value || null })} aria-label="Repetir" className="rounded-full border border-line bg-white px-3 py-1.5"><option value="">Não repete</option><option value="daily">Todos os dias</option><option value="weekly">Todas as semanas</option><option value="monthly">Todos os meses</option></select>
                         <button onClick={() => save(t, { priority: t.priority ? 0 : 1 })} className="rounded-full border border-line bg-white px-3 py-1.5">{t.priority ? "★ Tirar prioridade" : "☆ Prioritária"}</button>
                       </>}
                       <button onClick={() => del(t)} className="ml-auto rounded-full px-3 py-1.5 text-warn hover:bg-warn/10">Apagar</button>
