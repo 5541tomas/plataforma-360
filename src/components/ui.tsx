@@ -21,8 +21,8 @@ export function PageHeader({ eyebrow, title, children }: { eyebrow?: string; tit
   return (
     <header className="flex flex-wrap items-end justify-between gap-4">
       <div className="flex flex-col gap-1.5">
-        {eyebrow && <div className="text-[13px] font-medium uppercase tracking-[0.6px] text-muted">{eyebrow}</div>}
-        <h1 className="text-[34px] font-bold tracking-[-0.8px] leading-tight">{title}</h1>
+        {eyebrow && <div className="text-[12px] font-semibold uppercase tracking-[1.4px] text-accent-ink">{eyebrow}</div>}
+        <h1 className="display text-[34px] leading-[1.1]">{title}</h1>
       </div>
       {children && <div className="flex flex-wrap items-center gap-2.5">{children}</div>}
     </header>

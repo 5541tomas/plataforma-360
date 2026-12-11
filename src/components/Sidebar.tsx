@@ -49,7 +49,7 @@ export function Sidebar({ orgName, userName, perms, ai = true }: { orgName: stri
       {/* Computador: barra lateral */}
       <nav aria-label="Navegação principal" className="hidden md:flex flex-col gap-6 border-r border-line bg-white/70 backdrop-blur px-4 py-7 w-[240px] min-h-screen sticky top-0 h-screen">
         <div className="flex items-center gap-2.5 px-2">
-          <div className="flex h-[34px] w-[34px] items-center justify-center rounded-[10px] bg-accent text-[13px] font-bold text-white">360</div>
+          <div className="flex h-[34px] w-[34px] items-center justify-center rounded-[10px] bg-gradient-to-br from-[#2B8CF0] to-[#0058B0] text-[13px] font-bold text-white shadow-[0_4px_10px_-4px_rgba(0,88,176,0.6)]">360</div>
           <div className="min-w-0">
             <div className="text-[15px] font-semibold tracking-[-0.2px] truncate">{orgName}</div>
             <div className="text-xs text-muted truncate">{userName}</div>
@@ -63,7 +63,7 @@ export function Sidebar({ orgName, userName, perms, ai = true }: { orgName: stri
           {visible.map((i) => (
             <li key={i.href}>
               <Link href={i.href} aria-current={isActive(i.href) ? "page" : undefined}
-                className={`flex items-center gap-3 rounded-[10px] px-3 py-2.5 text-sm whitespace-nowrap ${isActive(i.href) ? "bg-white font-semibold text-ink shadow-[0_1px_2px_rgba(0,0,0,0.05)]" : "text-ink-2 hover:bg-white/60"}`}>
+                className={`group relative flex items-center gap-3 rounded-[11px] px-3 py-2.5 text-sm whitespace-nowrap transition ${isActive(i.href) ? "bg-white font-semibold text-ink shadow-[0_1px_2px_rgba(16,16,24,0.06),0_6px_16px_-8px_rgba(16,16,24,0.12)] before:absolute before:left-0 before:top-2.5 before:bottom-2.5 before:w-[3px] before:rounded-full before:bg-accent" : "text-ink-2 hover:bg-white/70 hover:text-ink"}`}>
                 <Icon k={i.icon} />{i.label}
               </Link>
             </li>
