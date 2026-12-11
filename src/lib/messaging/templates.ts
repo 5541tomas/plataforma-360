@@ -47,11 +47,12 @@ export function podcastMessage(step: PodcastStepKey, g: PodcastInfo): string {
   switch (step) {
     case "c1":
       return `${hello} Fica marcada a nossa conversa para o «Conversas para Vencer»: ${dia} às ${hora}, online, com a duração de cerca de uma hora.\nNo dia envio-te o link. Se precisares de mudar alguma coisa, diz-me. Obrigado por aceitares!`;
-    case "d7":
+    case "d7": {
+      const late = (Date.parse(g.recordingAt) - Date.now()) / 864e5 < 6;
       return [
-        `${hello} Só para confirmar: a nossa conversa é daqui a uma semana, ${dia} às ${hora}. Está tudo bem para ti?`,
+        `${hello} Só para confirmar: a nossa conversa é ${late ? "daqui a poucos dias" : "daqui a uma semana"}, ${dia} às ${hora}. Está tudo bem para ti?`,
         "",
-        "Se tiveres uns minutos esta semana, gostava que pensasses em três coisas: como está o teu negócio hoje, quais são os teus objetivos comerciais para os próximos meses e o que, na tua opinião, te separa deles. Não precisas de preparar nada formal, só de refletir.",
+        `Se tiveres uns minutos ${late ? "nos próximos dias" : "esta semana"}, gostava que pensasses em três coisas: como está o teu negócio hoje, quais são os teus objetivos comerciais para os próximos meses e o que, na tua opinião, te separa deles. Não precisas de preparar nada formal, só de refletir.`,
         "",
         "Para ajudar, deixo-te dois exercícios rápidos:",
         "• Escreve numa frase o que fazes e para quem: «Ajudo [quem] a [resultado] sem [a dor que mais os incomoda]».",
@@ -59,6 +60,7 @@ export function podcastMessage(step: PodcastStepKey, g: PodcastInfo): string {
         "",
         "Traz o que descobrires. Dá muito boa conversa.",
       ].join("\n");
+    }
     case "d2":
       return [
         `${hello} Falta pouco: ${dia} às ${hora}.`,

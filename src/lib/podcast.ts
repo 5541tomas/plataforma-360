@@ -32,8 +32,14 @@ export function planMessages(recordingAt: Date, now: Date): Planned[] {
   const at = (date: string, time: string): Date => lisbonToUtc(date, time);
   const plan: Planned[] = [{ step: "c1", sendAt: now }];
   const add = (step: PodcastStep, sendAt: Date): void => { if (sendAt.getTime() > now.getTime()) plan.push({ step, sendAt }); };
-  add("d7", at(addDays(day, -7), "10:00"));
-  add("d2", at(addDays(day, -2), "10:00"));
+  const d7 = at(addDays(day, -7), "10:00"), d2 = at(addDays(day, -2), "10:00");
+  add("d7", d7);
+  // Marcada com menos de 7 dias: o aviso de «uma semana» sai no dia seguinte, se ainda houver pelo menos um dia até ao dos 2 dias
+  if (d7.getTime() <= now.getTime()) {
+    const late = at(addDays(lisbonDate(now), 1), "10:00");
+    if (late.getTime() <= d2.getTime() - 20 * 3600000) plan.push({ step: "d7", sendAt: late });
+  }
+  add("d2", d2);
   const morning = at(day, "09:00");
   if (morning.getTime() < recordingAt.getTime() - 30 * 60000) add("day", morning);
   add("p1", at(addDays(day, 1), "10:00"));
