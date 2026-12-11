@@ -4,6 +4,7 @@ import { requireModule, canWrite } from "@/lib/context";
 import { PageHeader, Empty } from "@/components/ui";
 import { googleAccess, googleConfigured, listGoogleEvents, type GoogleEvent } from "@/lib/google";
 import { lisbonDate, lisbonToUtc } from "@/lib/booking";
+import { CancelBookingButton } from "@/components/CancelBookingButton";
 import { cancelBooking, pushPodcastToGoogle } from "./actions";
 
 export const metadata = { title: "Calendário" };
@@ -124,16 +125,7 @@ export default async function CalendarioPage({ searchParams }: { searchParams: P
                 <span className={`chip ${COLOR[it.kind]}`}>{LABEL[it.kind]}</span>
                 <span className="tabular-nums text-muted">{it.allDay ? "dia todo" : `${hhmm(it.start)}–${hhmm(it.end)}`}</span>
                 {it.href ? <Link href={it.href} className="font-medium hover:text-accent-ink">{it.title}</Link> : <span className="font-medium">{it.title}</span>}
-                {write && it.bookingId && it.start.getTime() > Date.now() && (
-                  <details className="ml-auto text-xs">
-                    <summary className="cursor-pointer list-none text-muted hover:text-warn">Cancelar</summary>
-                    <form action={cancelBooking} className="mt-1 flex items-center gap-2 rounded-lg border border-line bg-card px-2 py-1.5">
-                      <input type="hidden" name="id" value={it.bookingId} />
-                      <span>Cancelar a sessão com {it.title}?</span>
-                      <button className="font-semibold text-warn">Sim, cancelar</button>
-                    </form>
-                  </details>
-                )}
+                {write && it.bookingId && it.start.getTime() > Date.now() && <CancelBookingButton id={it.bookingId} name={it.title} action={cancelBooking} />}
               </div>
             ))}</div>
           </div>
