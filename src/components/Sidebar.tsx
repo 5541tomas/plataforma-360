@@ -12,6 +12,7 @@ const icons = {
   finance: <><rect x="3" y="6" width="18" height="13" rx="3" /><path d="M3 10h18M7 15h4" /></>,
   ai: <><path d="M12 3l1.8 4.7L18.5 9.5l-4.7 1.8L12 16l-1.8-4.7L5.5 9.5l4.7-1.8z" /><path d="M19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8z" /></>,
   chat: <><path d="M4 5h16a1 1 0 011 1v10a1 1 0 01-1 1H9l-5 4v-4a1 1 0 01-1-1V6a1 1 0 011-1z" /><path d="M8 10h8M8 13h5" /></>,
+  tasks: <><rect x="4" y="4" width="16" height="16" rx="3" /><path d="M8 9h8M8 13h8M8 17h4" /></>,
   calendar: <><rect x="3.5" y="5" width="17" height="15" rx="3" /><path d="M3.5 10h17M8 3v4M16 3v4" /></>,
   crm: <><circle cx="9" cy="8" r="3.5" /><path d="M2.5 20c.8-3.5 3.4-5.5 6.5-5.5s5.7 2 6.5 5.5M16 4.5a3.5 3.5 0 010 7M18.5 14.8c1.6.8 2.6 2.6 3 5.2" /></>,
 };
@@ -19,6 +20,7 @@ const icons = {
 const items: { href: string; label: string; icon: keyof typeof icons; module?: Module }[] = [
   { href: "/", label: "Hoje", icon: "hoje" },
   { href: "/meta", label: "Meta", icon: "meta", module: "goals" },
+  { href: "/tarefas", label: "Tarefas", icon: "tasks" },
   { href: "/objetivos", label: "Objetivos", icon: "goals", module: "goals" },
   { href: "/financas", label: "Finanças", icon: "finance", module: "finance" },
   { href: "/crm", label: "CRM", icon: "crm", module: "crm" },

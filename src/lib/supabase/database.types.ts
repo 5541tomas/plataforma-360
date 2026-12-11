@@ -2787,8 +2787,10 @@ export type Database = {
           id: string
           key_result_id: string | null
           module: Database["p360"]["Enums"]["app_module"]
+          notes: string | null
           org_id: string
           owner_id: string
+          priority: number
           title: string
         }
         ComputedFields: never
@@ -2801,8 +2803,10 @@ export type Database = {
           id?: string
           key_result_id?: string | null
           module?: Database["p360"]["Enums"]["app_module"]
+          notes?: string | null
           org_id: string
           owner_id?: string
+          priority?: number
           title: string
         }
         Update: {
@@ -2814,8 +2818,10 @@ export type Database = {
           id?: string
           key_result_id?: string | null
           module?: Database["p360"]["Enums"]["app_module"]
+          notes?: string | null
           org_id?: string
           owner_id?: string
+          priority?: number
           title?: string
         }
         Relationships: [
