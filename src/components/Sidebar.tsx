@@ -11,6 +11,7 @@ const icons = {
   goals: <><circle cx="12" cy="12" r="9" /><circle cx="12" cy="12" r="5" /><circle cx="12" cy="12" r="1.5" /></>,
   finance: <><rect x="3" y="6" width="18" height="13" rx="3" /><path d="M3 10h18M7 15h4" /></>,
   ai: <><path d="M12 3l1.8 4.7L18.5 9.5l-4.7 1.8L12 16l-1.8-4.7L5.5 9.5l4.7-1.8z" /><path d="M19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8z" /></>,
+  calendar: <><rect x="3.5" y="5" width="17" height="15" rx="3" /><path d="M3.5 10h17M8 3v4M16 3v4" /></>,
   crm: <><circle cx="9" cy="8" r="3.5" /><path d="M2.5 20c.8-3.5 3.4-5.5 6.5-5.5s5.7 2 6.5 5.5M16 4.5a3.5 3.5 0 010 7M18.5 14.8c1.6.8 2.6 2.6 3 5.2" /></>,
 };
 
@@ -20,6 +21,7 @@ const items: { href: string; label: string; icon: keyof typeof icons; module?: M
   { href: "/objetivos", label: "Objetivos", icon: "goals", module: "goals" },
   { href: "/financas", label: "Finanças", icon: "finance", module: "finance" },
   { href: "/crm", label: "CRM", icon: "crm", module: "crm" },
+  { href: "/crm/calendario", label: "Calendário", icon: "calendar", module: "crm" },
   { href: "/revisao", label: "Revisões", icon: "review" },
   { href: "/assistente", label: "Assistente IA", icon: "ai" },
 ];
@@ -33,7 +35,7 @@ export function Sidebar({ orgName, userName, perms, ai = true }: { orgName: stri
   const [sheet, setSheet] = useState(false);
   useEffect(() => setSheet(false), [path]);
   const visible = items.filter((i) => (!i.module || perms[i.module] !== "none") && (ai || i.href !== "/assistente"));
-  const isActive = (h: string) => (h === "/" ? path === "/" : path.startsWith(h));
+  const isActive = (h: string) => (h === "/" ? path === "/" : h === "/crm" ? path.startsWith("/crm") && !path.startsWith("/crm/calendario") : path.startsWith(h));
   const search = () => window.dispatchEvent(new Event("open-palette"));
   const Icon = ({ k, size = 18 }: { k: keyof typeof icons; size?: number }) => <svg aria-hidden="true" width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round">{icons[k]}</svg>;
   const tabItems = visible.filter((i) => tabs.includes(i.href));
