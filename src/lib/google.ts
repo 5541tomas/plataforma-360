@@ -168,3 +168,60 @@ export async function syncGoogle(supabase: DB, orgId: string, userId: string): P
   await supabase.from("integrations").update({ last_sync_at: new Date().toISOString() }).eq("org_id", orgId).eq("user_id", userId).eq("provider", "google");
   return inserted;
 }
+
+/** Token de acesso válido da conta Google do utilizador (renova-o se tiver expirado); null se a conta não estiver ligada */
+export async function googleAccess(supabase: DB, orgId: string, userId: string): Promise<string | null> {
+  const { data: integ } = await supabase.from("integrations").select("*").eq("org_id", orgId).eq("user_id", userId).eq("provider", "google").maybeSingle();
+  if (!integ?.refresh_token) return null;
+  const valid = integ.access_token && integ.expires_at && new Date(integ.expires_at).getTime() >= Date.now() + 60_000;
+  if (valid) return integ.access_token as string;
+  const t = await refresh(integ.refresh_token);
+  await supabase.from("integrations").update({ access_token: t.access_token, expires_at: new Date(Date.now() + t.expires_in * 1000).toISOString() })
+    .eq("org_id", orgId).eq("user_id", userId).eq("provider", "google");
+  return t.access_token;
+}
+
+export type GoogleEvent = { readonly id: string; readonly title: string; readonly start: string; readonly end: string; readonly allDay: boolean };
+type RawEvent = { id: string; summary?: string; status?: string; start?: { dateTime?: string; date?: string }; end?: { dateTime?: string; date?: string } };
+
+/** Eventos do calendário principal entre duas datas (já sem os cancelados) */
+export async function listGoogleEvents(token: string, from: Date, to: Date): Promise<GoogleEvent[]> {
+  const url = `https://www.googleapis.com/calendar/v3/calendars/primary/events?singleEvents=true&orderBy=startTime&maxResults=250&timeMin=${encodeURIComponent(from.toISOString())}&timeMax=${encodeURIComponent(to.toISOString())}`;
+  const r = await fetch(url, { headers: { Authorization: `Bearer ${token}` }, cache: "no-store" });
+  if (!r.ok) throw new Error(await googleError(r, url));
+  const j = (await r.json()) as { items?: RawEvent[] };
+  const out: GoogleEvent[] = [];
+  for (const e of j.items ?? []) {
+    if (e.status === "cancelled") continue;
+    const start = e.start?.dateTime ?? e.start?.date, end = e.end?.dateTime ?? e.end?.date;
+    if (!start || !end) continue;
+    out.push({ id: e.id, title: e.summary ?? "(sem título)", start, end, allDay: !e.start?.dateTime });
+  }
+  return out;
+}
+
+/** Cria (ou atualiza, se já houver id) o evento da gravação de um convidado; devolve o id do evento */
+export async function saveGuestEvent(token: string, eventId: string | null, g: { name: string; phone: string; email: string | null; startsAt: Date }): Promise<string> {
+  const end = new Date(g.startsAt.getTime() + 60 * 60000);
+  const body = {
+    summary: `Podcast · Conversas para Vencer · ${g.name}`,
+    description: [`Convidado: ${g.name}`, `Telemóvel: ${g.phone}`, g.email ? `Email: ${g.email}` : null, "", "Link da chamada: enviar no dia da gravação."].filter((l): l is string => l !== null).join("\n"),
+    start: { dateTime: g.startsAt.toISOString() }, end: { dateTime: end.toISOString() }, reminders: { useDefault: true },
+  };
+  const base = "https://www.googleapis.com/calendar/v3/calendars/primary/events";
+  const headers = { Authorization: `Bearer ${token}`, "Content-Type": "application/json" };
+  if (eventId) {
+    const r = await fetch(`${base}/${encodeURIComponent(eventId)}`, { method: "PATCH", headers, body: JSON.stringify(body) });
+    if (r.ok) return eventId;
+    if (r.status !== 404 && r.status !== 410) throw new Error(await googleError(r, base));
+  }
+  const r = await fetch(base, { method: "POST", headers, body: JSON.stringify(body) });
+  if (!r.ok) throw new Error(await googleError(r, base));
+  return ((await r.json()) as { id: string }).id;
+}
+
+export async function deleteGoogleEvent(token: string, eventId: string): Promise<void> {
+  const url = `https://www.googleapis.com/calendar/v3/calendars/primary/events/${encodeURIComponent(eventId)}`;
+  const r = await fetch(url, { method: "DELETE", headers: { Authorization: `Bearer ${token}` } });
+  if (!r.ok && r.status !== 404 && r.status !== 410) throw new Error(await googleError(r, url));
+}

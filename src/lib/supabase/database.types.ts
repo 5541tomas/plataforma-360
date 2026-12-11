@@ -2058,6 +2058,7 @@ export type Database = {
           contact_id: string | null
           created_at: string
           email: string | null
+          google_event_id: string | null
           id: string
           name: string
           org_id: string
@@ -2070,6 +2071,7 @@ export type Database = {
           contact_id?: string | null
           created_at?: string
           email?: string | null
+          google_event_id?: string | null
           id?: string
           name: string
           org_id: string
@@ -2081,6 +2083,7 @@ export type Database = {
           contact_id?: string | null
           created_at?: string
           email?: string | null
+          google_event_id?: string | null
           id?: string
           name?: string
           org_id?: string

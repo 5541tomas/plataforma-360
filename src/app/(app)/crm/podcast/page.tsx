@@ -12,7 +12,7 @@ const local = (iso: string) => new Intl.DateTimeFormat("sv-SE", { timeZone: "Eur
 const ST: Record<string, string> = { pending: "bg-accent-soft text-accent-ink", sent: "bg-good-soft text-[#1E6B30]", skipped: "bg-[#F2F2F5] text-muted", failed: "bg-warn-soft text-warn" };
 const STL: Record<string, string> = { pending: "agendada", sent: "enviada", skipped: "não enviada", failed: "falhou" };
 
-export default async function PodcastPage({ searchParams }: { searchParams: Promise<{ erro?: string }> }) {
+export default async function PodcastPage({ searchParams }: { searchParams: Promise<{ erro?: string; aviso?: string }> }) {
   const ctx = await requireModule("crm");
   const write = canWrite(ctx, "crm");
   const sp = await searchParams;
@@ -32,6 +32,7 @@ export default async function PodcastPage({ searchParams }: { searchParams: Prom
       <PageHeader title="Podcast · Conversas para Vencer" />
       <p className="-mt-2 max-w-[760px] text-sm text-muted">Insere cada convidado com a data da gravação. As mensagens de WhatsApp saem sozinhas (antes e depois), entre as 9h e as 21h. O link da chamada continuas a enviá-lo tu, no dia.</p>
       {!waOk && <p className="rounded-xl bg-warn-soft px-4 py-3 text-sm text-warn">O WhatsApp não está ligado neste servidor, por isso nada sai. Liga-o em Definições.</p>}
+      {sp.aviso && <p className="rounded-xl bg-warn-soft px-4 py-3 text-sm text-warn">{sp.aviso}</p>}
       {sp.erro && <p role="alert" className="rounded-xl bg-warn-soft px-4 py-3 text-sm text-warn">{sp.erro}</p>}
 
       {write && (

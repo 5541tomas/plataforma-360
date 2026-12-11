@@ -11,6 +11,7 @@ const TABS = [
   { href: "/crm/automacoes", label: "Automações" },
   { href: "/crm/lead-magnets", label: "Lead magnets" },
   { href: "/crm/agenda", label: "Agenda" },
+  { href: "/crm/calendario", label: "Calendário" },
   { href: "/crm/eventos", label: "Eventos" },
   { href: "/crm/podcast", label: "Podcast" },
   { href: "/crm/clientes", label: "Testemunhos" },
