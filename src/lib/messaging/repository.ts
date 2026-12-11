@@ -8,6 +8,7 @@ import { anonClient } from "@/lib/supabase/anon";
 import type { Json } from "@/lib/json";
 
 export type ClaimedMessage = { readonly id: string; readonly to: string; readonly body: string };
+export type ClaimedPodcast = { readonly id: string; readonly step: string; readonly to: string; readonly name: string; readonly recordingAt: string; readonly contactId: string | null };
 export type ClaimedBooking = {
   readonly id: string; readonly kind: "confirmation" | "reminder"; readonly name: string; readonly phone: string;
   readonly startsAt: string; readonly meetUrl: string | null; readonly contactId: string | null; readonly dealId: string | null;
@@ -28,6 +29,12 @@ function toBooking(v: unknown): ClaimedBooking | null {
   const kind = v.kind === "confirmation" || v.kind === "reminder" ? v.kind : null;
   if (!id || !phone || !startsAt || !kind) return null;
   return { id, kind, name: name ?? "", phone, startsAt, meetUrl: text(v.meet_url), contactId: text(v.contact_id), dealId: text(v.deal_id) };
+}
+
+function toPodcast(v: unknown): ClaimedPodcast | null {
+  if (!isRecord(v)) return null;
+  const id = text(v.id), step = text(v.step), to = text(v.to), name = text(v.name), recordingAt = text(v.recording_at);
+  return id && step && to && name && recordingAt ? { id, step, to, name, recordingAt, contactId: text(v.contact_id) } : null;
 }
 
 const list = <T>(v: unknown, parse: (x: unknown) => T | null): T[] =>
@@ -61,6 +68,13 @@ export const messagingRepo = {
   /** O email do guia de um pedido (a mensagem pendente na fila) */
   async claimGuideMail(responseId: string): Promise<unknown> {
     return rpc("public_magnet_guide_mail", { p_rid: responseId });
+  },
+  /** Mensagens do podcast que já podem sair (cada uma é reclamada uma única vez) */
+  async claimPodcast(secret: string, limit: number): Promise<ClaimedPodcast[]> {
+    return list(await rpc("podcast_claim_due", { p_secret: secret, p_limit: limit }), toPodcast);
+  },
+  async podcastResult(secret: string, id: string, error: string | null): Promise<void> {
+    await rpc("podcast_result", { p_secret: secret, p_id: id, p_error: error });
   },
   async claimBookings(secret: string, bookingId: string | null): Promise<{ orgName: string; items: ClaimedBooking[] }> {
     const d = await rpc("wa_bookings_claim", { p_secret: secret, p_booking: bookingId });

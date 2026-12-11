@@ -2053,6 +2053,110 @@ export type Database = {
           },
         ]
       }
+      podcast_guests: {
+        Row: {
+          contact_id: string | null
+          created_at: string
+          email: string | null
+          id: string
+          name: string
+          org_id: string
+          phone: string
+          recording_at: string
+          status: string
+        }
+        ComputedFields: never
+        Insert: {
+          contact_id?: string | null
+          created_at?: string
+          email?: string | null
+          id?: string
+          name: string
+          org_id: string
+          phone: string
+          recording_at: string
+          status?: string
+        }
+        Update: {
+          contact_id?: string | null
+          created_at?: string
+          email?: string | null
+          id?: string
+          name?: string
+          org_id?: string
+          phone?: string
+          recording_at?: string
+          status?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "podcast_guests_contact_id_fkey"
+            columns: ["contact_id"]
+            isOneToOne: false
+            referencedRelation: "contacts"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "podcast_guests_org_id_fkey"
+            columns: ["org_id"]
+            isOneToOne: false
+            referencedRelation: "organizations"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      podcast_messages: {
+        Row: {
+          attempts: number
+          error: string | null
+          guest_id: string
+          id: string
+          org_id: string
+          send_at: string
+          sent_at: string | null
+          status: string
+          step: string
+        }
+        ComputedFields: never
+        Insert: {
+          attempts?: number
+          error?: string | null
+          guest_id: string
+          id?: string
+          org_id: string
+          send_at: string
+          sent_at?: string | null
+          status?: string
+          step: string
+        }
+        Update: {
+          attempts?: number
+          error?: string | null
+          guest_id?: string
+          id?: string
+          org_id?: string
+          send_at?: string
+          sent_at?: string | null
+          status?: string
+          step?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "podcast_messages_guest_id_fkey"
+            columns: ["guest_id"]
+            isOneToOne: false
+            referencedRelation: "podcast_guests"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "podcast_messages_org_id_fkey"
+            columns: ["org_id"]
+            isOneToOne: false
+            referencedRelation: "organizations"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       products: {
         Row: {
           active: boolean
@@ -3417,6 +3521,14 @@ export type Database = {
       org_of_secret: { Args: { p_secret: string }; Returns: string }
       org_vat: { Args: { p_org: string }; Returns: number }
       owner_alert_email: { Args: { p_org: string }; Returns: string }
+      podcast_claim_due: {
+        Args: { p_limit?: number; p_secret: string }
+        Returns: Json
+      }
+      podcast_result: {
+        Args: { p_error?: string; p_id: string; p_secret: string }
+        Returns: undefined
+      }
       proposal_mark_paid: {
         Args: {
           p_amount: number

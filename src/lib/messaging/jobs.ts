@@ -7,7 +7,7 @@ import { errorText } from "./domain";
 import { channelReady } from "./registry";
 import { messagingRepo, type ClaimedBooking } from "./repository";
 import { send } from "./service";
-import { bookingConfirmation, bookingReminder } from "./templates";
+import { bookingConfirmation, bookingReminder, podcastMessage, type PodcastStepKey } from "./templates";
 
 export type JobReport = { readonly sent: number; readonly failed: number; readonly errors: readonly string[] };
 const EMPTY: JobReport = { sent: 0, failed: 0, errors: [] };
@@ -62,6 +62,26 @@ export async function runScheduledMessages(secret: string, now: Date): Promise<J
   for (const m of await messagingRepo.claimDueSequenceMessages(secret, 20)) {
     const r = await send({ channel: "whatsapp", to: m.to, text: m.body });
     try { await messagingRepo.outboxResult(secret, m.id, r.ok ? null : r.error); }
+    catch (e) { report = merge(report, { sent: 0, failed: 0, errors: [errorText(e, "Erro ao registar o envio")] }); }
+    report = merge(report, r.ok ? { sent: 1, failed: 0, errors: [] } : { sent: 0, failed: 1, errors: [r.error] });
+  }
+  return report;
+}
+
+const PODCAST_STEPS: readonly string[] = ["c1", "d7", "d2", "day", "p1", "p3", "p7", "p14", "p21"];
+const isPodcastStep = (s: string): s is PodcastStepKey => PODCAST_STEPS.includes(s);
+
+/**
+ * Corre a cada minuto: envia as mensagens do podcast «Conversas para Vencer» que já estão na hora.
+ * Só dentro do horário de envio (9h–21h, Lisboa); fora dele ficam à espera da manhã seguinte.
+ */
+export async function runPodcastMessages(secret: string, now: Date): Promise<JobReport> {
+  if (!channelReady("whatsapp") || !withinSendingHours(now)) return EMPTY;
+  let report = EMPTY;
+  for (const m of await messagingRepo.claimPodcast(secret, 20)) {
+    if (!isPodcastStep(m.step)) { await messagingRepo.podcastResult(secret, m.id, "Mensagem desconhecida"); continue; }
+    const r = await send({ channel: "whatsapp", to: m.to, text: podcastMessage(m.step, { name: m.name, recordingAt: m.recordingAt }) });
+    try { await messagingRepo.podcastResult(secret, m.id, r.ok ? null : r.error); }
     catch (e) { report = merge(report, { sent: 0, failed: 0, errors: [errorText(e, "Erro ao registar o envio")] }); }
     report = merge(report, r.ok ? { sent: 1, failed: 0, errors: [] } : { sent: 0, failed: 1, errors: [r.error] });
   }
