@@ -14,9 +14,9 @@ const EMPTY: JobReport = { sent: 0, failed: 0, errors: [] };
 const merge = (a: JobReport, b: JobReport): JobReport => ({ sent: a.sent + b.sent, failed: a.failed + b.failed, errors: [...a.errors, ...b.errors].slice(0, 10) });
 
 /** Horas em que o WhatsApp automático pode sair (hora de Lisboa): nada de mensagens à noite */
-export function withinSendingHours(now: Date): boolean {
+export function withinSendingHours(now: Date, from = 9, to = 21): boolean {
   const h = Number(new Intl.DateTimeFormat("en-GB", { timeZone: "Europe/Lisbon", hour: "numeric", hour12: false }).format(now));
-  return h >= 9 && h < 21;
+  return h >= from && h < to;
 }
 
 /** Logo a seguir ao pedido de um lead magnet: envia o guia por WhatsApp para o número que a pessoa deixou */
@@ -76,7 +76,8 @@ const isPodcastStep = (s: string): s is PodcastStepKey => PODCAST_STEPS.includes
  * Só dentro do horário de envio (9h–21h, Lisboa); fora dele ficam à espera da manhã seguinte.
  */
 export async function runPodcastMessages(secret: string, now: Date): Promise<JobReport> {
-  if (!channelReady("whatsapp") || !withinSendingHours(now)) return EMPTY;
+  // Janela mais larga (8h–23h): a confirmação é pedida por ti ao marcar e não deve esperar pela manhã seguinte
+  if (!channelReady("whatsapp") || !withinSendingHours(now, 8, 23)) return EMPTY;
   let report = EMPTY;
   for (const m of await messagingRepo.claimPodcast(secret, 20)) {
     if (!isPodcastStep(m.step)) { await messagingRepo.podcastResult(secret, m.id, "Mensagem desconhecida"); continue; }
