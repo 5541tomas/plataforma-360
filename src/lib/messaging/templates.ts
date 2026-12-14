@@ -88,7 +88,11 @@ export function podcastMessage(step: PodcastStepKey, g: PodcastInfo): string {
         "E quando disserem «está caro», em vez de baixares o preço, retira alguma coisa do que está incluído.",
       ].join("\n");
     case "p7":
-      return `${hello} Muitos negócios só procuram clientes quando estão sem trabalho, e depois vivem em montanha-russa. A solução é um ritmo mínimo, mesmo nas semanas cheias: 5 mensagens por semana a contactos antigos, só para saber como estão, e pedir uma recomendação no fim de cada trabalho bem feito: «Conheces mais alguém que esteja a passar pelo mesmo?». Experimenta esta semana.`;
+      return [
+        `${hello} Muitos negócios só procuram clientes quando estão sem trabalho, e depois vivem em montanha-russa. A solução é um ritmo mínimo, mesmo nas semanas cheias: 5 mensagens por semana a contactos antigos, só para saber como estão, e pedir uma recomendação no fim de cada trabalho bem feito: «Conheces mais alguém que esteja a passar pelo mesmo?». Experimenta esta semana.`,
+        "",
+        "E já que falamos de recomendações, deixo-te o meu pedido: conheces alguém que gostasses de ver no «Conversas para Vencer»? Um empresário ou profissional com uma boa história para contar. Se te lembrares de alguém, diz-me o nome e, se puderes, apresenta-nos. Ajuda-me muito!",
+      ].join("\n");
     case "p14":
       return [
         `${hello} Duas ideias para organizares as vendas.`,
