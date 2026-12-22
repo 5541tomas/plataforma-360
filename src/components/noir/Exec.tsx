@@ -1,4 +1,5 @@
 import { Fragment } from "react";
+import { ec } from "./case";
 import type { Landing } from "@/lib/landing";
 import { R } from "./Noir";
 
@@ -80,9 +81,9 @@ export function ExecHero({ h, x, form, proof }: { h: Landing["hero"]; x: NonNull
   return (
     <section className="ex-hero nr-pad"><div className="nr-wrap ex-grid">
       <div className="ex-top">
-        {h.badge && <p className="nr-badge">{h.badge}</p>}
-        <p className="nr-eyebrow nr-kicker">{h.eyebrow}</p>
-        <h1 className={`ex-h1 ${(h.lines.join(" ") + h.accent).length > 34 ? "long" : ""}`}>{h.lines.map((l, i) => <Fragment key={i}>{l}{i < h.lines.length - 1 ? " " : ""}</Fragment>)}<em>{h.accent}</em></h1>
+        {h.badge && <p className="nr-badge">{ec(h.badge)}</p>}
+        <p className="nr-eyebrow nr-kicker">{ec(h.eyebrow)}</p>
+        <h1 className={`ex-h1 ${(h.lines.join(" ") + h.accent).length > 34 ? "long" : ""}`}>{ec(h.lines.join(" "))} <em>{h.accent}</em></h1>
         <p className="nr-lead"><R t={h.lead} /></p>
         {h.bullets?.length ? <ul className="nr-bullets">{h.bullets.map((b, i) => <li key={i}>{b}</li>)}</ul> : null}
       </div>
@@ -98,7 +99,7 @@ export function ExecHero({ h, x, form, proof }: { h: Landing["hero"]; x: NonNull
 export function ExecStages({ s }: { s: NonNullable<NonNullable<Landing["exec"]>["stages"]> }) {
   return (
     <section className="ex-light ex-sec nr-pad"><div className="nr-wrap">
-      <p className="nr-eyebrow">{s.eyebrow}</p>
+      <p className="nr-eyebrow">{ec(s.eyebrow)}</p>
       <h2 className="ex-h2">{s.title} <em>{s.accent}</em></h2>
       {s.intro && <p className="ex-intro"><R t={s.intro} /></p>}
       <div className="ex-stages">{s.cols.map((c) => (
@@ -112,12 +113,12 @@ export function ExecStages({ s }: { s: NonNullable<NonNullable<Landing["exec"]>[
 export function ExecErrors({ l, href, cta }: { l: NonNullable<Landing["list"]>; href: string; cta: string }) {
   return (
     <section className="ex-light ex-sec nr-pad" style={{ paddingTop: 0 }}><div className="nr-wrap">
-      <p className="nr-eyebrow">OS 7 ERROS</p>
+      <p className="nr-eyebrow">Os 7 erros</p>
       <h2 className="ex-h2">{l.title.charAt(0) + l.title.slice(1).toLowerCase()} <em>{l.accent}</em></h2>
       {l.intro && <p className="ex-intro">{l.intro}</p>}
       <div className="ex-errors">
         {l.items.map((it, i) => <article key={i} className="ex-err"><span className="n">{String(i + 1).padStart(2, "0")}</span><h3>{it.t}</h3><p>{it.d}</p></article>)}
-        <a className="ex-err cta" href={href} style={{ textDecoration: "none" }}><span className="nr-eyebrow">QUANTOS SÃO TEUS?</span><h3>O guia mostra como corrigir cada um, com a tua equipa.</h3><span className="nr-cta" style={{ minHeight: 52 }}><span>{cta}</span><span className="arw">→</span></span></a>
+        <a className="ex-err cta" href={href} style={{ textDecoration: "none" }}><span className="nr-eyebrow">Quantos são teus?</span><h3>O guia mostra como corrigir cada um, com a tua equipa.</h3><span className="nr-cta" style={{ minHeight: 52 }}><span>{cta}</span><span className="arw">→</span></span></a>
       </div>
     </div></section>
   );
@@ -126,7 +127,7 @@ export function ExecErrors({ l, href, cta }: { l: NonNullable<Landing["list"]>; 
 export function ExecNumbers({ n }: { n: NonNullable<NonNullable<Landing["exec"]>["numbers"]> }) {
   return (
     <section className="ex-dark ex-sec nr-pad"><div className="nr-wrap">
-      <p className="nr-eyebrow">{n.eyebrow}</p>
+      <p className="nr-eyebrow">{ec(n.eyebrow)}</p>
       <h2 className="ex-h2">{n.title} <em>{n.accent}</em></h2>
       <div className="ex-nums">
         <div className="ex-num"><b>{n.before[0]}</b><span>{n.before[1]}</span></div>

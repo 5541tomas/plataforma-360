@@ -1,5 +1,6 @@
 "use client";
 import { useRef, useState } from "react";
+import { ec } from "./case";
 import { safeSubmit } from "./safe-submit";
 
 /** Formulário do guia em 2 passos: 1) nome + email (o guia sai logo por email); 2) WhatsApp e área (opcionais, mas ajudam). */
@@ -33,10 +34,10 @@ export function GuideForm({ org, slug, areas, consent, cta, note, submit, error,
         {!one && <label className="nr-field">{form?.areaLabel ?? "O que fazes"} (opcional)<select name="area" defaultValue=""><option value="">{form?.areaPlaceholder ?? "Escolhe a tua área"}</option>{areas.map((a) => <option key={a}>{a}</option>)}</select></label>}
       </div>
       {one && <label className="nr-check"><input type="checkbox" name="consent" checked={ok} onChange={(e) => setOk(e.target.checked)} /><span>{consent} <a href="#privacidade">Política de privacidade</a>.</span></label>}
-      {one ? <button className="nr-cta" aria-disabled={!(step1 && phoneOk)} disabled={sending}><span>{sending ? "A ENVIAR…" : cta}</span><span className="arw">→</span></button>
+      {one ? <button className="nr-cta" aria-disabled={!(step1 && phoneOk)} disabled={sending}><span>{sending ? "A enviar…" : ec(cta)}</span><span className="arw">→</span></button>
         : step === 1
-        ? <button type="button" onClick={next} className="nr-cta" aria-disabled={!step1}><span>CONTINUAR</span><span className="arw">→</span></button>
-        : <button className="nr-cta" aria-disabled={!phoneOk} disabled={sending}><span>{sending ? "A ENVIAR…" : cta}</span><span className="arw">→</span></button>}
+        ? <button type="button" onClick={next} className="nr-cta" aria-disabled={!step1}><span>Continuar</span><span className="arw">→</span></button>
+        : <button className="nr-cta" aria-disabled={!phoneOk} disabled={sending}><span>{sending ? "A enviar…" : ec(cta)}</span><span className="arw">→</span></button>}
       {one && !(step1 && phoneOk) && <p className="nr-hint">Preenche nome, email e WhatsApp e aceita receber mensagens para continuar.</p>}
       {step === 1 && !one && !step1 && <p className="nr-hint">Escreve o teu nome e email, e aceita receber mensagens para continuar.</p>}
       {step === 2 && !one && <p className="nr-note" style={{ marginTop: 12 }}>O guia segue para <b className="nr-b">{email.trim()}</b> e para o teu WhatsApp. <button type="button" className="nr-back" onClick={() => setStep(1)}>Alterar</button></p>}

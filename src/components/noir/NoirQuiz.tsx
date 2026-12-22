@@ -1,5 +1,6 @@
 "use client";
 import { useState } from "react";
+import { ec } from "./case";
 import { safeSubmit } from "./safe-submit";
 import type { QuizConfig } from "@/lib/magnets";
 
@@ -17,7 +18,7 @@ export function NoirQuiz({ cfg, org, slug, areas, consent, cta, note, submit, er
   if (step === -1) return (
     <div id="teste" className="nr-card">
       <div className="nr-stats"><div><b>{n}</b><span>perguntas</span></div><div><b>{cfg.minutes ?? 2}</b><span>minutos</span></div><div><b>1</b><span>verdade</span></div></div>
-      <button className="nr-cta" onClick={() => setStep(0)}><span>{cta}</span><span className="arw">→</span></button>
+      <button className="nr-cta" onClick={() => setStep(0)}><span>{ec(cta)}</span><span className="arw">→</span></button>
       {note && <p className="nr-note">{note}</p>}
     </div>
   );
@@ -37,7 +38,7 @@ export function NoirQuiz({ cfg, org, slug, areas, consent, cta, note, submit, er
   }
   return (
     <form id="teste" className="nr-card" action={async (fd) => { if (!valid) return; setSending(true); await safeSubmit(submit, fd); setSending(false); }}>
-      <p className="nr-eyebrow" style={{ marginBottom: 10 }}>RESULTADO PRONTO</p>
+      <p className="nr-eyebrow" style={{ marginBottom: 10 }}>Resultado pronto</p>
       <h2 className="nr-q-title">Para onde te mando o resultado e o guia?</h2>
       {error && <p className="nr-err" role="alert">{error}</p>}
       <input type="hidden" name="org" value={org} /><input type="hidden" name="slug" value={slug} /><input type="hidden" name="answers" value={JSON.stringify(answers)} /><input type="hidden" name="utm" value={utm ?? "{}"} />
@@ -50,7 +51,7 @@ export function NoirQuiz({ cfg, org, slug, areas, consent, cta, note, submit, er
         <label className="nr-field">O teu email (opcional)<input name="email" type="email" autoComplete="email" placeholder="recebes lá o guia e o resultado" /></label>
       </div>
       <label className="nr-check"><input type="checkbox" name="consent" checked={ok} onChange={(e) => setOk(e.target.checked)} /><span>{consent} <a href="#privacidade">Política de privacidade</a>.</span></label>
-      <button className="nr-cta" aria-disabled={!valid} disabled={sending}><span>{sending ? "A CALCULAR…" : "VER O MEU RESULTADO"}</span><span className="arw">→</span></button>
+      <button className="nr-cta" aria-disabled={!valid} disabled={sending}><span>{sending ? "A calcular…" : "Ver o meu resultado"}</span><span className="arw">→</span></button>
       {!valid && <p className="nr-hint">Nome, WhatsApp e consentimento para veres o resultado.</p>}
       <button type="button" className="nr-back" onClick={() => setStep(n - 1)}>← Rever respostas</button>
     </form>

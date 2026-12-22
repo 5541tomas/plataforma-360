@@ -1,10 +1,11 @@
 import { Fragment } from "react";
+import { ec } from "./case";
 import localFont from "next/font/local";
 import type { Landing, Rich } from "@/lib/landing";
 
 // Fontes guardadas no projeto: a compilação não depende dos servidores do Google
 const sans = localFont({ variable: "--nr-sans", display: "swap", src: [{ path: "../../fonts/Poppins-normal-300.woff2", weight: "300", style: "normal" }, { path: "../../fonts/Poppins-normal-400.woff2", weight: "400", style: "normal" }, { path: "../../fonts/Poppins-normal-500.woff2", weight: "500", style: "normal" }, { path: "../../fonts/Poppins-normal-600.woff2", weight: "600", style: "normal" }, { path: "../../fonts/Poppins-normal-700.woff2", weight: "700", style: "normal" }, { path: "../../fonts/Poppins-normal-800.woff2", weight: "800", style: "normal" }, { path: "../../fonts/Poppins-normal-900.woff2", weight: "900", style: "normal" }] });
-const serif = localFont({ variable: "--nr-serif", display: "swap", src: [{ path: "../../fonts/Playfair-normal.woff2", weight: "700 800", style: "normal" }, { path: "../../fonts/Playfair-italic.woff2", weight: "700 800", style: "italic" }] });
+const serif = localFont({ variable: "--nr-serif", display: "swap", src: [{ path: "../../fonts/Playfair-normal.woff2", weight: "400 900", style: "normal" }, { path: "../../fonts/Playfair-italic.woff2", weight: "400 900", style: "italic" }] });
 
 /** **negrito** e *destaque dourado* */
 export function R({ t }: { t: Rich }) {
@@ -207,6 +208,35 @@ a[href="#privacidade"]{display:inline-block;padding:14px 6px;margin:-14px -6px}
 }
 @media (prefers-reduced-motion:reduce){.nr-book{animation:none}.nr-sticky{transition:none}}
 @media (prefers-reduced-motion:reduce){.nr-ticker-row{animation:none}.nr-cta,.nr-pages img,.nr-b-opt{transition:none}}
+
+/* ===== Estilo editorial: títulos em serifa leve, frases normais, botões arredondados, cartões de linha fina ===== */
+.nr .nr-h1,.nr .nr-h2,.nr .st-h1,.nr .fc-h1,.nr .ps-h1,.nr .ps-h2,.nr .ed-h1,.nr .ed-h2,.nr .nr-deliv h2,.nr .nr-final h2{font-family:var(--nr-serif),"Playfair Display",Georgia,serif;font-weight:500;letter-spacing:-.015em;line-height:1.08;text-transform:none}
+.nr .nr-h1{font-size:clamp(2.3rem,5.2vw,4.4rem);line-height:1.06}.nr .nr-h1.long{font-size:clamp(2rem,4.2vw,3.5rem);line-height:1.1}
+.nr .st-h1{font-size:clamp(2.2rem,4.4vw,3.6rem);line-height:1.06}.nr .fc-h1{line-height:1.08}
+.nr .nr-h2{font-size:clamp(1.9rem,4vw,3.2rem);line-height:1.1}
+.nr .nr-h1 .nr-accent,.nr .nr-h2 .nr-accent,.nr .st-h1 em,.nr .fc-h1 em,.nr .ps-h1 em,.nr .ps-h2 em,.nr .ed-h1 em,.nr .ed-h2 em{font-style:italic;font-weight:500;letter-spacing:-.01em}
+.nr .st-h1 em,.nr .fc-h1 em{display:inline}
+.nr .nr-eyebrow,.nr .ed-kick{font-size:14px;font-weight:500;letter-spacing:.02em;text-transform:none}
+.nr .nr-kicker:before{width:28px}
+.nr .nr-badge{border-radius:999px;font-size:12px;font-weight:600;letter-spacing:.04em;padding:7px 15px;text-transform:none}
+.nr .nr-logo{display:inline-flex;flex-direction:column;gap:2px;font-family:var(--nr-serif),Georgia,serif;font-weight:600;font-size:21px;letter-spacing:0;line-height:1.1}
+.nr .nr-logo small{font-family:var(--nr-sans),sans-serif;font-weight:400;font-size:11px;letter-spacing:.04em;color:var(--muted)}
+.nr .nr-cta{border-radius:999px;font-weight:600;font-size:15px;letter-spacing:.01em;min-height:58px;padding:0 28px}
+.nr .nr-cta:hover{letter-spacing:.01em;background:var(--gold2)}
+.nr .nr-cta[aria-disabled=true],.nr .nr-cta:disabled{letter-spacing:.01em}
+.nr .ps-btn{border-radius:999px;font-weight:600;letter-spacing:.01em;font-size:15px}
+.nr .nr-card,.nr .st .nr-card,.nr .fc .nr-card{border:1px solid rgba(201,165,92,.38);border-radius:10px}
+.nr .nr-t{border-radius:8px;border:1px solid #2A2A2A;border-top:1px solid #2A2A2A;background:#101010}
+.nr .nr-t:before{color:rgba(201,165,92,.3)}
+.nr .nr-t span{font-weight:500;letter-spacing:.01em;text-transform:none;font-size:13px;color:var(--gold)}
+.nr .st-by,.nr .fc-trust{border-radius:10px;border-color:#2A2A2A}
+.nr.ed .nr-t{background:#fff;border-color:#E2DACB}
+.nr .ex-h1{font-family:var(--nr-serif),"Playfair Display",Georgia,serif;font-weight:500;letter-spacing:-.015em;line-height:1.08;font-size:clamp(2.1rem,4.4vw,3.8rem)}
+.nr .ex-h1.long{font-size:clamp(1.9rem,3.8vw,3.2rem)}
+.nr .ex-h1 em{display:inline;font-weight:500;letter-spacing:-.01em}
+.nr .nr-field{font-size:13px;font-weight:500;letter-spacing:.02em;text-transform:none}
+.nr .nr-ed{font-size:12px;letter-spacing:.04em;font-weight:400}
+.nr .nr-chip{border-radius:999px;letter-spacing:.04em;text-transform:none;font-weight:500}
 `;
 
 export function NoirShell({ l, children, skin }: { l: Pick<Landing, "brand" | "edition" | "privacy">; children: React.ReactNode; skin?: string }) {
@@ -214,7 +244,7 @@ export function NoirShell({ l, children, skin }: { l: Pick<Landing, "brand" | "e
   return (
     <div className={`nr ${skin ?? ""} ${sans.variable} ${serif.variable}`}>
       <style dangerouslySetInnerHTML={{ __html: CSS }} />
-      <header className="nr-head nr-pad"><div className="nr-wrap"><span className="nr-logo">{l.brand}<span style={{ color: "var(--gold)" }}>.</span></span>{l.edition && <span className="nr-ed">{l.edition}</span>}</div></header>
+      <header className="nr-head nr-pad"><div className="nr-wrap"><span className="nr-logo"><span>{ec(l.brand).replace(/\b(\w)(\w*)/g, (_m, a: string, b: string) => a + b.toLowerCase())}<span style={{ color: "var(--gold)" }}>.</span></span><small>Estratégia &amp; Crescimento</small></span>{l.edition && <span className="nr-ed">{ec(l.edition)}</span>}</div></header>
       {children}
       <footer className="nr-foot nr-pad"><div className="nr-wrap"><span>© {year} {l.brand.replace(/\b(\w)(\w*)/g, (_m, a: string, b: string) => a + b.toLowerCase())} · Estratégia &amp; Crescimento</span><span>Os teus dados servem só para te enviar o que pediste e conteúdos relacionados. · <a href="#privacidade">Política de privacidade</a></span></div></footer>
       {l.privacy && <Privacy p={l.privacy} />}
@@ -227,9 +257,9 @@ export function NoirHero({ h, children }: { h: Landing["hero"]; children?: React
     <section className="nr-hero nr-pad">
       {h.photo && <><img className="nr-hero-img" src={h.photo} alt="" /><div className="nr-hero-shade" /></>}
       <div className="nr-wrap nr-hero-copy">
-        {h.badge && <p className="nr-badge">{h.badge}</p>}
-        <p className="nr-eyebrow nr-kicker">{h.eyebrow}</p>
-        <h1 className={`nr-h1 ${(h.lines.join(" ") + h.accent).length > 34 ? "long" : ""}`}>{h.lines.map((x, i) => <Fragment key={i}>{x}<br /></Fragment>)}<span className="nr-accent">{h.accent}</span></h1>
+        {h.badge && <p className="nr-badge">{ec(h.badge)}</p>}
+        <p className="nr-eyebrow nr-kicker">{ec(h.eyebrow)}</p>
+        <h1 className={`nr-h1 ${(h.lines.join(" ") + h.accent).length > 34 ? "long" : ""}`}>{ec(h.lines.join(" "))} <span className="nr-accent">{h.accent}</span></h1>
         <p className="nr-lead"><R t={h.lead} /></p>
         {h.bullets?.length ? <ul className="nr-bullets">{h.bullets.map((b, i) => <li key={i}>{b}</li>)}</ul> : null}
         {children}

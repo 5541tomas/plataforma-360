@@ -1,6 +1,7 @@
 import { Fragment } from "react";
 import type { Landing } from "@/lib/landing";
 import { NoirBook, R } from "./Noir";
+import { ec } from "./case";
 import { ExecNumbers, ExecStages, ExecStyles } from "./Exec";
 
 /**
@@ -204,7 +205,7 @@ export function LayoutStyles() { return <><ExecStyles /><style dangerouslySetInn
 
 const firstName = (l: Landing) => { const f = l.about?.first ?? l.brand.split(" ")[0]; return f.charAt(0) + f.slice(1).toLowerCase(); };
 const points = (l: Landing) => l.hero.bullets?.length ? l.hero.bullets : (l.list?.items ?? []).slice(0, 3).map((i) => i.t);
-const Lines = ({ lines }: { lines: string[] }) => <>{lines.map((x, i) => <Fragment key={i}>{x}{i < lines.length - 1 ? " " : ""}</Fragment>)}</>;
+const Lines = ({ lines }: { lines: string[] }) => <>{ec(lines.join(" "))}{" "}</>;
 /** Frases de título em maiúsculas ficam melhor em serifa com maiúscula só no início */
 const KEEP = /^(PME|PT|IRS|IVA|CRM|TVDE|€.*|\d.*)$/;
 const soft = (s: string) => /[a-zà-ú]/.test(s) ? s : s.split(" ").map((w) => KEEP.test(w.replace(/[«».,!?:]/g, "")) ? w : w.toLowerCase()).join(" ");
@@ -226,7 +227,7 @@ export function EditorialPage({ l, title, form, proof, anchor, isQuiz }: LayoutP
         <div className="ed-mast"><span>N.º 01 · {h.badge ?? (isQuiz ? "Diagnóstico" : "Guia gratuito")}</span><span>{(() => { const d = new Date(); return `Edição de ${MONTHS[d.getMonth()]} ${d.getFullYear()}`; })()}</span></div>
         <div className="ed-grid">
           <div>
-            <p className="ed-kick">{h.eyebrow}</p>
+            <p className="ed-kick">{ec(h.eyebrow)}</p>
             <h1 className="ed-h1">{sentence(h.lines)} <em>{h.accent}</em></h1>
             <p className="ed-lead"><R t={h.lead} /></p>
             <ul className="ed-points">{points(l).map((p, i) => <li key={i}><span>{["i.", "ii.", "iii.", "iv."][i] ?? `${i + 1}.`}</span>{p}</li>)}</ul>
@@ -250,7 +251,7 @@ export function EditorialPage({ l, title, form, proof, anchor, isQuiz }: LayoutP
       {l.exec?.numbers && <ExecNumbers n={l.exec.numbers} />}
       {l.deliverables && (
         <section className="ed-deliv ed-sec nr-pad"><div className="nr-wrap">
-          <div><p className="ed-kick">{l.deliverables.eyebrow}</p><h2 className="ed-h2">{l.deliverables.title} <em>{l.deliverables.accent}</em></h2>
+          <div><p className="ed-kick">{ec(l.deliverables.eyebrow)}</p><h2 className="ed-h2">{l.deliverables.title} <em>{l.deliverables.accent}</em></h2>
             <ul>{l.deliverables.items.map((x) => <li key={x}>{x}</li>)}</ul></div>
           {l.deliverables.images?.length ? <div className="ed-pages">{l.deliverables.images.map((im) => <img key={im.src} src={im.src} alt={im.alt} />)}</div> : <div className="ed-pages"><Cover l={l} title={title} size={260} /></div>}
         </div></section>
@@ -258,7 +259,7 @@ export function EditorialPage({ l, title, form, proof, anchor, isQuiz }: LayoutP
       {l.about && (
         <section className="ed-about ed-sec nr-pad"><div className="nr-wrap">
           {l.about.photo && <figure><img src={l.about.photo} alt={`${l.about.first} ${l.about.last}`} /><figcaption>{firstName(l)} {l.about.last.replace(/\.$/, "")}</figcaption></figure>}
-          <div><p className="ed-kick">{l.about.eyebrow}</p>
+          <div><p className="ed-kick">{ec(l.about.eyebrow)}</p>
             {l.about.paragraphs.map((p, i) => <p key={i}><R t={p} /></p>)}
             {l.about.quote && <p className="ed-quote">{l.about.quote[0]} {l.about.quote[1]}</p>}
           </div>
@@ -282,7 +283,7 @@ export function FocusPage({ l, title, form, proof, isQuiz }: LayoutProps) {
     <>
       <section className="fc nr-pad"><div className="fc-in">
         {h.badge && <p className="nr-badge">{h.badge}</p>}
-        <p className="nr-eyebrow">{h.eyebrow}</p>
+        <p className="nr-eyebrow">{ec(h.eyebrow)}</p>
         <h1 className="fc-h1"><Lines lines={h.lines} /><em>{h.accent}</em></h1>
         <p className="fc-lead"><R t={h.lead} /></p>
         {!isQuiz && <ul className="fc-ticks">{points(l).map((p) => <li key={p}>{p}</li>)}</ul>}
@@ -320,7 +321,7 @@ export function PersonalPage({ l, title, form, proof, anchor, isQuiz }: LayoutPr
         {photo && <div className="ps-photo"><img src={photo} alt={`${name} ${l.about?.last.replace(/\.$/, "") ?? ""}`} /><div className="ps-cap"><b>{name} {l.about?.last.replace(/\.$/, "")}</b><span>Estratégia &amp; Crescimento</span></div></div>}
         <div className="ps-copy nr-pad">
           <p className="ps-hi">Olá, sou o {name}.</p>
-          <p className="nr-eyebrow" style={{ marginBottom: 18 }}>{h.eyebrow}</p>
+          <p className="nr-eyebrow" style={{ marginBottom: 18 }}>{ec(h.eyebrow)}</p>
           <h1 className="ps-h1">{sentence(h.lines)} <em>{h.accent}</em></h1>
           <p className="ps-lead"><R t={h.lead} /></p>
           {form}
@@ -360,7 +361,7 @@ export function ShortPage({ l, title, form, proof }: LayoutProps) {
   return (
     <section className="st nr-pad"><div className="st-in">
       <div>
-        <p className="nr-eyebrow">{h.eyebrow}</p>
+        <p className="nr-eyebrow">{ec(h.eyebrow)}</p>
         <h1 className="st-h1"><Lines lines={h.lines} /><em>{h.accent}</em></h1>
         <p className="st-lead"><R t={h.lead} /></p>
         {form}
