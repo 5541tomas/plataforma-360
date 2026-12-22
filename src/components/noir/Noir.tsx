@@ -178,9 +178,11 @@ const CSS = `
 .nr-proof-count{font-size:12px;letter-spacing:2.5px;color:var(--muted);text-transform:uppercase;font-weight:600}
 .nr-proof-count b{color:var(--gold);font-size:15px}
 .nr-proof-list{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:16px}
-.nr-t{border-left:2px solid var(--gold);padding:4px 0 4px 18px}
-.nr-t p{margin:0 0 10px;font-family:var(--nr-serif),Georgia,serif;font-style:italic;font-size:1.02rem;line-height:1.45;color:#E8E8E8}
-.nr-t span{font-size:11px;letter-spacing:1.5px;color:var(--muted);text-transform:uppercase;font-weight:600}
+.nr-t{position:relative;text-align:left;display:flex;flex-direction:column;justify-content:space-between;gap:14px;border:1px solid rgba(201,165,92,.2);border-top:2px solid var(--gold);background:linear-gradient(180deg,rgba(201,165,92,.07),rgba(255,255,255,.015));padding:22px 22px 18px}
+.nr-t:before{content:"\\201C";position:absolute;top:-4px;right:16px;font-family:var(--nr-serif),Georgia,serif;font-size:64px;line-height:1;color:rgba(201,165,92,.35)}
+.nr-t p{margin:0;font-family:var(--nr-serif),Georgia,serif;font-style:italic;font-size:1.02rem;line-height:1.5;color:#EDEDED}
+.nr-t span{font-size:11px;letter-spacing:1.5px;color:var(--gold);text-transform:uppercase;font-weight:700;line-height:1.5}
+.nr-proof-list>.nr-t:last-child:nth-child(odd){grid-column:1/-1}
 /* Barra fixa no telemóvel */
 .nr-sticky{position:fixed;left:0;right:0;bottom:0;z-index:60;padding:10px 14px calc(10px + env(safe-area-inset-bottom,0px));background:rgba(8,8,8,.92);backdrop-filter:blur(10px);border-top:1px solid var(--line);transform:translateY(110%);transition:transform .3s ease;display:none}
 .nr-sticky.on{transform:none}
