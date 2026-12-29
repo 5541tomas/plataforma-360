@@ -1,4 +1,5 @@
 "use client";
+import { checkPhone } from "@/lib/phone";
 import { useState } from "react";
 import { ec } from "./case";
 import { safeSubmit } from "./safe-submit";
@@ -13,7 +14,7 @@ export function NoirQuiz({ cfg, org, slug, areas, consent, cta, note, submit, er
   const [step, setStep] = useState(error && initial?.length === n ? n : 0);
   const [name, setName] = useState(""), [phone, setPhone] = useState(""), [ok, setOk] = useState(false), [sending, setSending] = useState(false);
   const pick = (i: number, a: number) => { const next = [...answers]; next[i] = a; setAnswers(next); setTimeout(() => setStep(i + 1), 220); };
-  const valid = name.trim().length > 1 && phone.replace(/\D/g, "").length >= 9 && ok && answers.length === n;
+  const valid = name.trim().length > 1 && checkPhone(phone).ok && ok && answers.length === n;
 
   if (step === -1) return (
     <div id="teste" className="nr-card">
@@ -48,6 +49,7 @@ export function NoirQuiz({ cfg, org, slug, areas, consent, cta, note, submit, er
         {form?.company && <label className="nr-field">A tua empresa (opcional)<input name="company" value={company} onChange={(e) => setCompany(e.target.value)} autoComplete="organization" placeholder="Nome da empresa" /></label>}
         <label className="nr-field">{form?.areaLabel ?? "O que fazes"} (opcional)<select name="area" defaultValue=""><option value="">{form?.areaPlaceholder ?? "Escolhe a tua área"}</option>{areas.map((a) => <option key={a}>{a}</option>)}</select></label>
         <label className="nr-field">O teu WhatsApp<input name="phone" type="tel" inputMode="tel" value={phone} onChange={(e) => setPhone(e.target.value)} autoComplete="tel" placeholder="912 345 678" /></label>
+        {phone.trim() && (() => { const c = checkPhone(phone); return <p className="nr-hint" role="status">{c.ok ? `✓ Vamos enviar para o WhatsApp ${c.formatted}. Está certo?` : c.hint}</p>; })()}
         <label className="nr-field">O teu email (opcional)<input name="email" type="email" autoComplete="email" placeholder="recebes lá o guia e o resultado" /></label>
       </div>
       <label className="nr-check"><input type="checkbox" name="consent" checked={ok} onChange={(e) => setOk(e.target.checked)} /><span>{consent} <a href="#privacidade">Política de privacidade</a>.</span></label>

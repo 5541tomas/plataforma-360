@@ -2,6 +2,7 @@
 import { useRef, useState } from "react";
 import { ec } from "./case";
 import { safeSubmit } from "./safe-submit";
+import { checkPhone } from "@/lib/phone";
 
 /** Formulário do guia em 2 passos: 1) nome + email (o guia sai logo por email); 2) WhatsApp e área (opcionais, mas ajudam). */
 export function GuideForm({ org, slug, areas, consent, cta, note, submit, error, utm, form, oneStep }: { org: string; slug: string; areas: string[]; consent: string; cta: string; note?: string; submit: (fd: FormData) => Promise<void>; error?: string; utm?: string; form?: { company?: boolean; areaLabel?: string; areaPlaceholder?: string }; oneStep?: boolean }) {
@@ -9,10 +10,10 @@ export function GuideForm({ org, slug, areas, consent, cta, note, submit, error,
   const [step, setStep] = useState<1 | 2>(1);
   const [name, setName] = useState(""), [company, setCompany] = useState(""), [email, setEmail] = useState(""), [phone, setPhone] = useState(""), [ok, setOk] = useState(false), [sending, setSending] = useState(false);
   const phoneRef = useRef<HTMLInputElement>(null);
-  const digits = phone.replace(/\D/g, "");
   const emailOk = /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email.trim());
   const step1 = name.trim().length > 1 && emailOk && ok;
-  const phoneOk = digits.length >= 9;
+  const pc = checkPhone(phone);
+  const phoneOk = pc.ok;
   const next = () => { if (!step1) return; setStep(2); setTimeout(() => phoneRef.current?.focus(), 50); };
   return (
     <form id="guia" noValidate className="nr-card" onKeyDown={(e) => { if (e.key === "Enter" && step === 1 && (e.target as HTMLElement).tagName === "INPUT") { e.preventDefault(); next(); } }}
@@ -41,7 +42,8 @@ export function GuideForm({ org, slug, areas, consent, cta, note, submit, error,
       {one && !(step1 && phoneOk) && <p className="nr-hint">Preenche nome, email e WhatsApp e aceita receber mensagens para continuar.</p>}
       {step === 1 && !one && !step1 && <p className="nr-hint">Escreve o teu nome e email, e aceita receber mensagens para continuar.</p>}
       {step === 2 && !one && <p className="nr-note" style={{ marginTop: 12 }}>O guia segue para <b className="nr-b">{email.trim()}</b> e para o teu WhatsApp. <button type="button" className="nr-back" onClick={() => setStep(1)}>Alterar</button></p>}
-      {step === 2 && !one && !phoneOk && <p className="nr-hint">{digits.length ? "Esse número parece incompleto." : "Escreve o teu WhatsApp para receberes o guia."}</p>}
+      {(step === 2 || one) && pc.ok && <p className="nr-note" style={{ marginTop: 10 }}>✓ Vamos enviar para o WhatsApp <b className="nr-b">{pc.formatted}</b>. Está certo?</p>}
+      {step === 2 && !one && !phoneOk && <p className="nr-hint">{!pc.ok ? pc.hint : ""}</p>}
       {(step === 1 || one) && <p className="nr-note" style={{ marginTop: 10, opacity: .85 }}>✓ Grátis · ✓ Sem spam · ✓ Chega ao teu email e WhatsApp em 1 minuto</p>}
       {note && (step === 1 || one) && <p className="nr-note">{note}</p>}
     </form>
