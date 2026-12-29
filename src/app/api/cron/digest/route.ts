@@ -22,6 +22,9 @@ export async function POST(req: Request) {
   if (d.meetings.length) { L.push(`REUNIÕES HOJE (${d.meetings.length})`); d.meetings.forEach((m) => L.push(`• ${m.time} — ${m.name}${m.notes ? ` («${m.notes.slice(0, 80)}»)` : ""}`)); L.push(""); }
   if (d.queue) L.push(`MENSAGENS POR APROVAR: ${d.queue} → ${base}/crm/automacoes`, "");
   if (d.tasks.length) { L.push(`TAREFAS (${d.tasks_total})`); d.tasks.forEach((t) => L.push(`• ${t.late ? "[atrasada] " : ""}${t.title}`)); if (d.tasks_total > d.tasks.length) L.push(`• … e mais ${d.tasks_total - d.tasks.length}`); L.push(""); }
+  const { data: stale } = await anonClient().rpc("stale_leads", { p_secret: secret });
+  const staleLeads = (Array.isArray(stale) ? stale : []) as { name: string; phone: string | null; hours: number }[];
+  if (staleLeads.length) { L.push(`LEADS SEM CONTACTO HÁ MAIS DE 1 DIA (${staleLeads.length})`); staleLeads.forEach((s) => L.push(`• ${s.name}${s.phone ? ` (${s.phone})` : ""} — há ${Math.floor(s.hours / 24)} dia(s)`)); L.push(`Ver o pipeline: ${base}/crm`, ""); }
   if (d.proposals_viewed.length) { L.push("PROPOSTAS ABERTAS NAS ÚLTIMAS 24H — LIGA HOJE"); d.proposals_viewed.forEach((p) => L.push(`• Proposta ${p.number} (${p.views}×)`)); L.push(""); }
   if (d.hot.length) { L.push("LEADS QUENTES"); d.hot.forEach((h) => L.push(`• ${h.name} — pontuação ${h.score}`)); L.push(""); }
   // Testes de variantes: avisa quando uma está claramente à frente ou atrás (não muda nada sozinho)

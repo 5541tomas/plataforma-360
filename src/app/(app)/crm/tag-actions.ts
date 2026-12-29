@@ -1,5 +1,6 @@
 "use server";
 import { revalidatePath } from "next/cache";
+import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { requireModule } from "@/lib/context";
 
@@ -44,4 +45,44 @@ export async function renameTagEverywhere(from: string, to: string) {
   }
   revalidatePath("/crm/contactos");
   return { ok: true as const };
+}
+
+/** Junta ou tira uma etiqueta a vários contactos de uma vez */
+export async function bulkTags(fd: FormData) {
+  const ctx = await requireModule("crm", "write");
+  const supabase = await createClient();
+  const ids = fd.getAll("ids").map(String).filter(Boolean).slice(0, 500);
+  const tag = clean(String(fd.get("tag") ?? ""));
+  const back = String(fd.get("back") ?? "/crm/contactos");
+  const target = back.startsWith("/crm/contactos") ? back : "/crm/contactos";
+  if (!ids.length || !tag) return redirect(target);
+  const remove = fd.get("mode") === "remove";
+  const { data } = await supabase.from("contacts").select("id, tags").eq("org_id", ctx.org.id).in("id", ids);
+  for (const c of data ?? []) {
+    const cur = c.tags ?? [];
+    const next = remove ? cur.filter((t) => t.toLowerCase() !== tag.toLowerCase()) : cur.some((t) => t.toLowerCase() === tag.toLowerCase()) ? cur : [...cur, tag].slice(0, 25);
+    if (next.length !== cur.length) await supabase.from("contacts").update({ tags: next }).eq("id", c.id);
+  }
+  revalidatePath("/crm/contactos");
+  redirect(target);
+}
+
+/** Guarda os filtros atuais da lista de contactos como vista */
+export async function saveView(fd: FormData) {
+  const ctx = await requireModule("crm", "write");
+  const name = String(fd.get("name") ?? "").trim().slice(0, 40);
+  const query = String(fd.get("query") ?? "").slice(0, 300);
+  if (!name) return redirect(`/crm/contactos${query ? `?${query}` : ""}`);
+  const supabase = await createClient();
+  await supabase.from("saved_views").insert({ org_id: ctx.org.id, name, query });
+  revalidatePath("/crm/contactos");
+  redirect(`/crm/contactos${query ? `?${query}` : ""}`);
+}
+
+export async function deleteView(fd: FormData) {
+  const ctx = await requireModule("crm", "write");
+  const supabase = await createClient();
+  await supabase.from("saved_views").delete().eq("id", String(fd.get("id"))).eq("org_id", ctx.org.id);
+  revalidatePath("/crm/contactos");
+  redirect("/crm/contactos");
 }

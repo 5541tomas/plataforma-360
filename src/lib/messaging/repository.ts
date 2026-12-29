@@ -49,8 +49,8 @@ async function rpc<F extends FnName>(fn: F, args: RpcArgs<F>): Promise<unknown> 
 
 export const messagingRepo = {
   /** Evento do webhook do OpenWA (mensagem recebida/enviada, estado de entrega) */
-  async inbound(secret: string, event: string, data: Json): Promise<void> {
-    await rpc("wa_inbound", { p_secret: secret, p_event: event, p_data: data });
+  async inbound(secret: string, event: string, data: Json): Promise<unknown> {
+    return rpc("wa_inbound", { p_secret: secret, p_event: event, p_data: data });
   },
 
   /** A mensagem do guia que o pedido deixou na fila (só nas 3 horas a seguir ao pedido) */

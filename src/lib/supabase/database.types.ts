@@ -1861,6 +1861,36 @@ export type Database = {
           },
         ]
       }
+      ops_state: {
+        Row: {
+          key: string
+          org_id: string
+          updated_at: string
+          value: NonNullable<Json>
+        }
+        ComputedFields: never
+        Insert: {
+          key: string
+          org_id: string
+          updated_at?: string
+          value?: NonNullable<Json>
+        }
+        Update: {
+          key?: string
+          org_id?: string
+          updated_at?: string
+          value?: NonNullable<Json>
+        }
+        Relationships: [
+          {
+            foreignKeyName: "ops_state_org_id_fkey"
+            columns: ["org_id"]
+            isOneToOne: false
+            referencedRelation: "organizations"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       organizations: {
         Row: {
           about: string | null
@@ -2612,6 +2642,39 @@ export type Database = {
             columns: ["rule_id"]
             isOneToOne: false
             referencedRelation: "automation_rules"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      saved_views: {
+        Row: {
+          created_at: string
+          id: string
+          name: string
+          org_id: string
+          query: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          id?: string
+          name: string
+          org_id: string
+          query?: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          name?: string
+          org_id?: string
+          query?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "saved_views_org_id_fkey"
+            columns: ["org_id"]
+            isOneToOne: false
+            referencedRelation: "organizations"
             referencedColumns: ["id"]
           },
         ]
@@ -3738,6 +3801,7 @@ export type Database = {
         }
         Returns: Json
       }
+      stale_leads: { Args: { p_secret: string }; Returns: Json }
       sync_receivables: { Args: { p_org: string }; Returns: undefined }
       track_email: {
         Args: { p_outbox: string; p_type: string }
@@ -3757,6 +3821,7 @@ export type Database = {
         Args: { p_limit?: number; p_secret: string }
         Returns: Json
       }
+      wa_health: { Args: { p_ok: boolean; p_secret: string }; Returns: Json }
       wa_inbound: {
         Args: { p_data: Json; p_event: string; p_secret: string }
         Returns: Json

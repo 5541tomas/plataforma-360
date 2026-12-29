@@ -1,4 +1,6 @@
 import { messagingRepo } from "@/lib/messaging/repository";
+import { after } from "next/server";
+import { notifyReply } from "@/lib/ops-alerts";
 import { parseEnvelope, validSignature, webhookSecret } from "@/lib/messaging/webhook";
 
 export const dynamic = "force-dynamic";
@@ -13,7 +15,9 @@ export async function POST(req: Request): Promise<Response> {
   const env = parseEnvelope(raw);
   if (!env) return new Response("bad payload", { status: 400 });
   try {
-    await messagingRepo.inbound(internal, env.event, env.data);
+    const result = await messagingRepo.inbound(internal, env.event, env.data);
+    const base = process.env.NEXT_PUBLIC_SITE_URL || new URL(req.url).origin;
+    after(() => notifyReply(result, base).catch(() => {}));
   } catch (e) {
     // 500 faz o OpenWA tentar outra vez mais tarde
     return new Response(e instanceof Error ? e.message : "error", { status: 500 });
