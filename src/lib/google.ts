@@ -7,6 +7,7 @@ export const GOOGLE_SCOPES = [
   "https://www.googleapis.com/auth/gmail.readonly",
   "https://www.googleapis.com/auth/calendar.readonly",
   "https://www.googleapis.com/auth/calendar.events",
+  "https://www.googleapis.com/auth/tasks",
 ];
 const clientId = () => (process.env.GOOGLE_CLIENT_ID ?? "").trim().replace(/^["']|["']$/g, "");
 const clientSecret = () => (process.env.GOOGLE_CLIENT_SECRET ?? "").trim().replace(/^["']|["']$/g, "");
@@ -56,7 +57,7 @@ export async function refresh(refreshToken: string) {
 export async function googleError(r: Response, url: string) {
   const j = (await r.json().catch(() => ({}))) as { error?: { message?: string; status?: string; errors?: { reason?: string }[]; details?: { reason?: string }[] } };
   const reason = j.error?.errors?.[0]?.reason ?? j.error?.details?.[0]?.reason ?? j.error?.status ?? "";
-  const api = url.includes("gmail") ? "Gmail API" : url.includes("calendar") ? "Google Calendar API" : "API do Google";
+  const api = url.includes("gmail") ? "Gmail API" : url.includes("calendar") ? "Google Calendar API" : url.includes("tasks") ? "Google Tasks API" : "API do Google";
   if (/accessNotConfigured|SERVICE_DISABLED|disabled/i.test(reason + (j.error?.message ?? ""))) return `A ${api} não está ativada no projeto da Google Cloud. Vai a APIs e serviços → Biblioteca, procura “${api}” e carrega em Ativar. Depois espera 2 minutos e sincroniza de novo.`;
   if (/insufficient|ACCESS_TOKEN_SCOPE_INSUFFICIENT|PERMISSION_DENIED/i.test(reason + (j.error?.message ?? ""))) return `A ligação não tem permissão para a ${api}. Em Definições, desliga a conta Google e volta a ligar, aceitando todas as permissões.`;
   return `Erro do Google (${r.status}) ao sincronizar com a ${api}${j.error?.message ? `: ${j.error.message}` : ""}.`;

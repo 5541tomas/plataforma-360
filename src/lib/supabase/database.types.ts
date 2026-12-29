@@ -1336,6 +1336,10 @@ export type Database = {
           org_id: string
           provider: string
           refresh_token: string | null
+          tasks_error: string | null
+          tasks_list_id: string | null
+          tasks_lock: string | null
+          tasks_synced_at: string | null
           user_id: string
         }
         ComputedFields: never
@@ -1350,6 +1354,10 @@ export type Database = {
           org_id: string
           provider: string
           refresh_token?: string | null
+          tasks_error?: string | null
+          tasks_list_id?: string | null
+          tasks_lock?: string | null
+          tasks_synced_at?: string | null
           user_id?: string
         }
         Update: {
@@ -1363,6 +1371,10 @@ export type Database = {
           org_id?: string
           provider?: string
           refresh_token?: string | null
+          tasks_error?: string | null
+          tasks_list_id?: string | null
+          tasks_lock?: string | null
+          tasks_synced_at?: string | null
           user_id?: string
         }
         Relationships: [
@@ -2784,6 +2796,8 @@ export type Database = {
           done: boolean
           done_at: string | null
           due_date: string | null
+          gtask_id: string | null
+          gtask_updated: string | null
           id: string
           key_result_id: string | null
           module: Database["p360"]["Enums"]["app_module"]
@@ -2801,6 +2815,8 @@ export type Database = {
           done?: boolean
           done_at?: string | null
           due_date?: string | null
+          gtask_id?: string | null
+          gtask_updated?: string | null
           id?: string
           key_result_id?: string | null
           module?: Database["p360"]["Enums"]["app_module"]
@@ -2817,6 +2833,8 @@ export type Database = {
           done?: boolean
           done_at?: string | null
           due_date?: string | null
+          gtask_id?: string | null
+          gtask_updated?: string | null
           id?: string
           key_result_id?: string | null
           module?: Database["p360"]["Enums"]["app_module"]

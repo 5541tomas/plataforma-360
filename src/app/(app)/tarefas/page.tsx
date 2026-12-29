@@ -2,6 +2,7 @@ import { createClient } from "@/lib/supabase/server";
 import { getContext } from "@/lib/context";
 import { today } from "@/lib/format";
 import { PageHeader } from "@/components/ui";
+import { GoogleSync } from "./GoogleSync";
 import { TaskBoard, type BoardTask } from "./TaskBoard";
 
 export const metadata = { title: "Tarefas" };
@@ -15,6 +16,7 @@ export default async function TarefasPage() {
     .eq("org_id", ctx.org.id)
     .or(`done.eq.false,done_at.gte.${since}`)
     .order("due_date", { nullsFirst: false }).limit(500);
+  const { data: gi } = await supabase.from("integrations").select("refresh_token, tasks_error").eq("org_id", ctx.org.id).eq("user_id", ctx.userId).eq("provider", "google").maybeSingle();
   const rows = data ?? [];
   const dealIds = [...new Set(rows.map((r) => r.deal_id).filter((x): x is string => !!x))];
   const krIds = [...new Set(rows.map((r) => r.key_result_id).filter((x): x is string => !!x))];
@@ -32,6 +34,7 @@ export default async function TarefasPage() {
   return (
     <div className="flex flex-col gap-6">
       <PageHeader eyebrow="Trabalho" title="Tarefas" />
+      <GoogleSync connected={!!gi?.refresh_token} error={gi?.tasks_error ?? null} />
       <TaskBoard initial={tasks} today={today()} />
     </div>
   );
