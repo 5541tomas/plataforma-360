@@ -17,24 +17,23 @@ export type AppContext = {
 /** Utilizador autenticado + organização ativa + permissões. Redireciona se faltar algo. */
 export const getContext = cache(async (): Promise<AppContext> => {
   const supabase = await createClient();
-  const { data: { user } } = await supabase.auth.getUser();
-  if (!user) redirect("/login");
+  const { data: claimsData } = await supabase.auth.getClaims();
+  const claims = claimsData?.claims;
+  if (!claims?.sub) redirect("/login");
+  const userId = claims.sub, email = typeof claims.email === "string" ? claims.email : "";
 
-  const { data: member } = await supabase
-    .from("members")
-    .select("role, perm_goals, perm_finance, perm_crm, organizations(id, name)")
-    .eq("user_id", user.id)
-    .order("created_at")
-    .limit(1)
-    .maybeSingle();
+  // membro e perfil em paralelo (antes eram 3 viagens seguidas à base de dados)
+  const [{ data: member }, { data: profile }] = await Promise.all([
+    supabase.from("members").select("role, perm_goals, perm_finance, perm_crm, organizations(id, name)")
+      .eq("user_id", userId).order("created_at").limit(1).maybeSingle(),
+    supabase.from("profiles").select("full_name").eq("id", userId).maybeSingle(),
+  ]);
   if (!member) redirect("/onboarding");
-
-  const { data: profile } = await supabase.from("profiles").select("full_name").eq("id", user.id).maybeSingle();
   const org = member.organizations;
   return {
-    userId: user.id,
-    email: user.email ?? "",
-    name: profile?.full_name ?? user.email ?? "",
+    userId,
+    email,
+    name: profile?.full_name ?? email,
     org,
     role: member.role,
     perms: { goals: member.perm_goals, finance: member.perm_finance, crm: member.perm_crm },
