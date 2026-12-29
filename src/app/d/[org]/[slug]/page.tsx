@@ -1,4 +1,5 @@
 import { rpcArgs } from "@/lib/supabase/rpc";
+import { cache } from "react";
 import { cookies, headers } from "next/headers";
 import { notFound } from "next/navigation";
 import { anonClient } from "@/lib/supabase/anon";
@@ -17,12 +18,14 @@ import { NoirQuiz } from "@/components/noir/NoirQuiz";
 import { EditorialPage, FocusPage, LayoutStyles, PersonalPage, ShortPage } from "@/components/noir/Layouts";
 
 export const dynamic = "force-dynamic";
+/** Uma só chamada por pedido: o título da página e a página usam o mesmo resultado */
+const peekMagnet = cache((org: string, slug: string) => anonClient().rpc("public_magnet_peek", { p_org: org, p_slug: slug }));
 type MBase = { title: string; subtitle: string | null; org: string; author: string; proof?: { testimonials: string | null; count: number } };
 type M = MBase & ({ kind: "guide"; config: Landing } | { kind: "quiz" | "ebook"; config: QuizConfig & { content?: string; landing?: Landing } });
 
 export async function generateMetadata({ params }: { params: Promise<{ org: string; slug: string }> }) {
   const { org, slug } = await params;
-  const { data } = await anonClient().rpc("public_magnet_peek", { p_org: org, p_slug: slug });
+  const { data } = await peekMagnet(org, slug);
   const m = data as { title: string; subtitle: string | null; author: string; config?: { intro?: string } } | null;
   if (!m) return { title: "Página indisponível" };
   const h = await headers();
@@ -37,7 +40,7 @@ export default async function MagnetPage({ params, searchParams }: { params: Pro
   const u = utmFrom(sp);
   // Testes: link fixo (?v=c, anúncios) > a variante que a pessoa já viu (cookie) > divisão inteligente pelas que convertem melhor
   const jar = await cookies();
-  const peek = await anonClient().rpc("public_magnet_peek", { p_org: org, p_slug: slug });
+  const peek = await peekMagnet(org, slug);
   const pc = (peek.data as { id?: string; kind?: string; config?: Landing & { landing?: Landing }; variants?: Variant[] | null } | null);
   const vs = pc?.variants ?? [];
   let abKey = `nr_ab_${slug.replace(/[^a-z0-9-]/gi, "")}`, variant = "A";

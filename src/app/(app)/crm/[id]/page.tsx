@@ -32,22 +32,18 @@ export default async function DealPage({ params, searchParams }: { params: Promi
   const { data: dealRow } = await supabase.from("v_deals").select("*").eq("id", id).eq("org_id", ctx.org.id).maybeSingle();
   const deal = withRequired(dealRow, ["id", "pipeline_id", "stage_id", "stage_name", "title"]);
   if (!deal) notFound();
-  const { data: proposals } = await supabase.from("proposals").select("id, number, title, total, status, recurring, created_at, public_token, views, last_viewed_at, accepted_name, accepted_at, paid_at, paid_amount, payment_claimed_at, payment_claimed_method").eq("deal_id", id).order("created_at", { ascending: false });
-  const [{ data: stages }, { data: acts }, { data: contact }, { data: tasks }] = await Promise.all([
+  const hh = await headers();
+  const base = process.env.NEXT_PUBLIC_SITE_URL || `${hh.get("x-forwarded-proto") ?? "https"}://${hh.get("host")}`;
+  const won = deal.status === "won";
+  // tudo o que depende do negócio corre ao mesmo tempo (antes: 4 rondas seguidas)
+  const [{ data: proposals }, { data: stages }, { data: acts }, { data: contact }, { data: tasks }, { data: seqs }, { data: enrolls }, { data: objs }, { data: testimonial }, refBase] = await Promise.all([
+    supabase.from("proposals").select("id, number, title, total, status, recurring, created_at, public_token, views, last_viewed_at, accepted_name, accepted_at, paid_at, paid_amount, payment_claimed_at, payment_claimed_method").eq("deal_id", id).order("created_at", { ascending: false }),
     supabase.from("stages").select("id, name").eq("pipeline_id", deal.pipeline_id).order("position"),
     supabase.from("activities").select("id, type, summary, occurred_at").eq("deal_id", id).order("occurred_at", { ascending: false }),
     deal.contact_id ? supabase.from("contacts").select("*").eq("id", deal.contact_id).maybeSingle() : Promise.resolve({ data: null }),
     supabase.from("tasks").select("id, title, due_date, done").eq("deal_id", id).eq("done", false).order("due_date"),
-  ]);
-  const [{ data: seqs }, { data: enrolls }] = await Promise.all([
     supabase.from("sequences").select("id, name").eq("org_id", ctx.org.id).eq("active", true).order("created_at"),
     supabase.from("enrollments").select("id, sequence_id, next_step, next_run_at, sequences(name)").eq("deal_id", id).eq("status", "active"),
-  ]);
-
-  const hh = await headers();
-  const base = process.env.NEXT_PUBLIC_SITE_URL || `${hh.get("x-forwarded-proto") ?? "https"}://${hh.get("host")}`;
-  const won = deal.status === "won";
-  const [{ data: objs }, { data: testimonial }, refBase] = await Promise.all([
     deal.status === "open" ? supabase.from("objections").select("id, category, title, meaning, response, question, used").eq("org_id", ctx.org.id).order("used", { ascending: false }).order("position") : Promise.resolve({ data: [] }),
     won ? supabase.from("testimonials").select("token, status, rating").eq("deal_id", id).maybeSingle() : Promise.resolve({ data: null }),
     won && deal.contact_id ? referralBase(supabase, ctx.org.id, base) : Promise.resolve(null),

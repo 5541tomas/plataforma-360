@@ -12,7 +12,12 @@ import { parseUtmField } from "@/lib/utm";
 export async function submitMagnet(formData: FormData) {
   const org = String(formData.get("org")), slug = String(formData.get("slug"));
   const supabase = anonClient();
-  const { data: m } = await supabase.rpc("public_magnet_peek", { p_org: org, p_slug: slug });
+  const email0 = String(formData.get("email") ?? "");
+  // página e verificação de duplicado ao mesmo tempo
+  const [{ data: m }, dupQ] = await Promise.all([
+    supabase.rpc("public_magnet_peek", { p_org: org, p_slug: slug }),
+    email0 ? supabase.rpc("public_magnet_recent", { p_org: org, p_slug: slug, p_email: email0 }) : Promise.resolve({ data: null }),
+  ]);
   if (!m) redirect(`/d/${org}/${slug}?erro=${encodeURIComponent("Página indisponível")}`);
   const mag = m as { kind: "quiz" | "ebook" | "guide"; config: QuizConfig; variants?: Variant[] | null };
   const utmIn = parseUtmField(formData.get("utm")) ?? {};
@@ -28,7 +33,7 @@ export async function submitMagnet(formData: FormData) {
   }
   const email = String(formData.get("email") ?? "");
   if (mag.kind === "guide" && String(formData.get("phone") ?? "").replace(/\D/g, "").length < 9) redirect(`/d/${org}/${slug}?erro=${encodeURIComponent("Indica o teu WhatsApp para receberes o guia")}`);
-  if (email) { const { data: dup } = await supabase.rpc("public_magnet_recent", { p_org: org, p_slug: slug, p_email: email }); if (dup) redirect(mag.kind === "quiz" ? `/r/${dup}` : V?.booking ? `/b/${org}?r=${dup}` : mag.kind === "guide" ? `/g/${dup}` : `/e/${dup}`); }
+  if (email) { const dup = dupQ.data; if (dup) redirect(mag.kind === "quiz" ? `/r/${dup}` : V?.booking ? `/b/${org}?r=${dup}` : mag.kind === "guide" ? `/g/${dup}` : `/e/${dup}`); }
   const h = await headers();
   const base = process.env.NEXT_PUBLIC_SITE_URL || `${h.get("x-forwarded-proto") ?? "https"}://${h.get("x-forwarded-host") ?? h.get("host")}`;
   const { data: rid, error } = await supabase.rpc("public_magnet_submit", rpcArgs("public_magnet_submit", {

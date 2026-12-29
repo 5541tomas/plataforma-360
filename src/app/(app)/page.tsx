@@ -26,17 +26,22 @@ export default async function HojePage() {
   const monthStart = t.slice(0, 8) + "01";
   const sixAgo = new Date(); sixAgo.setMonth(sixAgo.getMonth() - 5, 1);
   const none = Promise.resolve({ data: null });
-  if (fin) await supabase.rpc("sync_receivables", { p_org: ctx.org.id });
   const crmWrite = crm && canWrite(ctx, "crm");
-  if (crmWrite) await supabase.rpc("run_automations", { p_org: ctx.org.id });
+  // as duas rotinas de manutenção correm ao mesmo tempo (antes: uma a seguir à outra)
+  await Promise.all([
+    fin ? supabase.rpc("sync_receivables", { p_org: ctx.org.id }) : none,
+    crmWrite ? supabase.rpc("run_automations", { p_org: ctx.org.id }) : none,
+  ]);
   const dayEnd = new Date(); dayEnd.setHours(23, 59, 59, 999);
-  const [queueQ, hotQ, meetQ] = crm ? await Promise.all([
+  const crmTrio = crm ? Promise.all([
     supabase.from("outbox").select("id", { count: "exact", head: true }).eq("org_id", ctx.org.id).eq("status", "pending").is("campaign_id", null),
     supabase.from("contacts").select("id, name, score").eq("org_id", ctx.org.id).gte("score", 60).is("unsubscribed_at", null).order("score", { ascending: false }).limit(2),
     supabase.from("bookings").select("id, starts_at, name, deal_id").eq("org_id", ctx.org.id).eq("status", "confirmed").gte("ends_at", new Date().toISOString()).lte("starts_at", dayEnd.toISOString()).order("starts_at"),
-  ]) : [{ count: 0 }, { data: [] }, { data: [] }];
+  ]) : Promise.resolve([{ count: 0 }, { data: [] }, { data: [] }] as const);
 
-  const [bal, rec, cooling, ending, tasks, tx, rcv, debts, me] = await Promise.all([
+  const [[queueQ, hotQ, meetQ], engine, bal, rec, cooling, ending, tasks, tx, rcv, debts, me] = await Promise.all([
+    crmTrio,
+    goals ? goalEngine(supabase, ctx.org.id) : Promise.resolve(null),
     fin ? supabase.from("v_account_balances").select("scope, type, balance").eq("org_id", ctx.org.id) : none,
     fin ? supabase.from("recurring").select("description, amount, scope, day_of_month, starts_on, ends_on").eq("org_id", ctx.org.id).eq("active", true) : none,
     crm ? supabase.from("v_deals").select("id, title, company_name, total_value, last_activity_at, contact_phone").eq("org_id", ctx.org.id).eq("is_cooling", true).order("total_value", { ascending: false }).limit(5) : none,
@@ -48,7 +53,6 @@ export default async function HojePage() {
     fin ? supabase.from("v_debts").select("name, monthly_payment, day_of_month, remaining, paid_this_month").eq("org_id", ctx.org.id).eq("archived", false) : none,
     supabase.from("profiles").select("phone").eq("id", ctx.userId).maybeSingle(),
   ]);
-  const engine = goals ? await goalEngine(supabase, ctx.org.id) : null;
 
   const balances = (bal.data ?? []) as { scope: string; type: string; balance: number }[];
   const liquid = balances.filter((b) => ["checking", "savings", "cash"].includes(b.type)).reduce((a, b) => a + Number(b.balance), 0);
