@@ -1517,6 +1517,7 @@ export type Database = {
           sequence_id: string | null
           sequence2_id: string | null
           slug: string
+          stage_id: string | null
           subtitle: string | null
           test: Json | null
           title: string
@@ -1538,6 +1539,7 @@ export type Database = {
           sequence_id?: string | null
           sequence2_id?: string | null
           slug: string
+          stage_id?: string | null
           subtitle?: string | null
           test?: Json | null
           title: string
@@ -1558,6 +1560,7 @@ export type Database = {
           sequence_id?: string | null
           sequence2_id?: string | null
           slug?: string
+          stage_id?: string | null
           subtitle?: string | null
           test?: Json | null
           title?: string
@@ -1584,6 +1587,13 @@ export type Database = {
             columns: ["sequence2_id"]
             isOneToOne: false
             referencedRelation: "sequences"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "lead_magnets_stage_id_fkey"
+            columns: ["stage_id"]
+            isOneToOne: false
+            referencedRelation: "stages"
             referencedColumns: ["id"]
           },
         ]

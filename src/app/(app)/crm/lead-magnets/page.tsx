@@ -15,7 +15,7 @@ import { probBest, type Stats, type Variant, type TestInfo } from "@/lib/variant
 import { declareWinner, toggleVariant } from "./actions";
 import { ConfirmDelete } from "@/components/ConfirmDelete";
 
-type Mag = { id: string; slug: string; kind: "quiz" | "ebook" | "guide"; title: string; subtitle: string | null; config: { content?: string; areas?: { key: string; name: string }[] }; custom_domain: string | null; offer: Offer & { whatsapp?: string; keyword?: string; guide_url?: string; whatsapp_body?: string }; sequence_id: string | null; sequence2_id: string | null; active: boolean; views: number; variants?: Variant[] | null; test?: TestInfo | null; domain_host?: string | null; domain_path?: string | null };
+type Mag = { id: string; slug: string; kind: "quiz" | "ebook" | "guide"; title: string; subtitle: string | null; config: { content?: string; areas?: { key: string; name: string }[] }; custom_domain: string | null; offer: Offer & { whatsapp?: string; keyword?: string; guide_url?: string; whatsapp_body?: string }; stage_id?: string | null; sequence_id: string | null; sequence2_id: string | null; active: boolean; views: number; variants?: Variant[] | null; test?: TestInfo | null; domain_host?: string | null; domain_path?: string | null };
 type Resp = { id: string; magnet_id: string; contact_id: string | null; deal_id: string | null; total: number | null; weakest: string | null; created_at: string; answers: { utm?: { source?: string; variant?: string } } | null };
 /** Origem/variante da resposta (nos testes, as respostas são uma lista e a origem vai no fim) */
 const utmOf = (a: Resp["answers"]): { source?: string; variant?: string } | undefined => Array.isArray(a) ? (a.find((x) => x && typeof x === "object" && "utm" in x) as { utm?: { source?: string; variant?: string } } | undefined)?.utm : a?.utm;
@@ -28,12 +28,14 @@ export default async function LeadMagnetsPage({ searchParams }: { searchParams: 
   const supabase = await createClient();
   const h = await headers();
   const base = process.env.NEXT_PUBLIC_SITE_URL || `${h.get("x-forwarded-proto") ?? "https"}://${h.get("host")}`;
-  const [{ data: org }, { data: mags }, { data: resps }, { data: seqs }, { data: viewRows }] = await Promise.all([
+  const [{ data: org }, { data: mags }, { data: resps }, { data: seqs }, { data: viewRows }, { data: pipes }, { data: stg }] = await Promise.all([
     supabase.from("organizations").select("public_slug, name, settings").eq("id", ctx.org.id).single(),
     supabase.from("lead_magnets").select("*").eq("org_id", ctx.org.id).order("created_at"),
     supabase.from("magnet_responses").select("id, magnet_id, contact_id, deal_id, total, weakest, created_at, answers").eq("org_id", ctx.org.id).order("created_at", { ascending: false }).limit(1000),
     supabase.from("sequences").select("id, name").eq("org_id", ctx.org.id).order("created_at"),
     supabase.from("magnet_views").select("magnet_id, channel, variant, n").eq("org_id", ctx.org.id).gte("day", new Date(Date.now() - 90 * 864e5).toISOString().slice(0, 10)),
+    supabase.from("pipelines").select("id, name").eq("org_id", ctx.org.id).order("position").order("created_at"),
+    supabase.from("stages").select("id, name, pipeline_id").eq("org_id", ctx.org.id).eq("is_won", false).eq("is_lost", false).order("position"),
   ]);
   const views = (viewRows ?? []) as View[];
   const pixel = ((org?.settings ?? {}) as { pixel?: { meta?: string | null } }).pixel?.meta ?? "";
@@ -233,6 +235,7 @@ export default async function LeadMagnetsPage({ searchParams }: { searchParams: 
                   <label className="flex flex-col gap-1.5"><span className="label">Subtítulo</span><textarea name="subtitle" rows={2} defaultValue={m.subtitle ?? ""} className="input py-2.5" /></label>
                   <div className="grid gap-3 grid-cols-[repeat(auto-fit,minmax(220px,1fr))]">
                     <label className="flex flex-col gap-1.5"><span className="label">Texto do botão da reunião</span><input name="meeting_label" defaultValue={m.offer.meeting_label ?? ""} className="input" /></label>
+                    <label className="flex flex-col gap-1.5"><span className="label">Onde cai no CRM (pipeline › etapa)</span><select name="stage_id" defaultValue={m.stage_id ?? ""} className="input"><option value="">Primeiro pipeline, primeira etapa</option>{(pipes ?? []).map((pp) => <optgroup key={pp.id} label={pp.name}>{(stg ?? []).filter((x) => x.pipeline_id === pp.id).map((x) => <option key={x.id} value={x.id}>{x.name}</option>)}</optgroup>)}</select></label>
                     <label className="flex flex-col gap-1.5"><span className="label">Sequência de nutrição</span><select name="sequence_id" defaultValue={m.sequence_id ?? ""} className="input"><option value="">Nenhuma</option>{(seqs ?? []).map((q) => <option key={q.id} value={q.id}>{q.name}</option>)}</select></label>
                     <label className="flex flex-col gap-1.5"><span className="label">2.ª sequência (email)</span><select name="sequence2_id" defaultValue={m.sequence2_id ?? ""} className="input"><option value="">Nenhuma</option>{(seqs ?? []).map((q) => <option key={q.id} value={q.id}>{q.name}</option>)}</select></label>
                   </div>

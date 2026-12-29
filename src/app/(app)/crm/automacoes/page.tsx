@@ -1,3 +1,4 @@
+import { orgTags } from "@/lib/tags";
 import Link from "next/link";
 import { createClient } from "@/lib/supabase/server";
 import { requireModule, canWrite } from "@/lib/context";
@@ -12,13 +13,14 @@ const TABS = [["fila", "Fila de aprovação"], ["sequencias", "Sequências"], ["
 const TRIGGERS: Record<string, string> = {
   form_lead: "Chega uma lead pelo formulário", stage_enter: "Um negócio entra na etapa…", deal_won: "Um negócio é ganho", deal_lost: "Um negócio é perdido",
   inactive_days: "Negócio aberto sem contacto há N dias", lost_after_days: "Negócio perdido há N dias", client_every_days: "Cliente: a cada N dias depois de ganho",
+  tag_added: "Um contacto recebe a etiqueta…",
 };
 const ACTIONS: Record<string, string> = { enroll: "Inscrever o contacto numa sequência", task: "Criar uma tarefa", move_stage: "Mover o negócio para a etapa…" };
 const CH: Record<string, string> = { email: "Email", whatsapp: "WhatsApp", task: "Tarefa" };
 
 type Seq = { id: string; name: string; description: string | null; stop_on_stage_change: boolean; stop_on_reply: boolean; for_closed_deals: boolean; active: boolean };
 type Step = { id: string; sequence_id: string; position: number; delay_days: number; channel: string; subject: string | null; body: string };
-type Rule = { id: string; name: string; trigger: string; trigger_config: { stage?: string; days?: number }; action: string; action_config: { sequence_id?: string; title?: string; days?: number; stage?: string }; active: boolean };
+type Rule = { id: string; name: string; trigger: string; trigger_config: { stage?: string; days?: number; tag?: string }; action: string; action_config: { sequence_id?: string; title?: string; days?: number; stage?: string }; active: boolean };
 
 function SeqForm({ s, steps }: { s?: Seq; steps: Step[] }) {
   const rows = [...steps, ...Array.from({ length: s ? 2 : 4 }, () => null)];
@@ -67,6 +69,7 @@ export default async function AutomacoesPage({ searchParams }: { searchParams: P
     supabase.from("campaigns").select("*").eq("org_id", ctx.org.id).order("created_at", { ascending: false }),
     supabase.from("organizations").select("settings, signature_name").eq("id", ctx.org.id).single(),
   ]);
+  const tagNames = (await orgTags(supabase, ctx.org.id)).map((t) => t.tag);
   const contactIds = [...new Set([...(queue ?? []).map((q) => q.contact_id), ...(enrolls ?? []).map((e) => e.contact_id)])].filter(Boolean) as string[];
   const dealIds = [...new Set((queue ?? []).map((q) => q.deal_id).filter(Boolean))] as string[];
   const [{ data: contacts }, { data: deals }, { data: sentStats }] = await Promise.all([
@@ -144,11 +147,11 @@ export default async function AutomacoesPage({ searchParams }: { searchParams: P
                 <span className="font-semibold">{r.name}</span>
                 <span className={`chip ${r.active ? "bg-good-soft text-[#1E6B30]" : "bg-[#F2F2F5] text-muted"}`}>{r.active ? "Ativa" : "Desligada"}</span>
               </div>
-              <p className="text-sm text-ink-2"><span className="text-muted">Quando</span> {TRIGGERS[r.trigger]}{r.trigger_config.stage ? ` “${r.trigger_config.stage}”` : ""}{r.trigger_config.days ? ` (${r.trigger_config.days} dias)` : ""} <span className="text-muted">→</span> {ACTIONS[r.action]}{r.action === "enroll" ? ` “${seqName.get(r.action_config.sequence_id ?? "") ?? "?"}”` : r.action === "task" ? ` “${r.action_config.title}”` : ` “${r.action_config.stage}”`}</p>
-              {write && <details><summary className="cursor-pointer text-sm font-medium text-muted">Editar</summary><RuleForm r={r} seqs={(seqs ?? []) as Seq[]} stages={(stages ?? []).map((s) => s.name)} /></details>}
+              <p className="text-sm text-ink-2"><span className="text-muted">Quando</span> {TRIGGERS[r.trigger]}{r.trigger_config.stage ? ` “${r.trigger_config.stage}”` : ""}{r.trigger_config.tag ? ` “${r.trigger_config.tag}”` : ""}{r.trigger_config.days ? ` (${r.trigger_config.days} dias)` : ""} <span className="text-muted">→</span> {ACTIONS[r.action]}{r.action === "enroll" ? ` “${seqName.get(r.action_config.sequence_id ?? "") ?? "?"}”` : r.action === "task" ? ` “${r.action_config.title}”` : ` “${r.action_config.stage}”`}</p>
+              {write && <details><summary className="cursor-pointer text-sm font-medium text-muted">Editar</summary><RuleForm tags={tagNames} r={r} seqs={(seqs ?? []) as Seq[]} stages={(stages ?? []).map((s) => s.name)} /></details>}
             </article>
           ))}
-          {write && <Disclosure label="+ Nova regra" primary><RuleForm seqs={(seqs ?? []) as Seq[]} stages={(stages ?? []).map((s) => s.name)} /></Disclosure>}
+          {write && <Disclosure label="+ Nova regra" primary><RuleForm tags={tagNames} seqs={(seqs ?? []) as Seq[]} stages={(stages ?? []).map((s) => s.name)} /></Disclosure>}
         </section>
       )}
 
@@ -197,13 +200,14 @@ export default async function AutomacoesPage({ searchParams }: { searchParams: P
   );
 }
 
-function RuleForm({ r, seqs, stages }: { r?: Rule; seqs: Seq[]; stages: string[] }) {
+function RuleForm({ r, seqs, stages, tags }: { r?: Rule; seqs: Seq[]; stages: string[]; tags: string[] }) {
   return (
     <form action={saveRule} className="mt-3 grid gap-3 grid-cols-[repeat(auto-fit,minmax(200px,1fr))]">
       {r && <input type="hidden" name="id" value={r.id} />}
       <label className="col-span-full flex flex-col gap-1.5"><span className="label">Nome</span><input name="name" defaultValue={r?.name} required className="input" /></label>
       <label className="flex flex-col gap-1.5"><span className="label">Quando</span><select name="trigger" defaultValue={r?.trigger ?? "form_lead"} className="input">{Object.entries(TRIGGERS).map(([k, v]) => <option key={k} value={k}>{v}</option>)}</select></label>
       <label className="flex flex-col gap-1.5"><span className="label">Etapa (se aplicável)</span><select name="stage" defaultValue={r?.trigger_config.stage ?? "Proposta"} className="input">{stages.map((s) => <option key={s}>{s}</option>)}</select></label>
+      <label className="flex flex-col gap-1.5"><span className="label">Etiqueta (se aplicável)</span><input name="tag" list="rule-tags" defaultValue={r?.trigger_config.tag ?? ""} placeholder="Ex.: estudios" className="input" /><datalist id="rule-tags">{tags.map((t) => <option key={t} value={t} />)}</datalist></label>
       <label className="flex flex-col gap-1.5"><span className="label">Dias (se aplicável)</span><input name="days" type="number" min="1" defaultValue={r?.trigger_config.days ?? 14} className="input" /></label>
       <label className="flex flex-col gap-1.5"><span className="label">Então</span><select name="action" defaultValue={r?.action ?? "enroll"} className="input">{Object.entries(ACTIONS).map(([k, v]) => <option key={k} value={k}>{v}</option>)}</select></label>
       <label className="flex flex-col gap-1.5"><span className="label">Sequência</span><select name="sequence_id" defaultValue={r?.action_config.sequence_id ?? ""} className="input">{seqs.map((s) => <option key={s.id} value={s.id}>{s.name}</option>)}</select></label>

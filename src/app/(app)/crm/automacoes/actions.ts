@@ -159,6 +159,7 @@ export async function saveRule(formData: FormData) {
   const trigger = String(formData.get("trigger")), action = String(formData.get("action"));
   const trigger_config: JsonObject = {};
   if (trigger === "stage_enter") trigger_config.stage = String(formData.get("stage") || "Proposta");
+  if (trigger === "tag_added") trigger_config.tag = String(formData.get("tag") ?? "").trim().slice(0, 30);
   if (["inactive_days", "lost_after_days", "client_every_days"].includes(trigger)) trigger_config.days = Math.max(1, Number(formData.get("days") || 14));
   const action_config: JsonObject = {};
   if (action === "enroll") action_config.sequence_id = String(formData.get("sequence_id"));

@@ -54,7 +54,7 @@ export async function saveMagnet(formData: FormData) {
   const url = String(formData.get("meeting_url") ?? "").trim();
   const patch: Update<"lead_magnets"> = {
     title: String(formData.get("title") ?? "").trim() || "Sem título", subtitle: String(formData.get("subtitle") ?? "").trim() || null,
-    active: formData.get("active") === "on", sequence_id: String(formData.get("sequence_id") || "") || null,
+    active: formData.get("active") === "on", stage_id: String(formData.get("stage_id") || "") || null, sequence_id: String(formData.get("sequence_id") || "") || null,
     ...(formData.has("sequence2_id") ? { sequence2_id: String(formData.get("sequence2_id") || "") || null } : {}),
     offer: { meeting_url: /^https?:\/\//.test(url) ? url : "", meeting_label: String(formData.get("meeting_label") ?? "").trim(), email_subject: String(formData.get("email_subject") ?? ""), email_body: String(formData.get("email_body") ?? ""),
       whatsapp: String(formData.get("whatsapp") ?? "").replace(/\D/g, ""), keyword: String(formData.get("keyword") ?? "").trim().toUpperCase().slice(0, 20),
