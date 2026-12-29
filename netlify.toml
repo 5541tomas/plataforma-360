@@ -7,3 +7,7 @@
 
 [[plugins]]
   package = "@netlify/plugin-nextjs"
+
+# Funções no mesmo continente da base de dados (Irlanda): corta ~100 ms a cada consulta
+[functions]
+  region = "eu-west-1"
