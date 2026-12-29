@@ -1,3 +1,5 @@
+import { orgTags } from "@/lib/tags";
+import { tagColor } from "@/components/ContactTags";
 import Link from "next/link";
 import { createClient } from "@/lib/supabase/server";
 import { requireModule, canWrite } from "@/lib/context";
@@ -6,16 +8,18 @@ import { waLink } from "@/lib/whatsapp";
 import { WaIcon } from "@/components/WhatsAppMenu";
 import { createContact } from "../actions";
 
-export default async function ContactosPage({ searchParams }: { searchParams: Promise<{ q?: string }> }) {
+export default async function ContactosPage({ searchParams }: { searchParams: Promise<{ q?: string; tag?: string }> }) {
   const ctx = await requireModule("crm");
   const write = canWrite(ctx, "crm");
-  const { q } = await searchParams;
+  const { q, tag } = await searchParams;
   const supabase = await createClient();
-  let query = supabase.from("contacts").select("id, name, email, phone, role, source, companies(name)").eq("org_id", ctx.org.id).order("name").limit(500);
+  let query = supabase.from("contacts").select("id, name, email, phone, role, source, tags, companies(name)").eq("org_id", ctx.org.id).order("name").limit(500);
+  if (tag) query = query.contains("tags", [tag]);
   if (q) query = query.or(`name.ilike.%${q.replace(/[%,()]/g, "")}%,email.ilike.%${q.replace(/[%,()]/g, "")}%`);
-  const [{ data: contacts }, { data: deals }] = await Promise.all([
+  const [{ data: contacts }, { data: deals }, allTags] = await Promise.all([
     query,
     supabase.from("deals").select("contact_id, status").eq("org_id", ctx.org.id),
+    orgTags(supabase, ctx.org.id),
   ]);
   const openBy = new Map<string, number>();
   (deals ?? []).forEach((d) => { if (d.contact_id && d.status === "open") openBy.set(d.contact_id, (openBy.get(d.contact_id) ?? 0) + 1); });
@@ -45,6 +49,15 @@ export default async function ContactosPage({ searchParams }: { searchParams: Pr
           </Disclosure>
         )}
       </PageHeader>
+      {allTags.length > 0 && (
+        <nav aria-label="Filtrar por etiqueta" className="flex flex-wrap items-center gap-1.5">
+          <Link href={q ? `/crm/contactos?q=${encodeURIComponent(q)}` : "/crm/contactos"} className={`rounded-full border px-3 py-1.5 text-[13px] ${!tag ? "border-accent bg-accent/10 text-accent-ink" : "border-line text-ink-2 hover:border-[#C7C7CC]"}`}>Todas</Link>
+          {allTags.map((t) => (
+            <Link key={t.tag} href={`/crm/contactos?tag=${encodeURIComponent(t.tag)}${q ? `&q=${encodeURIComponent(q)}` : ""}`} aria-current={tag === t.tag ? "true" : undefined}
+              className={`rounded-full border px-3 py-1.5 text-[13px] ${tag === t.tag ? "border-accent bg-accent/10 text-accent-ink" : "border-line text-ink-2 hover:border-[#C7C7CC]"}`}>{t.tag} <span className="text-muted">{t.count}</span></Link>
+          ))}
+        </nav>
+      )}
       {(contacts?.length ?? 0) === 0 ? <Empty>{q ? "Nenhum contacto encontrado." : "Ainda não tens contactos. Adiciona o primeiro ou cria uma oportunidade com contacto."}</Empty> : (
         <div className="card !p-0 overflow-x-auto">
           <table className="w-full min-w-[720px] text-sm">
@@ -54,7 +67,7 @@ export default async function ContactosPage({ searchParams }: { searchParams: Pr
             <tbody>
               {contacts!.map((c) => (
                 <tr key={c.id} className="border-t border-line">
-                  <td className="px-4 py-2.5"><Link href={`/crm/contactos/${c.id}`} className="font-medium hover:text-accent-ink">{c.name}</Link>{c.role && <div className="text-xs text-muted">{c.role}</div>}</td>
+                  <td className="px-4 py-2.5"><Link href={`/crm/contactos/${c.id}`} className="font-medium hover:text-accent-ink">{c.name}</Link>{c.role && <div className="text-xs text-muted">{c.role}</div>}{(c.tags ?? []).length > 0 && <div className="mt-1 flex flex-wrap gap-1">{(c.tags ?? []).map((t) => <Link key={t} href={`/crm/contactos?tag=${encodeURIComponent(t)}`} className={`chip ${tagColor(t)}`}>{t}</Link>)}</div>}</td>
                   <td className="px-4 py-2.5 text-ink-2">{c.companies?.name ?? "—"}</td>
                   <td className="px-4 py-2.5">{c.email ? <a href={`mailto:${c.email}`} className="text-accent-ink">{c.email}</a> : "—"}</td>
                   <td className="px-4 py-2.5 whitespace-nowrap">{c.phone ?? "—"}</td>

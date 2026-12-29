@@ -1,3 +1,5 @@
+import { orgTags } from "@/lib/tags";
+import { ContactTags } from "@/components/ContactTags";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
@@ -43,6 +45,7 @@ export default async function ContactPage({ params, searchParams }: { params: Pr
   const { data: acts } = await supabase.from("activities").select("id, type, summary, occurred_at, deal_id")
     .or(dealIds.length ? `contact_id.eq.${cid},deal_id.in.(${dealIds.join(",")})` : `contact_id.eq.${cid}`)
     .order("occurred_at", { ascending: false }).limit(100);
+  const allTags = await orgTags(supabase, ctx.org.id);
   const dealTitle = new Map((deals ?? []).map((d) => [d.id, d.title]));
   const hh = await headers();
   const rb = await referralBase(supabase, ctx.org.id, process.env.NEXT_PUBLIC_SITE_URL || `${hh.get("x-forwarded-proto") ?? "https"}://${hh.get("host")}`);
@@ -64,6 +67,11 @@ export default async function ContactPage({ params, searchParams }: { params: Pr
         {waChat && <Link href={`/crm/conversas?c=${encodeURIComponent(waChat)}`} className="btn-ghost">Conversa{waUnread ? ` (${waUnread})` : ""}</Link>}
       </PageHeader>
       <NurtureNotice code={sp.nutrir} />
+
+      <section className="card flex flex-col gap-3">
+        <h2 className="h2">Etiquetas</h2>
+        <ContactTags contactId={c.id} initial={c.tags ?? []} suggestions={allTags.map((t) => t.tag)} write={write} />
+      </section>
 
       <section className="card flex flex-col gap-3">
         <div className="flex flex-wrap items-center justify-between gap-2">

@@ -661,6 +661,7 @@ export type Database = {
           role: string | null
           score: number
           source: string | null
+          tags: string[]
           unsubscribed_at: string | null
         }
         ComputedFields: never
@@ -683,6 +684,7 @@ export type Database = {
           role?: string | null
           score?: number
           source?: string | null
+          tags?: string[]
           unsubscribed_at?: string | null
         }
         Update: {
@@ -704,6 +706,7 @@ export type Database = {
           role?: string | null
           score?: number
           source?: string | null
+          tags?: string[]
           unsubscribed_at?: string | null
         }
         Relationships: [

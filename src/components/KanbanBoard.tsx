@@ -78,13 +78,13 @@ export function KanbanBoard({ stages, deals, products, write }: { stages: Stage[
                   onDrop={(e) => { e.preventDefault(); setOver(null); move(e.dataTransfer.getData("text/plain"), s.id); }}
                   className={`flex min-h-[420px] flex-col gap-2.5 rounded-[18px] p-3.5 transition ${over === s.id ? "bg-accent-soft ring-2 ring-accent/40" : s.is_won ? "bg-good-soft/60" : "bg-[#EBEBF0]"}`}>
                   <div className="flex items-center justify-between px-1.5 pb-1.5 pt-1">
-                    <div className="flex items-center gap-2"><h2 className="text-sm font-semibold">{s.name}</h2><span className="text-xs text-muted">{col.length}</span></div>
+                    <div className="flex items-center gap-2"><span aria-hidden="true" className={`h-2 w-2 rounded-full ${s.is_won ? "bg-good" : s.is_lost ? "bg-warn" : "bg-accent"}`} /><h2 className="text-sm font-semibold">{s.name}</h2><span className="rounded-full bg-white/80 px-2 py-0.5 text-[11px] font-semibold text-muted">{col.length}</span></div>
                     <span className="text-xs font-semibold text-ink-2">{eur(v)}</span>
                   </div>
                   {col.length === 0 && <p className="px-1.5 text-xs text-muted">{write ? "Larga aqui um negócio." : "Sem negócios."}</p>}
                   {col.map((d) => (
                     <article key={d.id} draggable={write} onDragStart={(e) => e.dataTransfer.setData("text/plain", d.id)}
-                      className={`flex flex-col gap-2 rounded-[14px] bg-card p-3.5 shadow-[0_1px_2px_rgba(0,0,0,0.05)] ${write ? "cursor-grab active:cursor-grabbing" : ""}`}>
+                      className={`kcard flex flex-col gap-2 rounded-[14px] border border-[#ECECF0] bg-card p-3.5 shadow-[0_1px_2px_rgba(0,0,0,0.05)] ${d.is_cooling ? "border-l-[3px] border-l-warn" : ""} ${write ? "cursor-grab active:cursor-grabbing" : ""}`}>
                       <div className="flex items-start justify-between gap-2">
                         <div className="min-w-0">
                           <Link href={`/crm/${d.id}`} className="text-sm font-semibold hover:text-accent-ink">{d.title}</Link>

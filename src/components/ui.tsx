@@ -9,9 +9,10 @@ export function Progress({ value, className = "" }: { value: number; className?:
 export function Kpi({ label, value, hint, tone }: { label: string; value: string; hint?: React.ReactNode; tone?: "good" | "warn" }) {
   const toneCls = tone === "good" ? "text-good font-medium" : tone === "warn" ? "text-warn font-medium" : "text-muted";
   return (
-    <div className="card flex flex-col gap-2.5 !p-[22px]">
+    <div className="card lift relative flex flex-col gap-2.5 overflow-hidden !p-[22px]">
+      <span aria-hidden="true" className="absolute inset-x-0 top-0 h-[3px] bg-gradient-to-r from-accent via-[#5AA9F0] to-[#C9A55C] opacity-80" />
       <div className="text-[13px] font-medium text-muted">{label}</div>
-      <div className="text-[30px] font-bold tracking-[-0.8px] leading-tight">{value}</div>
+      <div className="display text-[32px] font-semibold leading-tight">{value}</div>
       {hint && <div className={`text-[13px] ${toneCls}`}>{hint}</div>}
     </div>
   );
@@ -30,7 +31,12 @@ export function PageHeader({ eyebrow, title, children }: { eyebrow?: string; tit
 }
 
 export function Empty({ children }: { children: React.ReactNode }) {
-  return <div className="rounded-2xl border border-dashed border-line px-4 py-6 text-center text-sm text-muted">{children}</div>;
+  return (
+    <div className="flex flex-col items-center gap-2 rounded-2xl border border-dashed border-[#D9D9DF] bg-white/60 px-4 py-10 text-center text-sm text-muted">
+      <span aria-hidden="true" className="flex h-10 w-10 items-center justify-center rounded-full bg-accent-soft text-lg text-accent">✦</span>
+      <div className="max-w-[420px]">{children}</div>
+    </div>
+  );
 }
 
 /** Formulário "abrir/fechar" sem JavaScript, via <details> */

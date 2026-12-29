@@ -2,13 +2,14 @@ import Link from "next/link";
 import { createClient } from "@/lib/supabase/server";
 import { requireModule, canWrite } from "@/lib/context";
 import { eur } from "@/lib/format";
+import { PipelineManager } from "./PipelineManager";
 import { Disclosure, Empty, Kpi, PageHeader } from "@/components/ui";
 import { KanbanBoard, type BoardDeal } from "@/components/KanbanBoard";
 import { createDeal, createPipeline } from "./actions";
 
 const SOURCES = ["Referência", "LinkedIn", "Site", "Instagram", "Evento", "Cliente antigo", "Outro"];
 
-export default async function CrmPage({ searchParams }: { searchParams: Promise<{ p?: string; nova?: string }> }) {
+export default async function CrmPage({ searchParams }: { searchParams: Promise<{ p?: string; nova?: string; erro?: string }> }) {
   const ctx = await requireModule("crm");
   const write = canWrite(ctx, "crm");
   const supabase = await createClient();
@@ -40,17 +41,12 @@ export default async function CrmPage({ searchParams }: { searchParams: Promise<
   return (
     <>
       <PageHeader title="Oportunidades">
-        {(pipelines?.length ?? 0) > 1 && (
-          <nav className="seg" aria-label="Pipeline">
-            {pipelines!.map((p) => <Link key={p.id} href={`/crm?p=${p.id}`} aria-current={p.id === pipe?.id ? "true" : undefined}>{p.name}</Link>)}
-          </nav>
-        )}
         {write && (
-          <Disclosure label="Novo pipeline">
+          <Disclosure label="+ Pipeline">
             <form action={createPipeline} className="flex flex-col gap-3">
               <label className="flex flex-col gap-1.5"><span className="label">Nome</span><input name="name" className="input" required placeholder="Ex.: Empresas" /></label>
               <label className="flex flex-col gap-1.5"><span className="label">Etapas (separadas por vírgula)</span><input name="stages" className="input" defaultValue="Lead, Proposta, Negociação" /></label>
-              <p className="text-xs text-muted">“Ganho” e “Perdido” são adicionadas automaticamente.</p>
+              <p className="text-xs text-muted">“Ganho” e “Perdido” são adicionadas automaticamente. Podes editar tudo depois.</p>
               <button className="btn">Criar pipeline</button>
             </form>
           </Disclosure>
@@ -95,6 +91,13 @@ export default async function CrmPage({ searchParams }: { searchParams: Promise<
         )}
       </PageHeader>
 
+      {sp.erro && <p role="alert" className="rounded-xl bg-warn-soft px-4 py-3 text-sm text-warn">{sp.erro}</p>}
+      {(pipelines?.length ?? 0) > 1 && (
+        <nav className="seg w-fit max-w-full overflow-x-auto" aria-label="Pipeline">
+          {pipelines!.map((p) => <Link key={p.id} href={`/crm?p=${p.id}`} aria-current={p.id === pipe?.id ? "true" : undefined} className="whitespace-nowrap">{p.name}</Link>)}
+        </nav>
+      )}
+
       <section aria-label="Resumo" className="grid gap-4 grid-cols-[repeat(auto-fit,minmax(200px,1fr))]">
         <Kpi label="Valor em aberto" value={eur(total)} hint={`${open.length} oportunidades`} />
         <Kpi label="Ponderado (probabilidade)" value={eur(weighted)} />
@@ -105,6 +108,7 @@ export default async function CrmPage({ searchParams }: { searchParams: Promise<
       {!pipe ? <Empty>Ainda não há pipelines.</Empty> : (
         <KanbanBoard stages={stages ?? []} deals={all} products={(products ?? []).map((p) => ({ id: p.id, name: p.name }))} write={write} />
       )}
+      {write && pipe && <PipelineManager pipeline={pipe} stages={stages ?? []} canDelete={(pipelines?.length ?? 0) > 1} />}
       <p className="text-xs text-muted">Ao largar em “Ganho”: uma avença cria a receita recorrente nas Finanças, atualiza os objetivos e cria a tarefa de onboarding.</p>
     </>
   );

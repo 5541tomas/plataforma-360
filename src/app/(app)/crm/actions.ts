@@ -1,6 +1,7 @@
 "use server";
 import { dbEnum } from "@/lib/form";
 import { revalidatePath } from "next/cache";
+import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { requireModule } from "@/lib/context";
 
@@ -205,6 +206,7 @@ export async function createPipeline(formData: FormData) {
   rows.push({ pipeline_id: p.id, org_id: ctx.org.id, name: "Perdido", position: names.length + 1, probability: 0, is_lost: true } as never);
   await supabase.from("stages").insert(rows);
   revalidatePath("/crm");
+  redirect(`/crm?p=${p.id}`);
 }
 
 export async function updateDeal(formData: FormData) {
