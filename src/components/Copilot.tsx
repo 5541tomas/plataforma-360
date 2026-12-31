@@ -14,7 +14,7 @@ export function Copilot({ dealId, currentStage, phone, enabled }: { dealId: stri
   return (
     <div className="card flex flex-col gap-3 border border-accent/20">
       <div className="flex items-center gap-2">
-        <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#0058B0" strokeWidth="1.8" strokeLinecap="round"><path d="M12 3l1.8 4.7L18.5 9.5l-4.7 1.8L12 16l-1.8-4.7L5.5 9.5l4.7-1.8z" /></svg>
+        <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#6B521F" strokeWidth="1.8" strokeLinecap="round"><path d="M12 3l1.8 4.7L18.5 9.5l-4.7 1.8L12 16l-1.8-4.7L5.5 9.5l4.7-1.8z" /></svg>
         <h2 className="h2">Copiloto de reunião</h2>
       </div>
       {!enabled ? <p className="text-sm text-muted">Disponível quando a chave da API da Anthropic estiver configurada.</p> : (<>

@@ -51,7 +51,7 @@ export function Sidebar({ orgName, userName, perms, ai = true }: { orgName: stri
       {/* Computador: barra lateral */}
       <nav aria-label="Navegação principal" className="hidden md:flex flex-col gap-6 border-r border-line bg-white/70 backdrop-blur px-4 py-7 w-[240px] min-h-screen sticky top-0 h-screen">
         <div className="flex items-center gap-2.5 px-2">
-          <div className="flex h-[34px] w-[34px] items-center justify-center rounded-[10px] bg-gradient-to-br from-[#2B8CF0] to-[#0058B0] text-[13px] font-bold text-white shadow-[0_4px_10px_-4px_rgba(0,88,176,0.6)]">360</div>
+          <div className="flex h-[34px] w-[34px] items-center justify-center rounded-[10px] bg-gradient-to-br from-[#C9A55C] to-[#6B521F] text-[13px] font-bold text-white shadow-[0_4px_10px_-4px_rgba(107,82,31,0.6)]">360</div>
           <div className="min-w-0">
             <div className="text-[15px] font-semibold tracking-[-0.2px] truncate">{orgName}</div>
             <div className="text-xs text-muted truncate">{userName}</div>

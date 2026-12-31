@@ -5,7 +5,7 @@ export function ScoreRange({ name, label, initial }: { name: string; label: stri
   const [v, setV] = useState(initial);
   return (
     <>
-      <input type="range" name={name} min={1} max={10} value={v} onChange={(e) => setV(Number(e.target.value))} className="w-full accent-[#0071E3]" aria-label={label} />
+      <input type="range" name={name} min={1} max={10} value={v} onChange={(e) => setV(Number(e.target.value))} className="w-full accent-[#8A6A2B]" aria-label={label} />
       <output className="text-right text-sm font-semibold">{v}</output>
     </>
   );

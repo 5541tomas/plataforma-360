@@ -51,7 +51,7 @@ export default async function RevisaoPage({ searchParams }: { searchParams: Prom
 
       <section className="grid gap-4 grid-cols-[repeat(auto-fit,minmax(340px,1fr))]">
         <div className="card flex flex-col gap-4">
-          <div className="flex items-center gap-2"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#0058B0" strokeWidth="1.8" strokeLinecap="round"><path d="M12 3l1.8 4.7L18.5 9.5l-4.7 1.8L12 16l-1.8-4.7L5.5 9.5l4.7-1.8z" /></svg><h2 className="h2">Análise do coach</h2></div>
+          <div className="flex items-center gap-2"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#6B521F" strokeWidth="1.8" strokeLinecap="round"><path d="M12 3l1.8 4.7L18.5 9.5l-4.7 1.8L12 16l-1.8-4.7L5.5 9.5l4.7-1.8z" /></svg><h2 className="h2">Análise do coach</h2></div>
           {review?.ai_text ? (<>
             <Rich text={review.ai_text} />
             <div className="flex flex-wrap gap-2 border-t border-line pt-3">

@@ -118,10 +118,10 @@ export default async function MetaPage({ searchParams }: { searchParams: Promise
               {[0, 1 / 3, 2 / 3, 1].map((f) => <line key={f} x1="40" x2="590" y1={20 + 180 * f} y2={20 + 180 * f} stroke={f === 1 ? "#E5E5EA" : "#F0F0F2"} />)}
               {[1, 2 / 3, 1 / 3].map((f) => <text key={f} x="32" y={24 + 180 * (1 - f)} textAnchor="end" fontSize="10" fill="#6E6E73">{k(Math.max(g.target, g.projection) * f)}</text>)}
               <path d={path(planPts)} fill="none" stroke="#AEAEB2" strokeWidth="2" strokeDasharray="6 5" />
-              {g.started && <path d={`${path(actualPts)} L${X(last[0]).toFixed(1)} 200 L40 200 Z`} fill="#0071E3" fillOpacity="0.1" />}
-              {g.started && <path d={path(actualPts)} fill="none" stroke="#0071E3" strokeWidth="3" strokeLinejoin="round" strokeLinecap="round" />}
-              {g.started && curMonth < 12 && <path d={`M${X(last[0]).toFixed(1)} ${Y(last[1]).toFixed(1)} L590 ${Y(g.projection).toFixed(1)}`} fill="none" stroke="#0071E3" strokeWidth="2" strokeDasharray="2 5" strokeLinecap="round" />}
-              {g.started && <circle cx={X(last[0])} cy={Y(last[1])} r="5" fill="#0071E3" />}
+              {g.started && <path d={`${path(actualPts)} L${X(last[0]).toFixed(1)} 200 L40 200 Z`} fill="#8A6A2B" fillOpacity="0.1" />}
+              {g.started && <path d={path(actualPts)} fill="none" stroke="#8A6A2B" strokeWidth="3" strokeLinejoin="round" strokeLinecap="round" />}
+              {g.started && curMonth < 12 && <path d={`M${X(last[0]).toFixed(1)} ${Y(last[1]).toFixed(1)} L590 ${Y(g.projection).toFixed(1)}`} fill="none" stroke="#8A6A2B" strokeWidth="2" strokeDasharray="2 5" strokeLinecap="round" />}
+              {g.started && <circle cx={X(last[0])} cy={Y(last[1])} r="5" fill="#8A6A2B" />}
               {["jan", "abr", "jul", "out", "dez"].map((m, i) => <text key={m} x={i === 4 ? 590 : X(i * 3)} y="216" textAnchor={i === 0 ? "start" : i === 4 ? "end" : "middle"} fontSize="10" fill="#6E6E73">{m}</text>)}
             </svg>
           </div>
@@ -204,7 +204,7 @@ export default async function MetaPage({ searchParams }: { searchParams: Promise
                 const note = m.sold >= m.target ? "concluído" : !g.started ? `${m.target} no ano` : late ? `atrasado · faltam ${m.left}` : "no ritmo";
                 return (
                   <div key={m.label} className="flex items-center gap-3.5 rounded-2xl bg-[#F7F7F9] p-3.5">
-                    <Ring value={f} size={52} stroke={6} track="#E5E5EA" color={m.sold >= m.target ? "#1E7B34" : "#0071E3"} />
+                    <Ring value={f} size={52} stroke={6} track="#E5E5EA" color={m.sold >= m.target ? "#1E7B34" : "#8A6A2B"} />
                     <div className="flex min-w-0 flex-col">
                       <span className="text-xl font-bold">{m.sold}<span className="text-[13px] font-medium text-muted"> / {m.target}</span></span>
                       <span className="text-xs text-ink-2 leading-tight">{(m.label ?? "").replace(/\s*\(.*\)\s*$/, "")}</span>

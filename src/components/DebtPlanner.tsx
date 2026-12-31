@@ -40,7 +40,7 @@ export function DebtPlanner({ debts }: { debts: D[] }) {
     <div className="flex flex-col gap-4">
       <label className="flex flex-col gap-2">
         <span className="text-sm">Se pagar mais <strong className="font-semibold">{eur(extra)}</strong> por mês</span>
-        <input type="range" min={0} max={1000} step={25} value={extra} onChange={(e) => setExtra(Number(e.target.value))} className="w-full accent-[#0071E3]" />
+        <input type="range" min={0} max={1000} step={25} value={extra} onChange={(e) => setExtra(Number(e.target.value))} className="w-full accent-[#8A6A2B]" />
       </label>
       <div className="grid gap-3 grid-cols-[repeat(auto-fit,minmax(170px,1fr))]">
         <div className="rounded-2xl bg-[#F7F7F9] p-4"><div className="text-xs text-muted">Só com as prestações</div><div className="text-lg font-bold first-letter:uppercase">{monthLabel(base.months)}</div><div className="text-xs text-muted">{base.months} meses</div></div>

@@ -163,7 +163,7 @@ export default async function HojePage() {
             <div className="grid grid-cols-3 gap-2 border-t border-line pt-3">
               {[["Conversas", engine.actual.newWeek, Math.ceil(engine.perWeek.conversations)], ["Propostas", engine.actual.sentWeek, Math.ceil(engine.perWeek.proposals)], ["Vendas", engine.actual.winsWeek, Math.max(1, Math.round(engine.perWeek.wins))]].map(([l, d, n]) => (
                 <div key={l as string} className="flex items-center gap-2">
-                  <Ring value={Number(n) ? Number(d) / Number(n) : 0} size={34} stroke={4} color={Number(d) >= Number(n) ? "#1E7B34" : "#0071E3"} />
+                  <Ring value={Number(n) ? Number(d) / Number(n) : 0} size={34} stroke={4} color={Number(d) >= Number(n) ? "#1E7B34" : "#8A6A2B"} />
                   <div className="flex flex-col leading-tight"><span className="text-sm font-semibold">{engine.started ? `${d}/${n}` : n}</span><span className="text-[11px] text-muted">{l}{engine.started ? "" : "/sem."}</span></div>
                 </div>
               ))}

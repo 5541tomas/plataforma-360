@@ -1,5 +1,5 @@
 /** Anel de progresso em SVG (servidor). `marker` desenha um segundo arco claro (ex.: onde devias estar). */
-export function Ring({ value, size = 56, stroke = 6, color = "#0071E3", track = "#EDEDF0", marker, label, children }: {
+export function Ring({ value, size = 56, stroke = 6, color = "#8A6A2B", track = "#EDEDF0", marker, label, children }: {
   value: number; size?: number; stroke?: number; color?: string; track?: string; marker?: number; label?: string; children?: React.ReactNode;
 }) {
   const r = (size - stroke) / 2, c = 2 * Math.PI * r, f = Math.max(0, Math.min(1, value));

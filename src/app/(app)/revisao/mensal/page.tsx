@@ -18,7 +18,7 @@ function Radar({ cur, prev }: { cur: Record<string, number>; prev?: Record<strin
       {[2, 4, 6, 8, 10].map((v) => <polygon key={v} points={AREAS.map((_, i) => pt(i, v).join(",")).join(" ")} fill="none" stroke="#EDEDF0" />)}
       {AREAS.map((_, i) => { const [x, y] = pt(i, 10); return <line key={i} x1={cx} y1={cy} x2={x} y2={y} stroke="#EDEDF0" />; })}
       {prev && <polygon points={poly(prev)} fill="none" stroke="#AEAEB2" strokeWidth="1.5" strokeDasharray="4 4" />}
-      <polygon points={poly(cur)} fill="#0071E3" fillOpacity="0.15" stroke="#0071E3" strokeWidth="2.5" />
+      <polygon points={poly(cur)} fill="#8A6A2B" fillOpacity="0.15" stroke="#8A6A2B" strokeWidth="2.5" />
       {AREAS.map((a, i) => { const [x, y] = pt(i, 12.4); return <text key={a} x={x} y={y + 4} textAnchor="middle" fontSize="12" fill="#3A3A3C">{a} {cur[a] ?? ""}</text>; })}
     </svg>
   );
@@ -105,7 +105,7 @@ export default async function RevisaoMensal({ searchParams }: { searchParams: Pr
               <thead className="text-left text-xs text-muted"><tr><th className="py-1.5 font-medium">Área</th>{history.map((r) => <th key={r.month} className="py-1.5 text-center font-medium">{new Date(r.month).toLocaleDateString("pt-PT", { month: "short" }).replace(".", "")}</th>)}</tr></thead>
               <tbody>{AREAS.map((a) => (
                 <tr key={a} className="border-t border-line"><td className="py-2">{a}</td>
-                  {history.map((r) => { const v = r.scores[a]; return <td key={r.month} className="py-2 text-center"><span className="inline-flex h-7 w-7 items-center justify-center rounded-lg text-xs font-semibold" style={{ background: v ? `rgba(0,113,227,${0.08 + v * 0.06})` : "#F2F2F5", color: v && v >= 7 ? "#fff" : "#1D1D1F" }}>{v ?? "—"}</span></td>; })}</tr>
+                  {history.map((r) => { const v = r.scores[a]; return <td key={r.month} className="py-2 text-center"><span className="inline-flex h-7 w-7 items-center justify-center rounded-lg text-xs font-semibold" style={{ background: v ? `rgba(201,165,92,${0.08 + v * 0.06})` : "#F2F2F5", color: v && v >= 7 ? "#fff" : "#1D1D1F" }}>{v ?? "—"}</span></td>; })}</tr>
               ))}</tbody>
             </table>
           </div>

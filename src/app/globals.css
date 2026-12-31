@@ -10,9 +10,9 @@
   --color-muted: #6E6E73;
   --color-line: #E5E5EA;
   --color-soft: #EDEDF0;
-  --color-accent: #0071E3;
-  --color-accent-ink: #0058B0;
-  --color-accent-soft: #E8F1FC;
+  --color-accent: #8A6A2B;
+  --color-accent-ink: #6B521F;
+  --color-accent-soft: #F6EFE0;
   --color-warn: #B35400;
   --color-warn-soft: #FDEFE3;
   --color-good: #1E7B34;
@@ -20,7 +20,7 @@
 }
 
 body { background: var(--color-bg); color: var(--color-ink); font-feature-settings: "cv11", "ss01", "tnum" 0; text-rendering: optimizeLegibility; }
-::selection { background: rgba(0, 113, 227, 0.18); }
+::selection { background: rgba(201, 165, 92, 0.18); }
 :focus-visible { outline: 2px solid var(--color-accent); outline-offset: 2px; border-radius: 6px; }
 @media (prefers-reduced-motion: no-preference) { html { scroll-behavior: smooth; } }
 .tnum { font-variant-numeric: tabular-nums; }
@@ -31,7 +31,7 @@ body { background: var(--color-bg); color: var(--color-ink); font-feature-settin
   .card { @apply bg-card rounded-[20px] p-6 border border-[#ECECF0] shadow-[0_1px_2px_rgba(16,16,24,0.04),0_8px_24px_-12px_rgba(16,16,24,0.08)]; }
   .h2 { @apply text-[19px] font-semibold tracking-[-0.3px]; }
   .display { font-family: var(--font-serif); @apply font-bold tracking-[-0.6px]; }
-  .btn { @apply inline-flex items-center justify-center gap-2 rounded-xl min-h-11 px-[18px] text-sm font-semibold bg-accent text-white shadow-[0_1px_2px_rgba(0,88,176,0.35),0_6px_14px_-6px_rgba(0,113,227,0.55)] hover:brightness-110 active:translate-y-px active:brightness-95 transition disabled:opacity-60; }
+  .btn { @apply inline-flex items-center justify-center gap-2 rounded-xl min-h-11 px-[18px] text-sm font-semibold bg-accent text-white shadow-[0_1px_2px_rgba(107,82,31,0.35),0_6px_14px_-6px_rgba(201,165,92,0.55)] hover:brightness-110 active:translate-y-px active:brightness-95 transition disabled:opacity-60; }
   .btn-ghost { @apply inline-flex items-center justify-center gap-2 rounded-xl min-h-11 px-4 text-sm font-medium bg-card text-ink border border-line hover:bg-soft hover:border-[#D2D2D7] active:translate-y-px transition; }
   .input { @apply w-full rounded-xl border border-line bg-card px-3.5 min-h-11 text-sm text-ink outline-none placeholder:text-[#A1A1A6] focus:border-accent focus:ring-4 focus:ring-accent/15 transition; }
   .label { @apply text-xs font-medium tracking-[0.2px] text-muted; }
@@ -42,7 +42,7 @@ body { background: var(--color-bg); color: var(--color-ink); font-feature-settin
 }
 
 /* Polimento da área interna: tabelas, cartões e fundo */
-body { background-image: radial-gradient(1200px 500px at 85% -10%, rgba(0, 113, 227, 0.06), transparent 60%), radial-gradient(900px 400px at -10% 0%, rgba(201, 165, 92, 0.07), transparent 55%); background-attachment: fixed; }
+body { background-image: radial-gradient(1200px 500px at 85% -10%, rgba(201, 165, 92, 0.06), transparent 60%), radial-gradient(900px 400px at -10% 0%, rgba(201, 165, 92, 0.07), transparent 55%); background-attachment: fixed; }
 .card table thead { background: #FAFAFC; }
 .card table thead th { font-size: 11px; letter-spacing: 0.6px; text-transform: uppercase; color: var(--color-muted); font-weight: 600; }
 .card table tbody tr { transition: background-color 0.15s; }
