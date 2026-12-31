@@ -1,4 +1,5 @@
 "use server";
+import { checkPhone } from "@/lib/phone";
 import { rpcArgs } from "@/lib/supabase/rpc";
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
@@ -32,7 +33,7 @@ export async function submitMagnet(formData: FormData) {
     scores = r.scores; total = r.total; weakest = r.weakest;
   }
   const email = String(formData.get("email") ?? "");
-  if (mag.kind === "guide" && String(formData.get("phone") ?? "").replace(/\D/g, "").length < 9) redirect(`/d/${org}/${slug}?erro=${encodeURIComponent("Indica o teu WhatsApp para receberes o guia")}`);
+  if (mag.kind === "guide" && !checkPhone(String(formData.get("phone") ?? "")).ok) redirect(`/d/${org}/${slug}?erro=${encodeURIComponent("Confirma o teu WhatsApp: o número não parece válido")}`);
   if (email) { const dup = dupQ.data; if (dup) redirect(mag.kind === "quiz" ? `/r/${dup}` : V?.booking ? `/b/${org}?r=${dup}` : mag.kind === "guide" ? `/g/${dup}` : `/e/${dup}`); }
   const h = await headers();
   const base = process.env.NEXT_PUBLIC_SITE_URL || `${h.get("x-forwarded-proto") ?? "https"}://${h.get("x-forwarded-host") ?? h.get("host")}`;

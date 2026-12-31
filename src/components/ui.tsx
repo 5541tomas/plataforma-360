@@ -30,11 +30,12 @@ export function PageHeader({ eyebrow, title, children }: { eyebrow?: string; tit
   );
 }
 
-export function Empty({ children }: { children: React.ReactNode }) {
+export function Empty({ children, action }: { children: React.ReactNode; action?: { href: string; label: string } }) {
   return (
     <div className="flex flex-col items-center gap-2 rounded-2xl border border-dashed border-[#D9D9DF] bg-white/60 px-4 py-10 text-center text-sm text-muted">
       <span aria-hidden="true" className="flex h-10 w-10 items-center justify-center rounded-full bg-accent-soft text-lg text-accent">✦</span>
       <div className="max-w-[420px]">{children}</div>
+      {action && <a href={action.href} className="btn-ghost !min-h-9 mt-1">{action.label}</a>}
     </div>
   );
 }

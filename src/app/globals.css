@@ -66,3 +66,13 @@ a.card:hover, .card.lift:hover { transform: translateY(-2px); box-shadow: 0 2px 
 .bk-noir .input { font-size: 16px; border-radius: 2px; } /* 16px: o iPhone não faz zoom ao tocar */
 .bk-noir h1, .bk-noir .h2 { font-family: var(--nr-serif), Georgia, serif; letter-spacing: 0; }
 .bk-noir .bg-accent.text-white, .bk-noir .bg-accent .text-white\/80 { color: #080808; }
+
+/* Microinterações e toques finais */
+@keyframes p360-in { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+main > * { animation: p360-in .28s ease-out both; }
+main > *:nth-child(2) { animation-delay: .04s; } main > *:nth-child(3) { animation-delay: .08s; } main > *:nth-child(n+4) { animation-delay: .12s; }
+.btn, .btn-ghost { transition: transform .12s ease, box-shadow .15s ease, background-color .15s ease; }
+.btn:active, .btn-ghost:active { transform: scale(.97); }
+.kanban-scroll { scroll-snap-type: x proximity; -webkit-overflow-scrolling: touch; }
+.kanban-scroll > div > * { scroll-snap-align: start; }
+@media (prefers-reduced-motion: reduce) { main > * { animation: none; } .btn, .btn-ghost { transition: none; } }

@@ -66,8 +66,8 @@ export function KanbanBoard({ stages, deals, products, write }: { stages: Stage[
       {write && view === "board" && <p className="text-xs text-muted">Arrasta os cartões entre colunas para mudar de etapa.</p>}
 
       {view === "board" ? (
-        <div className="overflow-x-auto pb-2 -mx-4 px-4 md:mx-0 md:px-0">
-          <div className="grid gap-3.5" style={{ gridTemplateColumns: `repeat(${visible.length}, minmax(250px, 1fr))` }}>
+        <div className="kanban-scroll overflow-x-auto pb-2 -mx-4 px-4 md:mx-0 md:px-0">
+          <div className="grid gap-3.5" style={{ gridTemplateColumns: `repeat(${visible.length}, minmax(min(82vw, 280px), 1fr))` }}>
             {visible.map((s) => {
               const col = filtered.filter((d) => d.stage_id === s.id);
               const v = col.reduce((a, d) => a + Number(d.total_value), 0);

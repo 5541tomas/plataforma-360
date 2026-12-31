@@ -48,7 +48,7 @@ export default async function ConversasPage({ searchParams }: { searchParams: Pr
                 className={`flex flex-col gap-0.5 border-b border-line px-4 py-3 last:border-0 hover:bg-[#F7F7F9] ${current?.chat_id === c.chat_id ? "bg-[#F2F2F5]" : ""}`}>
                 <span className="flex items-center justify-between gap-2">
                   <span className={`truncate text-sm ${c.unread ? "font-semibold" : "font-medium"}`}>{title(c)}</span>
-                  <span className="shrink-0 text-xs text-muted">{time(c.last_at)}</span>
+                  <span className="shrink-0 text-xs text-muted">{c.last_direction === "in" && Date.now() - new Date(c.last_at).getTime() > 2 * 36e5 ? <span className="mr-1.5 rounded-full bg-warn-soft px-1.5 py-0.5 text-[10px] font-semibold text-warn">sem resposta</span> : null}{time(c.last_at)}</span>
                 </span>
                 <span className="flex items-center justify-between gap-2">
                   <span className="truncate text-xs text-ink-2">{c.last_direction === "out" ? "Tu: " : ""}{c.last_body || "—"}</span>
@@ -80,7 +80,7 @@ export default async function ConversasPage({ searchParams }: { searchParams: Pr
                   </li>
                 ))}
               </ol>
-              <ChatReply chatId={current.chat_id} canWrite={write} ready={ready} />
+              <ChatReply chatId={current.chat_id} canWrite={write} ready={ready} name={current.name ?? undefined} />
             </section>
           ) : (
             <div className="hidden md:block"><Empty>Escolhe uma conversa.</Empty></div>

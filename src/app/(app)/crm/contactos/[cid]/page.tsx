@@ -16,11 +16,13 @@ import { headers } from "next/headers";
 import { CopyLink } from "@/components/CopyLink";
 import { referralBase, refLink } from "@/lib/growth";
 import { createRefCode } from "../../clientes/actions";
+import { fixPhoneAndResend } from "./actions";
+import { checkPhone } from "@/lib/phone";
 import { allWithRequired } from "@/lib/supabase/rows";
 
 const ACT: Record<string, string> = { note: "Nota", call: "Chamada", email: "Email", meeting: "Reunião", task: "Tarefa" };
 
-export default async function ContactPage({ params, searchParams }: { params: Promise<{ cid: string }>; searchParams: Promise<{ nutrir?: string }> }) {
+export default async function ContactPage({ params, searchParams }: { params: Promise<{ cid: string }>; searchParams: Promise<{ nutrir?: string; envio?: string }> }) {
   const sp = await searchParams;
   const ctx = await requireModule("crm");
   const write = canWrite(ctx, "crm");
@@ -46,6 +48,12 @@ export default async function ContactPage({ params, searchParams }: { params: Pr
     .or(dealIds.length ? `contact_id.eq.${cid},deal_id.in.(${dealIds.join(",")})` : `contact_id.eq.${cid}`)
     .order("occurred_at", { ascending: false }).limit(100);
   const allTags = await orgTags(supabase, ctx.org.id);
+  const { data: sends } = await supabase.from("outbox").select("id, channel, subject, body, status, error, sent_at, opened_at, clicked_at, due_on, created_at")
+    .eq("org_id", ctx.org.id).eq("contact_id", cid).order("created_at", { ascending: false }).limit(12);
+  const failedWa = (sends ?? []).some((x) => x.channel === "whatsapp" && x.error);
+  const sendState = (x: { status: string; error: string | null; opened_at: string | null; clicked_at: string | null }) =>
+    x.error ? { t: "Falhou", c: "bg-warn-soft text-warn" } : x.clicked_at ? { t: "Clicou", c: "bg-accent-soft text-accent-ink" } : x.opened_at ? { t: "Aberto", c: "bg-accent-soft text-accent-ink" }
+    : x.status === "sent" ? { t: "Enviado", c: "bg-[#EAF7EE] text-[#1E7A3C]" } : x.status === "pending" ? { t: "Agendado", c: "bg-[#F2F2F5] text-muted" } : { t: x.status, c: "bg-[#F2F2F5] text-muted" };
   const dealTitle = new Map((deals ?? []).map((d) => [d.id, d.title]));
   const hh = await headers();
   const rb = await referralBase(supabase, ctx.org.id, process.env.NEXT_PUBLIC_SITE_URL || `${hh.get("x-forwarded-proto") ?? "https"}://${hh.get("host")}`);
@@ -67,6 +75,32 @@ export default async function ContactPage({ params, searchParams }: { params: Pr
         {waChat && <Link href={`/crm/conversas?c=${encodeURIComponent(waChat)}`} className="btn-ghost">Conversa{waUnread ? ` (${waUnread})` : ""}</Link>}
       </PageHeader>
       <NurtureNotice code={sp.nutrir} />
+      {sp.envio && <p role="status" className="rounded-xl bg-accent-soft px-4 py-2.5 text-sm text-accent-ink">{sp.envio}</p>}
+
+      {(sends?.length ?? 0) > 0 && (
+        <section className="card flex flex-col gap-3">
+          <h2 className="h2">Envios</h2>
+          <ul className="flex flex-col divide-y divide-line text-sm">
+            {sends!.map((x) => { const st = sendState(x); return (
+              <li key={x.id} className="flex flex-wrap items-center gap-x-3 gap-y-1 py-2">
+                <span className="w-20 shrink-0 text-xs text-muted">{dateShort(x.sent_at ?? x.created_at)}</span>
+                <span className="w-20 shrink-0 text-xs font-semibold text-ink-2">{x.channel === "whatsapp" ? "WhatsApp" : "Email"}</span>
+                <span className="min-w-0 flex-1 truncate">{x.subject || x.body?.slice(0, 70) || "—"}</span>
+                <span className={`chip ${st.c}`}>{st.t}</span>
+                {x.error && <span className="w-full pl-[7.75rem] text-xs text-warn">{x.error}</span>}
+              </li>); })}
+          </ul>
+          {write && failedWa && (
+            <form action={fixPhoneAndResend} className="flex flex-wrap items-center gap-2 rounded-xl bg-[#F7F7F9] px-3 py-2.5 text-sm">
+              <input type="hidden" name="contact_id" value={cid} />
+              <label className="flex items-center gap-2"><span className="text-muted">Corrigir telemóvel:</span>
+                <input name="phone" defaultValue={c.phone ?? ""} inputMode="tel" aria-label="Telemóvel certo" className="input !min-h-9 !w-44 !py-0" required /></label>
+              <button className="btn !min-h-9">Corrigir e reenviar</button>
+              {c.phone && checkPhone(c.phone).ok === false && <span className="text-xs text-warn">O número atual parece inválido.</span>}
+            </form>
+          )}
+        </section>
+      )}
 
       <section className="card flex flex-col gap-3">
         <h2 className="h2">Etiquetas</h2>

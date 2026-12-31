@@ -99,7 +99,7 @@ export default async function ContactosPage({ searchParams }: { searchParams: Pr
           <SelectAll />
         </form>
       )}
-      {(contacts?.length ?? 0) === 0 ? <Empty>{q ? "Nenhum contacto encontrado." : "Ainda não tens contactos. Adiciona o primeiro ou cria uma oportunidade com contacto."}</Empty> : (
+      {(contacts?.length ?? 0) === 0 ? <Empty action={q || tag || semDays ? { href: "/crm/contactos", label: "Limpar filtros" } : { href: "/crm/lead-magnets", label: "Ver os lead magnets" }}>{q || tag || semDays ? "Nenhum contacto com estes filtros." : "Ainda não tens contactos. Quando alguém pedir um guia ou diagnóstico, aparece aqui sozinho. Também podes adicionar o primeiro à mão."}</Empty> : (
         <div className="card !p-0 overflow-x-auto">
           <table className="w-full min-w-[720px] text-sm">
             <thead className="bg-[#F7F7F9] text-left text-xs text-muted"><tr>{write && <th className="w-10 px-4 py-2.5"><span className="sr-only">Selecionar</span></th>}

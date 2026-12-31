@@ -36,10 +36,11 @@ export default async function HojePage() {
   const crmTrio = crm ? Promise.all([
     supabase.from("outbox").select("id", { count: "exact", head: true }).eq("org_id", ctx.org.id).eq("status", "pending").is("campaign_id", null),
     supabase.from("contacts").select("id, name, score").eq("org_id", ctx.org.id).gte("score", 60).is("unsubscribed_at", null).order("score", { ascending: false }).limit(2),
+    supabase.from("v_deals").select("id, title, contact_name, created_at").eq("org_id", ctx.org.id).eq("status", "open").eq("stage_name", "Novo lead").lt("last_activity_at", new Date(Date.now() - 864e5).toISOString()).gt("created_at", new Date(Date.now() - 14 * 864e5).toISOString()).order("created_at").limit(3),
     supabase.from("bookings").select("id, starts_at, name, deal_id").eq("org_id", ctx.org.id).eq("status", "confirmed").gte("ends_at", new Date().toISOString()).lte("starts_at", dayEnd.toISOString()).order("starts_at"),
-  ]) : Promise.resolve([{ count: 0 }, { data: [] }, { data: [] }] as const);
+  ]) : Promise.resolve([{ count: 0 }, { data: [] }, { data: [] }, { data: [] }] as const);
 
-  const [[queueQ, hotQ, meetQ], engine, bal, rec, cooling, ending, tasks, tx, rcv, debts, me] = await Promise.all([
+  const [[queueQ, hotQ, newQ, meetQ], engine, bal, rec, cooling, ending, tasks, tx, rcv, debts, me] = await Promise.all([
     crmTrio,
     goals ? goalEngine(supabase, ctx.org.id) : Promise.resolve(null),
     fin ? supabase.from("v_account_balances").select("scope, type, balance").eq("org_id", ctx.org.id) : none,
@@ -77,6 +78,7 @@ export default async function HojePage() {
   ((meetQ.data ?? []) as { id: string; starts_at: string; name: string; deal_id: string | null }[]).forEach((m) => prios.push({ key: "bk" + m.id, kind: "client", title: `Reunião 1:1 com ${m.name}`, meta: `Hoje às ${new Intl.DateTimeFormat("pt-PT", { timeZone: "Europe/Lisbon", hour: "2-digit", minute: "2-digit" }).format(new Date(m.starts_at))} · prepara 3 perguntas`, href: m.deal_id ? `/crm/${m.deal_id}` : "/crm/agenda", tone: "good" }));
   if (crmWrite && (queueQ.count ?? 0) > 0) prios.push({ key: "queue", kind: "deal", title: `Aprovar ${queueQ.count} mensagem(ns) automática(s)`, meta: "Sequências de nutrição · nada sai sem ti", href: "/crm/automacoes", tone: "warn" });
   ((hotQ.data ?? []) as { id: string; name: string; score: number }[]).forEach((c) => prios.push({ key: "hot" + c.id, kind: "deal", title: `Lead quente: ${c.name}`, meta: `Pontuação ${c.score} · liga hoje`, href: `/crm/contactos/${c.id}`, tone: "accent" }));
+  ((newQ.data ?? []) as { id: string; title: string; contact_name: string | null; created_at: string }[]).forEach((d) => prios.push({ key: "new" + d.id, kind: "deal", title: `Contactar lead nova: ${d.contact_name ?? d.title}`, meta: `Chegou a ${dateShort(d.created_at)} · ainda sem contacto`, href: `/crm/${d.id}`, tone: "warn" }));
   overdueRcv.slice(0, 2).forEach((r) => prios.push({ key: r.id, kind: "money", title: `Cobrar: ${r.description}`, meta: `${eur(r.amount)} · venceu a ${dateShort(r.due_date)}`, href: "/financas/cobrancas", tone: "warn" }));
   ((cooling.data ?? []) as { id: string; title: string; company_name: string | null; total_value: number; last_activity_at: string }[]).slice(0, 2).forEach((d) =>
     prios.push({ key: d.id, kind: "deal", title: `Retomar contacto: ${d.company_name ?? d.title}`, meta: `${eur(d.total_value)} · parado desde ${dateShort(d.last_activity_at)}`, href: `/crm/${d.id}`, tone: "accent" }));
