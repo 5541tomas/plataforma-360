@@ -106,7 +106,7 @@ export default async function HojePage() {
       <header className="flex flex-wrap items-end justify-between gap-4">
         <div className="flex flex-col gap-1.5">
           <div className="text-[13px] font-medium uppercase tracking-[0.6px] text-muted">{dateLong()}</div>
-          <h1 className="text-[34px] font-bold leading-tight tracking-[-0.8px]">{hello}, {ctx.name.split(" ")[0]}.</h1>
+          <h1 className="display text-[28px] leading-tight md:text-[36px]">{hello}, {ctx.name.split(" ")[0]}.</h1>
         </div>
         <div className="flex w-full items-center gap-2.5 md:w-auto">
           <form action={createTask} className="flex min-w-0 flex-1 gap-2">
@@ -117,7 +117,6 @@ export default async function HojePage() {
           <a href={waLink(me.data?.phone, resumo)} target="_blank" rel="noopener noreferrer" aria-label="Enviar o resumo do dia para o meu WhatsApp" title={me.data?.phone ? "Resumo do dia no WhatsApp" : "Define o teu telemóvel em Definições"} className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[#128C4A] text-white hover:brightness-110"><WaIcon size={20} /></a>
         </div>
       </header>
-      <SetupChecklist ctx={ctx} />
 
       {/* Prioridades + meta */}
       <section className="grid gap-4 grid-cols-[repeat(auto-fit,minmax(340px,1fr))]">
@@ -173,6 +172,8 @@ export default async function HojePage() {
           <div className="card flex flex-col justify-center gap-2"><h2 className="text-[19px] font-semibold">Meta</h2><p className="text-sm text-muted">Define o teu objetivo anual de faturação em <Link href="/objetivos" className="text-accent-ink">Objetivos</Link> para veres aqui o ritmo de cada semana.</p></div>
         )}
       </section>
+
+      <SetupChecklist ctx={ctx} />
 
       {/* Dinheiro, pagamentos, clientes */}
       <section className="grid gap-4 grid-cols-[repeat(auto-fit,minmax(280px,1fr))]">

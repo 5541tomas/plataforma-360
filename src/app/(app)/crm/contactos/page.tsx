@@ -1,5 +1,5 @@
 import { orgTags } from "@/lib/tags";
-import { tagColor } from "@/components/ContactTags";
+import { tagColor } from "@/lib/tag-color";
 import Link from "next/link";
 import { createClient } from "@/lib/supabase/server";
 import { requireModule, canWrite } from "@/lib/context";

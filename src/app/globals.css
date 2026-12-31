@@ -76,3 +76,52 @@ main > *:nth-child(2) { animation-delay: .04s; } main > *:nth-child(3) { animati
 .kanban-scroll { scroll-snap-type: x proximity; -webkit-overflow-scrolling: touch; }
 .kanban-scroll > div > * { scroll-snap-align: start; }
 @media (prefers-reduced-motion: reduce) { main > * { animation: none; } .btn, .btn-ghost { transition: none; } }
+
+/* Tema escuro editorial da área interna (preto e dourado, como as páginas das leads) */
+.app-dark {
+  --color-bg: #0B0B0C; --color-card: #141416; --color-ink: #F2F2F2; --color-ink-2: #D0D0D3; --color-muted: #9A9AA0;
+  --color-line: #2A2A2E; --color-soft: #1C1C1F; --color-accent: #C9A55C; --color-accent-ink: #E6C47E; --color-accent-soft: rgba(201, 165, 92, 0.14);
+  --color-good: #6EDC8C; --color-good-soft: rgba(110, 220, 140, 0.12); --color-warn: #FF9C8A; --color-warn-soft: rgba(255, 156, 138, 0.13);
+  color-scheme: dark; background: var(--color-bg); color: var(--color-ink);
+}
+body:has(.app-dark) { background-color: #0B0B0C; background-image: radial-gradient(1100px 500px at 85% -10%, rgba(201, 165, 92, 0.09), transparent 60%); }
+.app-dark .card { border-color: #25252A; box-shadow: 0 1px 2px rgba(0,0,0,.4), 0 10px 30px -14px rgba(0,0,0,.6); }
+.app-dark .btn { color: #0B0B0C; box-shadow: 0 6px 16px -8px rgba(201,165,92,.6); }
+.app-dark .btn-ghost { background: #17171A; border-color: #2E2E33; color: var(--color-ink); }
+.app-dark .btn-ghost:hover { background: #1F1F23; border-color: #3A3A40; }
+.app-dark .input { background: #101012; border-color: #2E2E33; color: var(--color-ink); }
+.app-dark .input::placeholder { color: #6B6B72; }
+.app-dark select option { background: #141416; color: #F2F2F2; }
+.app-dark .seg { background: #1A1A1D; }
+.app-dark .seg > a[aria-current="true"] { background: #2A2A2E; color: #fff; box-shadow: none; }
+.app-dark .card table thead { background: #101012; }
+.app-dark .card table tbody tr:hover { background: #1A1A1D; }
+.app-dark .card table tbody tr + tr { border-color: #222226; }
+.app-dark a.card:hover, .app-dark .card.lift:hover, .app-dark .kcard:hover { box-shadow: 0 2px 4px rgba(0,0,0,.5), 0 16px 32px -14px rgba(201,165,92,.25); }
+.app-dark h1, .app-dark .display { letter-spacing: -0.4px; }
+/* Cores claras escritas diretamente nos componentes */
+.app-dark .bg-white { background-color: #1B1B1E; }
+.app-dark .bg-white\/70, .app-dark .bg-white\/60 { background-color: rgba(255,255,255,.04); }
+.app-dark .bg-\[\#F2F2F5\], .app-dark .bg-\[\#F7F7F9\], .app-dark .bg-\[\#F5F5F7\], .app-dark .bg-\[\#ECECEF\], .app-dark .bg-\[\#E8E8ED\], .app-dark .bg-\[\#EDEDF0\] { background-color: #1C1C1F; }
+.app-dark .bg-\[\#C7C7CC\] { background-color: #3A3A40; }
+.app-dark .border-\[\#F0F0F2\], .app-dark .border-\[\#ECECF0\], .app-dark .border-\[\#D9D9DF\], .app-dark .border-\[\#C7C7CC\] { border-color: #2A2A2E; }
+.app-dark .text-\[\#1E6B30\], .app-dark .text-\[\#1E7A3C\] { color: #6EDC8C; }
+.app-dark .text-\[\#8F4300\] { color: #FFB27A; }
+.app-dark .text-\[\#AEAEB2\], .app-dark .text-\[\#D1D1D6\] { color: #7A7A80; }
+.app-dark .bg-\[\#EAF7EE\] { background-color: rgba(110,220,140,.12); }
+.app-dark .hover\:bg-\[\#F7F7F9\]:hover, .app-dark .hover\:bg-soft:hover { background-color: #202024; }
+.app-dark .bg-\[\#DCF8C6\] { background-color: #1F3B2A; color: #E6F5EA; }
+.app-dark .btn.bg-\[\#128C4A\], .app-dark .bg-\[\#128C4A\] { color: #fff; }
+.app-dark svg [fill="#EDEDF0"], .app-dark svg circle[stroke="#EDEDF0"], .app-dark svg circle[stroke="#E5E5EA"] { stroke: #2A2A2E; }
+.app-dark svg text[fill="#1D1D1F"] { fill: #F2F2F2; }
+.app-dark ::selection { background: rgba(201,165,92,.3); }
+.app-dark .bg-\[\#EFE8F8\] { background-color: rgba(170,130,230,.16); } .app-dark .text-\[\#5B3A8C\] { color: #C9AEF2; }
+.app-dark .bg-\[\#E4F2F4\] { background-color: rgba(90,190,205,.15); } .app-dark .text-\[\#1F6B75\] { color: #7ED3E0; }
+.app-dark .bg-\[\#F6E6EC\] { background-color: rgba(230,110,150,.15); } .app-dark .text-\[\#8A2E52\] { color: #F2A0BE; }
+.app-dark .bg-ink, .app-dark .bg-ink .text-white { color: #0B0B0C; }
+.app-dark .bg-white\/85 { background-color: rgba(16,16,18,.88); }
+.app-dark .bg-\[\#F5F5F7\]\/85 { background-color: rgba(11,11,12,.88); }
+.app-dark .bg-white\/70 { background-color: rgba(16,16,18,.7); }
+.app-dark .bg-\[\#D2D2D7\] { background-color: #3A3A40; }
+.app-dark .hover\:bg-white\/60:hover, .app-dark .hover\:bg-white:hover { background-color: rgba(255,255,255,.06); }
+.app-dark .hover\:border-\[\#D2D2D7\]:hover { border-color: #3A3A40; }

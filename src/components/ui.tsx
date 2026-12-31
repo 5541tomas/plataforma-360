@@ -10,7 +10,7 @@ export function Kpi({ label, value, hint, tone }: { label: string; value: string
   const toneCls = tone === "good" ? "text-good font-medium" : tone === "warn" ? "text-warn font-medium" : "text-muted";
   return (
     <div className="card lift relative flex flex-col gap-2.5 overflow-hidden !p-[22px]">
-      <span aria-hidden="true" className="absolute inset-x-0 top-0 h-[3px] bg-gradient-to-r from-accent via-[#5AA9F0] to-[#C9A55C] opacity-80" />
+      <span aria-hidden="true" className="absolute inset-x-0 top-0 h-[3px] bg-gradient-to-r from-accent via-[#E6C47E] to-[#C9A55C] opacity-80" />
       <div className="text-[13px] font-medium text-muted">{label}</div>
       <div className="display text-[32px] font-semibold leading-tight">{value}</div>
       {hint && <div className={`text-[13px] ${toneCls}`}>{hint}</div>}

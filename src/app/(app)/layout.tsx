@@ -8,7 +8,7 @@ import { Suspense } from "react";
 export default async function AppLayout({ children }: { children: React.ReactNode }) {
   const ctx = await getContext();
   return (
-    <div className="flex min-h-screen flex-col md:flex-row">
+    <div className="app-dark flex min-h-screen flex-col md:flex-row">
       <Suspense><NavProgress /></Suspense>
       <CommandPalette ai={aiConfigured()} />
       <Sidebar orgName={ctx.org.name} userName={ctx.name} perms={ctx.perms} ai={aiConfigured()} />
